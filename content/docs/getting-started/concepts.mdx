@@ -1,6 +1,6 @@
 ---
 title: Core concepts
-description: The vault file, your master password, unlocking and sessions, spaces, history, security profiles, sync and recovery, in brief.
+description: The vault file, your master password, unlocking and sessions, spaces, history, security profiles, backups and recovery, in brief.
 order: 3
 sidebarTitle: Concepts
 group: Learn
@@ -131,9 +131,9 @@ Changes to the vault are saved as commits in a signed history, called lgit. You 
 
 An import is one commit, so you can undo a whole import at once.
 
-## Sync
+## Backups and other computers
 
-Sync is optional and off until you turn it on. APM can keep a copy of the vault on Google Drive, GitHub or Dropbox: in your own account or, for Drive and Dropbox, in APM's shared storage. It uploads only the encrypted file, so the provider never sees your secrets. One exception affects GitHub with an `.apmignore` file, see [What gets uploaded](/docs/security/sync-security#what-gets-uploaded). Set it up during vault creation, in the app's **Settings**, **Sync**, or with `pm cloud init`, then `pm cloud sync`. A `.apmignore` file can keep chosen items out of a provider.
+The vault is a single encrypted file stored locally on your computer, and APM never uploads it. Back it up by copying `vault.dat` somewhere safe, or with **Save a backup** in the app's **Settings**, **Import and export**. To use the vault on another computer, copy `vault.dat` there, or export it with `pm export` and bring it in with `pm import`. See [Import and export](/docs/cli/import-export).
 
 ## Recovery
 
@@ -145,4 +145,4 @@ APM for Chrome reaches the vault through a small bridge on your own computer: th
 
 ## AI access
 
-AI tools connect through APM's MCP server, `pm mcp serve`. Each tool gets its own token with the MCP tools you allow (grouped in the app as Read, Secrets, Write, Admin and Utility), an optional expiry, and can be revoked with `pm mcp revoke`. Adds, edits and deletes of items wait as requests and only happen when you approve them in the desktop app. Tools that change spaces, profiles or cloud settings, or start a sync, act at once. See [Set up an AI client](/docs/agents/setup).
+AI tools connect through APM's MCP server, `pm mcp serve`. Each tool gets its own token with the MCP tools you allow (grouped in the app as Read, Secrets, Write, Admin and Utility), an optional expiry, and can be revoked with `pm mcp revoke`. Adds, edits and deletes of items wait as requests and only happen when you approve them in the desktop app. Tools that change spaces or profiles act at once. See [Set up an AI client](/docs/agents/setup).

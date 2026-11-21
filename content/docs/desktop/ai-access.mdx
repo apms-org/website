@@ -40,7 +40,7 @@ The **New access token** dialog ("One token per assistant, so you can revoke the
 
 - **Assistant**: a name for the token, filled in from the row you chose. It is how the token appears in requests, toasts and the audit log.
 - **Expires**: **In 1 hour**, **In 1 day**, **In 7 days**, **In 30 days** (the default), **In 90 days** or **Never**.
-- **Tools**: start from a preset, then tick groups or single tools. The footer counts them, for example **3 of 17 tools**.
+- **Tools**: start from a preset, then tick groups or single tools. The footer counts them, for example **3 of 15 tools**.
 
 **Create token** stays off until the token has a name and at least one tool.
 
@@ -94,8 +94,8 @@ Tools come in five groups, each with a risk level:
 |---|---|---|---|
 | **Read** | low | `list_vault`, `search_vault` | See names and structure. The app says "never secrets", but in APM 12.0.0 `search_vault` returns each matching item in full, secrets included. |
 | **Secrets** | high | `get_entry`, `decrypt_entry`, `get_totp` | Read secret values and one-time codes |
-| **Write** | high | `add_entry`, `edit_entry`, `delete_entry`, `manage_spaces`, `cloud_sync` | Changes. Only `add_entry`, `edit_entry` and `delete_entry` wait for approval. `manage_spaces` and `cloud_sync` act right away. |
-| **Admin** | medium | `manage_profiles`, `cloud_config`, `get_history`, `get_audit_logs` | Profiles, cloud settings, history and audit logs |
+| **Write** | high | `add_entry`, `edit_entry`, `delete_entry`, `manage_spaces` | Changes. Only `add_entry`, `edit_entry` and `delete_entry` wait for approval. `manage_spaces` acts right away. |
+| **Admin** | medium | `manage_profiles`, `get_history`, `get_audit_logs` | Profiles, history and audit logs |
 | **Utility** | low | `generate_password`, `tx_list`, `tx_abort` | Password generation and pending requests |
 
 The presets under **Start from**:
@@ -105,7 +105,7 @@ The presets under **Start from**:
 | **Browse only** | Read, plus `generate_password` (the default) |
 | **Read secrets** | Read, Secrets and `generate_password` |
 | **Assistant** | Read, Secrets, `add_entry`, `edit_entry`, `delete_entry` and every Utility tool |
-| **Everything** | All 17 tools |
+| **Everything** | All 15 tools |
 
 <Callout type="warning" title="Secrets access">
 When a token can read secret values, the dialog warns you: **This assistant can read secret values**. Only give secrets access to assistants you run locally. The dialog says every read is written to the audit log, but in APM 12.0.0 only `get_entry` is. `decrypt_entry`, `get_totp` and `search_vault` leave no record.

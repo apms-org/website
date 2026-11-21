@@ -1,6 +1,6 @@
 ---
 title: Frequently asked questions
-description: Short answers about the vault, pm, sync, the extension and moving from older versions of APM, plus where to get help.
+description: Short answers about the vault, pm, the extension and moving from older versions of APM, plus where to get help.
 order: 8
 sidebarTitle: FAQ
 group: Help
@@ -38,7 +38,7 @@ Yes. Pass `--vault <file>` or set `APM_VAULT_PATH` for each command or shell. Ea
 
 ### How do I back up the vault?
 
-Copy `vault.dat`. It is encrypted and holds every item and setting. `pm export` and [cloud sync](/docs/cli/cloud-sync) are other options. See [Back up and move](/docs/reference/file-locations#back-up-and-move).
+Copy `vault.dat`. It is encrypted and holds every item and setting. An encrypted [`pm export`](/docs/cli/import-export#export) is another option. See [Back up and move](/docs/reference/file-locations#back-up-and-move).
 
 ## pm
 
@@ -92,10 +92,6 @@ Removed. The background autofill daemon, its <Kbd>Ctrl</Kbd> <Kbd>Shift</Kbd> <K
 
 It is now `pm logs`, which shows the vault's item history, the signed audit log and the history commits. See [Signed logs](/docs/cli/history#signed-logs).
 
-### Why does my .apmignore rule for SSH keys match nothing?
-
-Probably because it says `ssh_key`. Type names use hyphens now: `ssh-key`, `api-key`, `gov-id`, `cloud-credentials`, `recovery-codes`, `software-license`. Names with underscores match nothing. Matching is also case-insensitive, and the `.apmignore` in the current folder is used before the one next to the vault. See [.apmignore](/docs/reference/apmignore#item-types).
-
 ### Why won't my old policy file load?
 
 Most likely its `classification` block uses the old format, with plain values such as `aws_root: critical`. That makes the whole file unreadable, and APM skips it without a message. Remove the block or give each label `max_access_level` and `mfa_required` keys. Also load the policy by its `name`, not by folder: `pm policy load team-standard`. See [Policy files](/docs/reference/policies).
@@ -104,19 +100,15 @@ Most likely its `classification` block uses the old format, with plain values su
 
 `pm import <file>` now detects the format itself, and `pm export` takes `--format apm|cxf|bitwarden|csv|txt`. `--decrypt` is now `--password`, and `--no-password` is now `--without-password`. See [Import and export](/docs/cli/import-export).
 
-## Sync and the cloud
+## Your data
 
-### Why is my Google Drive vault "public"?
+### Can I use the same vault on two computers?
 
-In `APM_PUBLIC` mode, the encrypted vault is uploaded to a Drive folder APM shares between users and is readable by anyone who has its file ID. That is what lets you restore it with only a retrieval key. Its contents are protected only by your master password and encryption. For a copy only you can reach, use self-hosted Drive, Dropbox or GitHub. See [Cloud sync](/docs/cli/cloud-sync#providers-and-modes) and [Sync security](/docs/security/sync-security).
-
-### Does APM merge changes from two computers?
-
-`pm cloud diff` compares the cloud copy with your vault item by item and lets you merge all or some changes. `pm cloud sync` itself uploads your whole vault, replacing the cloud copy. See [Compare and merge](/docs/cli/cloud-sync#compare-and-merge).
+The vault is a single encrypted file stored locally, and APM doesn't copy it between computers. Copy `vault.dat` to the other computer, or export it with `pm export` and bring it in with `pm import`. A change made on one computer reaches the other only when you move the file again. See [Back up and move](/docs/reference/file-locations#back-up-and-move).
 
 ### What does APM send over the network?
 
-Only what you set up: uploads and downloads for cloud sync, recovery and verification emails for `pm auth email` and `pm auth recover`, website logos fetched from each site itself (turn off with **Show website icons** or `APM_ICONS_OFFLINE`), and the release check of `pm update`. The browser extension talks to the app or `pm` on your own computer only.
+Only what you set up: recovery and verification emails for `pm auth email` and `pm auth recover`, website logos fetched from each site itself (turn off with **Show website icons** or `APM_ICONS_OFFLINE`), and the release check of `pm update`. The browser extension talks to the app or `pm` on your own computer only.
 
 ## The browser extension
 
@@ -138,7 +130,6 @@ Every command has its own help, with its flags and defaults:
 
 ```sh title="Terminal"
 pm --help
-pm cloud --help
 pm export --help
 ```
 

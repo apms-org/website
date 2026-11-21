@@ -32,7 +32,7 @@ The app and `pm` can do almost everything. The extension is built for websites, 
 | History and undo | **History** | `pm lgit log`, `pm lgit undo` | No. Its changes appear in the app's history |
 | Password health | **Watchtower** | `pm health` | Weak and reused warnings on matching logins |
 | Auto-lock policy | **Settings**, **Sessions** | `pm autolock` | No. It follows the policy; **Lock APM when Chrome closes** is its own |
-| Sync, recovery, import and export | **Settings** | `pm cloud`, `pm auth`, `pm import`, `pm export` | No |
+| Recovery, import and export | **Settings** | `pm auth`, `pm import`, `pm export` | No |
 | AI tool tokens | **Settings**, **AI access** | `pm mcp token` | No |
 
 ## Common setups
@@ -55,7 +55,7 @@ Use [`pm`](/docs/cli/installation) by itself: `pm setup` creates the vault, `pm 
 
 ### AI assistants
 
-Create a token per tool with `pm mcp token` and pick the MCP tools it may call. The app's **AI access** page groups them as **Read** (names and structure, though its `search_vault` tool also returns the secret values of the items it finds), **Secrets** (secret values and one-time codes), **Write** (add, edit and delete items, manage spaces, sync), **Admin** (profiles, cloud settings, history and the audit log) and **Utility** (password generation and pending requests). Every add, edit or delete of an item waits until you approve it in the app. The other Write and Admin tools act at once. See [Set up an AI client](/docs/agents/setup).
+Create a token per tool with `pm mcp token` and pick the MCP tools it may call. The app's **AI access** page groups them as **Read** (names and structure, though its `search_vault` tool also returns the secret values of the items it finds), **Secrets** (secret values and one-time codes), **Write** (add, edit and delete items, manage spaces), **Admin** (profiles, history and the audit log) and **Utility** (password generation and pending requests). Every add, edit or delete of an item waits until you approve it in the app. The other Write and Admin tools act at once. See [Set up an AI client](/docs/agents/setup).
 
 ## How they share the vault
 

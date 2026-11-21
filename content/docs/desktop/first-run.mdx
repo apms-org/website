@@ -1,16 +1,15 @@
 ---
 title: Create or open a vault
-description: The Welcome screen, the seven-step vault setup, opening an existing vault.dat and restoring one from the cloud.
+description: The Welcome screen, the six-step vault setup and opening an existing vault.dat.
 order: 2
 sidebarTitle: First run
 group: Get started
 ---
 
-When APM finds no vault, it opens on **Welcome to APM**. You have three choices:
+When APM finds no vault, it opens on **Welcome to APM**. You have two choices:
 
 - **Create a new vault.** Set a master password and pick how hard the key is to crack.
 - **Open an existing vault.** Choose a `vault.dat` made by `pm` or another computer.
-- **Restore from cloud.** Download your vault from Google Drive, GitHub or Dropbox.
 
 If you already use `pm`, the app usually finds your vault on its own and opens straight to the lock screen. See [where the app looks](/docs/desktop#the-vault-file).
 
@@ -18,7 +17,7 @@ The footer's **Documentation** link opens these docs in your browser.
 
 ## Create a new vault
 
-The setup has seven steps, listed on the left, and the top of each says **Step N of 7**. The last two are optional. **Back** returns to the previous step until the vault is created, and **Cancel** on the first step returns to the Welcome screen. After the vault is created, the first five steps are locked. Under the steps, the app notes **Everything stays on this Mac unless you turn on sync.**
+The setup has six steps, listed on the left, and the top of each says **Step N of 6**. The last one is optional. **Back** returns to the previous step until the vault is created, and **Cancel** on the first step returns to the Welcome screen. After the vault is created, the first five steps are locked. Under the steps, the app notes **Everything stays on this Mac.**
 
 The vault is created at the path shown under **Vault file** in step 5, with the name **Personal vault**. Rename it later in **Settings → General → Vault**.
 
@@ -96,24 +95,11 @@ Your recovery key appears once, under **Email verified**, in the form `K7M3-P2R9
 
 - **Copy** puts it on the clipboard, and APM clears the clipboard after 60 seconds if it still holds the key.
 - **Save as file** asks where to save `APM-recovery-key.txt`, a text file with the key, the vault's name and today's date.
-- Tick **I stored this key somewhere safe**. **Continue** stays disabled until you do. APM keeps only a wrapped copy that the key unlocks.
+- Tick **I stored this key somewhere safe**. **Finish** stays disabled until you do. APM keeps only a wrapped copy that the key unlocks.
 
 APM also emails **SECURITY ALERT: APM Vault Recovery Configured** to the address. That email never contains the key.
 
-A code sent to your email plus this key can reset your master password. Choose **Skip** to set it up later in **Settings → Recovery**. If you sent a code but don't want to finish, **Skip** is the way on: **Continue** waits for a verified code. See [Recovery](/docs/desktop/recovery).
-
-### Sync (optional)
-
-Choose where to keep an encrypted copy:
-
-- **Keep it on this Mac**: no network. Choose **Finish**.
-- **GitHub**: enter a **Repository** (`owner/repo`, private, one you own) and a **Personal access token** with Contents read and write on it. **Connect and finish** stays disabled until the repository looks like `owner/repo` and the token is longer than eight characters.
-- **Google Drive**: your own Drive, through a browser sign-in. The step says APM asks for access to a single app folder. In fact Google asks you to let APM see the files it creates, and the vault is uploaded to the top of your My Drive, under a random name such as `v_3fa91c.bin`.
-- **Dropbox**: your own Dropbox app, through a browser sign-in. That needs a Dropbox app key and secret, which this step does not ask for, so connecting here stops with **Self-hosted Dropbox needs your app key and app secret.** Choose **Skip** and connect Dropbox in **Settings → Sync** instead, where you can enter them.
-
-Choose **Connect and finish**. For Google Drive your browser opens to sign in. Providers only ever receive the encrypted file. To use APM's shared storage with a retrieval key, connect later in **Settings → Sync**. See [Cloud sync](/docs/desktop/sync).
-
-If the provider rejects the connection or cannot be reached, the message is **Could not reach the provider. Check your connection and try again.**, whatever the provider said. Check the repository and the token, or choose **Skip** and connect later in **Settings → Sync**.
+A code sent to your email plus this key can reset your master password. Choose **Skip** to set it up later in **Settings → Recovery**. If you sent a code but don't want to finish, **Skip** is the way on: **Finish** waits for a verified code. See [Recovery](/docs/desktop/recovery).
 
 </Steps>
 
@@ -145,39 +131,6 @@ APM works on one `vault.dat` at a time. To point `pm` at the same file, set `APM
 
 <Callout type="note">
 Switching files locks the vault and restarts the background engine on the new file. The lock screen then asks for that vault's master password.
-</Callout>
-
-## Restore from cloud
-
-Use this on a new computer to download a vault you synced from another one.
-
-<Steps>
-
-### Find your vault
-
-Choose a **Provider**:
-
-- **GitHub**: enter the **Repository** (`owner/repo`) and a **Personal access token** that can read it. The token is saved in the restored vault, so sync to that repository keeps working.
-- **Google Drive** or **Dropbox**: enter the **Retrieval key** shown when you set up sync. `pm cloud init` prints it too. The app looks the key up in APM's public storage, so this only finds a vault you synced with **APM public**. For a vault in your own Drive or Dropbox app, restore it with `pm cloud get` in a terminal instead.
-
-Choose **Continue**. An empty field stops you with **Enter the repository as owner/repo.**, **Enter a token that can read the repository.** or **Enter the retrieval key.**
-
-If a vault already exists on this computer, a **Save the restored vault** dialog asks where to put the restored copy, with `vault-restored.dat` suggested. APM switches to that file. It never overwrites the vault you have. If you pick a file that already exists and confirm, APM first copies that file to the same name plus `.backup.` and the date and time, such as `vault-restored.dat.backup.20261005-141502`.
-
-### Unlock it
-
-The screen says **Ready to download from** the repository, **Google Drive** or **Dropbox**, and **Saved to** the path **once it decrypts.** Enter the master password the vault was created with and choose **Download and unlock**. APM downloads the sealed file, checks the password, saves the file and opens the vault.
-
-</Steps>
-
-| Message | What it means |
-|---|---|
-| **That is not the master password for the downloaded vault.** | The download worked, but the password does not open it. Try again. Nothing is saved until it works |
-| **No vault matches that key:** followed by the provider's error | The retrieval key is wrong, or the vault was not synced with APM public. You go back to the first step |
-| **Could not reach the provider. Check your connection and try again.** | The download failed, for any reason. For GitHub, also check the repository and the token |
-
-<Callout type="note" title="If you cancel after choosing where to save">
-APM switches to the new file as soon as you choose **Download and unlock**. If the restore then fails and you leave, the app is still pointed at that empty path and shows the Welcome screen. Your old vault is untouched: choose **Open an existing vault** and pick it again.
 </Callout>
 
 ## Go back to your vault

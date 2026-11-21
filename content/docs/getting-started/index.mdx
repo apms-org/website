@@ -43,7 +43,7 @@ The desktop app and `pm` share one version number, 12. APM for Chrome has its ow
 
 ## What APM is not
 
-- **Not a service.** There is no APM account and no subscription. Sync, when you turn it on, uploads only the encrypted file: to your own GitHub, Google Drive or Dropbox, or to APM's shared storage on Google Drive or Dropbox, which `pm cloud init` picks unless you choose your own account.
+- **Not a service.** There is no APM account and no subscription. The vault is one encrypted file on your computer, and APM never uploads it. You move it to another computer yourself, by copying the file or with `pm export` and `pm import`.
 - **Not on your phone.** There is no mobile app.
 - **Not in every browser.** APM for Chrome runs in Chromium browsers only. There is no Firefox or Safari version.
 - **Not a shared vault by default.** A vault belongs to whoever knows its master password. For a vault shared by a team, with roles and approvals, see [Team edition](/docs/cli/team-edition).
@@ -53,7 +53,7 @@ The desktop app and `pm` share one version number, 12. APM for Chrome has its ow
 <Cards>
   <Card title="Install" href="/docs/getting-started/installation" icon="download">Get the desktop app, pm, the extension and the MCP server.</Card>
   <Card title="Quickstart" href="/docs/getting-started/quickstart" icon="rocket">Create a vault, add a login, use it in the terminal and fill it in Chrome.</Card>
-  <Card title="Concepts" href="/docs/getting-started/concepts" icon="book-open">The vault file, unlocking, spaces, history, profiles and sync.</Card>
+  <Card title="Concepts" href="/docs/getting-started/concepts" icon="book-open">The vault file, unlocking, spaces, history, profiles and backups.</Card>
   <Card title="Choose your surface" href="/docs/getting-started/choose-your-surface" icon="layers">Which parts of APM to set up for how you work.</Card>
   <Card title="Get help" href="/docs/getting-started/getting-help" icon="life-buoy">Built-in help, setup checks and what to put in a bug report.</Card>
 </Cards>

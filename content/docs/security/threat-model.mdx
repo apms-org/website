@@ -11,8 +11,8 @@ A password manager is only as useful as your understanding of where it stops. Th
 
 | Attacker | Example |
 |---|---|
-| Someone with a copy of `vault.dat` | A stolen laptop backup, a leaked cloud folder, a copied USB stick |
-| Someone who can change files you store elsewhere | A compromised cloud account or repository |
+| Someone with a copy of `vault.dat` | A stolen laptop backup, a leaked online folder, a copied USB stick |
+| Someone who can change files you store elsewhere | A compromised backup drive or online storage account |
 | Another user on the same computer | A shared family or lab machine |
 | Someone at your unlocked computer | You stepped away and forgot to lock |
 | A web page | A malicious site trying to talk to the browser bridge |
@@ -25,7 +25,7 @@ A password manager is only as useful as your understanding of where it stops. Th
 | Reading a copied vault | The body is encrypted with a random 256-bit data key, sealed under a key from Argon2id. Every guess costs a full Argon2id run with your [profile's](/docs/security/profiles) memory and time. |
 | Tampering with the vault | HMAC-SHA256 over the whole file is checked before decryption, and AEAD tags protect the key slot and body. A changed file is refused. See [Encryption](/docs/security/encryption#integrity). |
 | A breach at APM | There is no APM account, and no server holds your keys or your vault. |
-| A cloud provider reading your vault | Only the encrypted file is uploaded. See [Sync security](/docs/security/sync-security). |
+| A storage provider reading your vault | APM never uploads the vault. A copy you store with a provider yourself is the encrypted file. See [What leaves your computer](#what-leaves-your-computer). |
 | Other users on the computer | The vault, session files and APM's config folder are created readable by your user only. |
 | An unattended, unlocked computer | Auto-lock after 15 minutes idle, 1 hour at most, and on sleep, by default. See [Sessions and locking](/docs/security/sessions-and-locking). |
 | Guessing at your keyboard | In the app and the browser extension, a 30-second wait after every third wrong password and a lockout after six. In `pm`, three tries per command, a decoy vault from the sixth failure and a refusal from the ninth. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts). |
@@ -85,23 +85,22 @@ These are weaknesses in the current version. Each one is described where it matt
 |---|---|---|
 | Masked recovery key in the header | Right after a recovery key is created, the next save writes it into the header, masked with a public constant. Any copy from that window opens without your password. | Follow [After you create a recovery key](/docs/security/recovery#after-you-create-a-recovery-key). |
 | `pm auth recover` | Stops with `Recovery record found but key is missing.` once the vault has been saved again after a fresh unlock | Recover from the desktop app. |
-| APM_PUBLIC sync | The encrypted file sits in APM's storage, reachable with credentials shipped in `pm`. On Google Drive it is shared with anyone who has the link. | Use Self-hosted or GitHub sync. See [Sync security](/docs/security/sync-security). |
 | Session and ephemeral session files | Readable by any program running as you while active. Ephemeral sessions store the master password in plain text. | Keep idle limits short. Revoke ephemeral sessions when done. |
-| Read-only scope | Enforced by each `pm` command, and not every command checks it. `pm auth change`, `pm auth email`, `pm session issue`, `pm cloud init` and `pm space create` all work from a read-only session, and the MCP server ignores an ephemeral session's scope. | Treat a read session as able to write. |
+| Read-only scope | Enforced by each `pm` command, and not every command checks it. `pm auth change`, `pm auth email`, `pm session issue` and `pm space create` all work from a read-only session, and the MCP server ignores an ephemeral session's scope. | Treat a read session as able to write. |
 | Touch ID | The keychain item is not tied to biometrics. Setting it up, or updating it after a password change, passes your master password to the `security` command on its command line, where other processes of yours can briefly see it. | Leave Touch ID off on machines where you run untrusted software. |
 | Failed-attempt counter | A plain number in `.apm_lock` in `~/.apm`, or in the folder of `APM_VAULT_PATH`. The app and `pm` share it. Anyone who can write to that folder can reset it, so it slows guessing at the keyboard only. | Rely on a strong master password and profile. |
 | Closed app window on macOS | Closing the window leaves APM running with the vault unlocked, and the browser extension keeps working. The idle limit, the maximum session and lock on sleep still apply, but each extension request counts as activity. | Keep an idle limit and maximum session set, lock before you close the window, or quit APM. See [Sessions and locking](/docs/security/sessions-and-locking#what-unlocked-means). |
 | Security alerts | Alerts you turn on with `pm auth alerts` and `pm auth level` are only written to an `email.log` file in the current folder. No email is sent. | Don't rely on alerts for notification. |
 | Clipboard in `pm` | `pm` never clears the clipboard. On Windows, a copied secret is passed to PowerShell on its command line. | Copy from the desktop app, which clears the clipboard. |
 | Legacy profile | Runs Argon2id with almost no memory | Use Standard or higher. See [Security profiles](/docs/security/profiles). |
-| Old copies | lgit snapshots, backups and cloud versions keep older encrypted copies under older passwords. `pm compromise` overwrites and deletes `vault.dat` only. | Run `pm lgit squash --keep 1` and delete cloud copies when you retire a password. |
+| Old copies | lgit snapshots, backups and exports keep older encrypted copies under older passwords. `pm compromise` overwrites and deletes `vault.dat` only. | Run `pm lgit squash --keep 1` and delete old backups when you retire a password. |
 
 ### MCP server
 
 | Limitation | Effect |
 |---|---|
 | Secrets reach the model | Anything an agent reads goes into its context, and to the model provider if the model is hosted. `search_vault` returns full item contents, so a read-only token is not names-only. |
-| Some admin tools apply at once | `manage_profiles`, `manage_spaces`, `cloud_config` and `cloud_sync` don't wait for your approval. `manage_profiles` can switch the vault to the legacy profile. `cloud_sync` to Google Drive uses APM_PUBLIC mode. |
+| Some admin tools apply at once | `manage_profiles` and `manage_spaces` don't wait for your approval. `manage_profiles` can switch the vault to the legacy profile. |
 | Tokens are plain text | Tokens are stored unhashed in `mcp_auth.json` in your config folder and in your client's config file, and appear on the server's command line. |
 | Revocation waits for a restart | A token is checked when the server starts. Revoking or expiring it takes effect the next time the client starts the server. |
 | A bad token dumps all tokens | When the server is started with a token it doesn't recognize, it prints every saved token to its output, which your MCP client may log. |
@@ -111,6 +110,24 @@ These are weaknesses in the current version. Each one is described where it matt
 | The app's switch doesn't stop the server | Turning **MCP server** off in the app's **AI access** settings only disables **New token** and **Set up**. Its description says "the app stops showing approval requests", but `pm mcp serve` keeps answering with existing tokens, and requests still show. |
 | A read-only session swaps in the decoy vault | While your `pm` session is read-only, for example after `pm mode readonly`, the MCP server reads the decoy vault filled with made-up entries instead of yours. The tools that save at once then write that decoy over your real vault, encrypted with your real password. Restore the earlier version from a backup or an lgit snapshot if that happens. |
 
+## What leaves your computer
+
+| Feature | What is sent | Where |
+|---|---|---|
+| Recovery email | Your email address and a 6-digit code, and a setup alert | APM's mail service, over SMTP |
+| Website icons (desktop app) | An HTTPS request to each login's website for its icon | Those websites. Turn it off in **Settings → Appearance → Show website icons**, or set `APM_ICONS_OFFLINE=1`. |
+| `pm update` | A request for the latest release | GitHub |
+
+These stay on your computer:
+
+- The vault itself. `vault.dat` is a single encrypted file stored locally, and APM never uploads it. To use it on another computer, copy the file or move it with `pm export` and `pm import`. See [Import and export](/docs/cli/import-export).
+- The browser extension talks to the app or `pm` over `127.0.0.1` only. See [Browser extension](/docs/extension).
+- The MCP server talks to its client over standard input and output. It opens no network port. See [AI agents](/docs/agents).
+- Recovery passkey checks run on a page served from `localhost`.
+- Your master password, session files, ephemeral sessions, the audit log and lgit history.
+
+Neither `pm` nor the desktop app sends analytics or telemetry.
+
 Grant only the tools a client needs, set an expiry, and run `pm lock` to cut every agent off at once. See [Scopes and approval](/docs/agents/scopes-and-approval) and [Troubleshooting](/docs/agents/troubleshooting).
 
 ## Good practice
@@ -118,7 +135,7 @@ Grant only the tools a client needs, set an expiry, and run `pm lock` to cut eve
 - Use a long, unique passphrase as your master password, and the Hardened or Paranoid profile on machines that can afford it.
 - Keep the idle limit short, and lock with `pm lock` or the app when you step away.
 - Set up recovery, keep the recovery key offline and away from the vault file, and clean up after creating it.
-- Sync with Self-hosted Google Drive, Self-hosted Dropbox or a private GitHub repository.
+- Keep backups of `vault.dat` somewhere only you can reach, and use an encrypted `pm export` when you move the vault.
 - Give each MCP client its own token with the fewest tools and an expiry. Prefer approving writes in the desktop app.
 - Keep `pm`, the desktop app and the extension up to date.
 

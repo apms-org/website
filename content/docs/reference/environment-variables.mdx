@@ -41,7 +41,7 @@ export APM_VAULT_PATH="$HOME/work/vault.dat"
 pm unlock
 ```
 
-The policies folder and the default `.apmignore` location follow the vault: both are looked up next to it.
+The policies folder follows the vault: it is looked up next to it.
 
 The desktop app resolves the vault itself and passes it to its engine with `--vault`. It uses the vault you last chose in the app first, then `APM_VAULT_PATH` (a relative path is taken relative to the folder of the `pm` on your `PATH`, or your home folder), then a `vault.dat` next to the `pm` on your `PATH`, then `~/Desktop/apm/vault.dat` if it exists (`pm` itself never looks there), then `~/.apm/vault.dat`.
 

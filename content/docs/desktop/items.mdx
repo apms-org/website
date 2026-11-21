@@ -123,12 +123,12 @@ The message appears above the dialog's buttons, or above the help line when you 
 | "Policy team-standard: password must contain an uppercase letter" | The active policy's other rules: an uppercase letter, a number or a symbol. The field's hint lists every rule, for example "Policy “team-standard” needs 14+ characters, an uppercase letter, a number, a symbol." |
 | "An item called GitHub already exists in this space." | Rename the new item, or pick another space |
 | "Another item with that name already exists in that space." | The same clash, when you rename an item or change its **Space** in the editor. **Move to space…** says "Items with the same name already exist there:" and the names |
-| "Files over 50 MB make the vault slow to open and sync. Keep large files outside the vault." | Choose a smaller file |
+| "Files over 50 MB make the vault slow to open. Keep large files outside the vault." | Choose a smaller file |
 
 The policy is checked whenever you save a login or Wi-Fi network, not only when you change its password. A login saved before the policy was turned on cannot be edited until its password meets the policy too.
 
 <Callout type="warning" title="Files are copied, not moved">
-For a **Document**, **Photo**, **Audio** or **Video** item, APM encrypts a copy of the file into the vault. The original stays on disk until you delete it yourself. Files over 50 MB are refused, because they make the vault slow to open and sync. Drop a file on the field or click it to choose one. Once a file is chosen, the field shows its size and "click to replace".
+For a **Document**, **Photo**, **Audio** or **Video** item, APM encrypts a copy of the file into the vault. The original stays on disk until you delete it yourself. Files over 50 MB are refused, because they make the vault slow to open. Drop a file on the field or click it to choose one. Once a file is chosen, the field shows its size and "click to replace".
 </Callout>
 
 ## The detail pane
@@ -140,7 +140,7 @@ Select an item to see it in the detail pane. With nothing selected, it says **No
 - A path such as **Logins › GitHub**. Click the type to see the list of that type.
 - The item's icon. For logins this is the website's own logo when [website icons](/docs/desktop/settings#appearance) are on, otherwise the first letter.
 - The name and badges: the type, the space, **2FA on** when it has a one-time code, **Passkey** or **N passkeys**, and **Added by AI** when an AI assistant created it.
-- The **identifier** (`Space:type:Name`, for example `Default:password:GitHub`). This is how `pm` and `.apmignore` refer to the item. Click it to copy it; the toast says **Identifier copied**.
+- The **identifier** (`Space:type:Name`, for example `Default:password:GitHub`). This is how `pm` refers to the item. Click it to copy it; the toast says **Identifier copied**.
 - A chip with the matching `pm get` command. Click it to copy the command. **Show pm commands** in **Settings → Appearance** hides these chips.
 - Buttons for the star, **Version history**, **Details and activity**, **Edit** and **More actions** (`…`).
 
@@ -259,7 +259,7 @@ After a delete, the toast says **Moved GitHub to Trash** (or **Moved 3 items to 
 
 Open **Trash** at the bottom of the sidebar.
 
-- Items in Trash stay inside the encrypted vault, and sync with it, until you empty Trash. `pm` does not show them.
+- Items in Trash stay inside the encrypted vault, and in every copy of `vault.dat`, until you empty Trash. `pm` does not show them.
 - The list shows when each item was deleted, newest first, such as "Deleted 2 days ago".
 - Select one to see it with **Restore** and **Delete**. Right-click for **Restore** and **Delete permanently**. You cannot edit or Quick Look an item in Trash.
 - **Delete** in Trash asks **Delete “GitHub”?** ("This removes it from the vault for good. Older snapshots in History still contain it until you prune.") and confirms with **Delete permanently**.
@@ -288,7 +288,7 @@ Click **Details and activity** in the header to see:
 - **Privilege**: **Normal**, **Elevated**, **Admin**, **Root** or **Critical**. How much damage the secret could do. Elevated lowers the trust score by 8 points, and admin, root and critical by 15.
 - **Exposed**: mark a secret you know has leaked. The switch's description says it "drops 45 trust points until you rotate it". In fact the 45 points come back only when you turn the switch off, or choose **Clear flag**; changing the secret alone does not clear it.
 - **Space**; **Created**, with who created it, such as "Oct 5, 2026, 9:41 AM by you" (or "by an AI client"); **Last used** and how many times, such as "2 hours ago · 14 times"; **Last rotated**, with the age in days; **Category key** (`type|Name|space`, such as `password|GitHub|default`); and **Item ID**.
-- **Activity**: up to 12 recent entries from the vault's signed history for this item, such as **Added**, **Edited**, **Viewed or copied**, **Deleted** and **Merged from sync**.
+- **Activity**: up to 12 recent entries from the vault's signed history for this item, such as **Added**, **Edited**, **Viewed or copied**, **Deleted** and **Merged**.
 
 **Last used** counts copies of the main secret made with the item menu, <Kbd>⇧</Kbd><Kbd>⌘</Kbd><Kbd>C</Kbd>, **Edit → Copy Password** or the command menu, and codes copied on the Authenticator page. Each of these also adds a **Viewed or copied** entry to **Activity**. Copying from the fields in the detail pane does not count, and nothing counts while the vault is read-only.
 

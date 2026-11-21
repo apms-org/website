@@ -100,7 +100,6 @@ pm cleanup -y            # fix without asking
 | Logins, authenticator codes, notes, tokens or API keys with an empty name | Yes, removed |
 | Authenticator codes with an empty secret | Yes, removed |
 | Logins and authenticator codes in a space that no longer exists | Yes, moved to `default` |
-| Cloud tokens left over with no provider configured | Yes, cleared |
 | A spaces list that holds only an empty name | Yes |
 | A stale failed-attempts counter stored in the vault | Yes, reset |
 | Logins with neither a username nor a password | No, you decide |
@@ -113,7 +112,7 @@ A read-only session can't run `pm cleanup`. Fixes are one save, so `pm lgit undo
 
 ## What pm records
 
-`pm` keeps three records of its own activity. None of them holds item values, though `pm cloud get` writes the retrieval key or file ID you used into the audit log.
+`pm` keeps three records of its own activity. None of them holds item values.
 
 | Record | File | What's in it |
 |---|---|---|

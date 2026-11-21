@@ -24,7 +24,7 @@ This is the complete list of `pm` 12.0.0 commands, checked against the source. E
 
 | Command | What it does |
 |---|---|
-| [`pm setup`](/docs/cli/commands-vault#pm-setup) | Create or check a vault: profile, spaces, cloud |
+| [`pm setup`](/docs/cli/commands-vault#pm-setup) | Create or check a vault: profile and spaces |
 | [`pm unlock`](/docs/cli/commands-vault#pm-unlock) | Start a session |
 | [`pm lock`](/docs/cli/commands-vault#pm-lock) | End the session |
 | [`pm mode`](/docs/cli/commands-vault#pm-mode) | `unlock`, `readonly`, `lock` and `compromise` in one group |
@@ -87,7 +87,7 @@ This is the complete list of `pm` 12.0.0 commands, checked against the source. E
 | [`pm policy load`](/docs/cli/commands-security#pm-policy-load) | Activate a password policy |
 | [`pm policy show`](/docs/cli/commands-security#pm-policy-show) | Show the active policy |
 | [`pm policy clear`](/docs/cli/commands-security#pm-policy-clear) | Stop enforcing |
-| [`pm loaded`](/docs/cli/commands-security#pm-loaded) | Show available policies and the `.apmignore` in use |
+| [`pm loaded`](/docs/cli/commands-security#pm-loaded) | Show available policies |
 | [`pm health`](/docs/cli/commands-security#pm-health) | Security score |
 | [`pm trust`](/docs/cli/commands-security#pm-trust) | Per-secret trust scores |
 | [`pm cleanup`](/docs/cli/commands-security#pm-cleanup) | Find and fix broken entries |
@@ -101,28 +101,21 @@ This is the complete list of `pm` 12.0.0 commands, checked against the source. E
 | [`pm lgit squash`](/docs/cli/commands-security#pm-lgit-squash) | Drop old snapshots |
 | [`pm lgit prune`](/docs/cli/commands-security#pm-lgit-prune) | Delete orphaned snapshot files |
 
-## Sync, extension and agents
+## Extension and agents
 
 | Command | What it does |
 |---|---|
-| [`pm cloud init`](/docs/cli/commands-sync#pm-cloud-init) | Set up Google Drive, GitHub or Dropbox |
-| [`pm cloud sync`](/docs/cli/commands-sync#pm-cloud-sync) | Upload the vault |
-| [`pm cloud auto-sync`](/docs/cli/commands-sync#pm-cloud-auto-sync) | Upload on every change |
-| [`pm cloud get`](/docs/cli/commands-sync#pm-cloud-get) | Download a vault |
-| [`pm cloud diff`](/docs/cli/commands-sync#pm-cloud-diff) | Compare with the cloud copy and merge |
-| [`pm cloud delete`](/docs/cli/commands-sync#pm-cloud-delete) | Delete the vault's cloud copy |
-| [`pm cloud reset`](/docs/cli/commands-sync#pm-cloud-reset) | Forget all cloud settings |
-| [`pm extension serve`](/docs/cli/commands-sync#pm-extension-serve) | Serve the browser extension without the app |
-| [`pm extension status`](/docs/cli/commands-sync#pm-extension-status) | Linked browsers, the running bridge and the pairing token |
-| [`pm extension token`](/docs/cli/commands-sync#pm-extension-token) | Print the pairing token |
-| [`pm extension rotate`](/docs/cli/commands-sync#pm-extension-rotate) | Replace the pairing token |
-| [`pm extension link`](/docs/cli/commands-sync#pm-extension-link) | Let browsers start `pm` for the extension |
-| [`pm extension unlink`](/docs/cli/commands-sync#pm-extension-unlink) | Undo the link |
-| [`pm mcp token`](/docs/cli/commands-sync#pm-mcp-token) | Create an MCP token for an AI client |
-| [`pm mcp list`](/docs/cli/commands-sync#pm-mcp-list) | List MCP tokens |
-| [`pm mcp revoke`](/docs/cli/commands-sync#pm-mcp-revoke) | Revoke one |
-| [`pm mcp config`](/docs/cli/commands-sync#pm-mcp-config) | Show the MCP server entry for your assistant's config |
-| [`pm mcp serve`](/docs/cli/commands-sync#pm-mcp-serve) | Run the MCP server (started by your AI client) |
+| [`pm extension serve`](/docs/cli/commands-integrations#pm-extension-serve) | Serve the browser extension without the app |
+| [`pm extension status`](/docs/cli/commands-integrations#pm-extension-status) | Linked browsers, the running bridge and the pairing token |
+| [`pm extension token`](/docs/cli/commands-integrations#pm-extension-token) | Print the pairing token |
+| [`pm extension rotate`](/docs/cli/commands-integrations#pm-extension-rotate) | Replace the pairing token |
+| [`pm extension link`](/docs/cli/commands-integrations#pm-extension-link) | Let browsers start `pm` for the extension |
+| [`pm extension unlink`](/docs/cli/commands-integrations#pm-extension-unlink) | Undo the link |
+| [`pm mcp token`](/docs/cli/commands-integrations#pm-mcp-token) | Create an MCP token for an AI client |
+| [`pm mcp list`](/docs/cli/commands-integrations#pm-mcp-list) | List MCP tokens |
+| [`pm mcp revoke`](/docs/cli/commands-integrations#pm-mcp-revoke) | Revoke one |
+| [`pm mcp config`](/docs/cli/commands-integrations#pm-mcp-config) | Show the MCP server entry for your assistant's config |
+| [`pm mcp serve`](/docs/cli/commands-integrations#pm-mcp-serve) | Run the MCP server (started by your AI client) |
 
 ## Hidden commands
 
@@ -146,13 +139,12 @@ Older guides, scripts and the previous documentation site use commands that no l
 |---|---|
 | `pm plugins …` (`installed`, `list`, `market`, `add`, `install`, `push`, `remove`, `search`, `local`, `access`, `run`) | Removed in 12.0 with the plugin marketplace. There is no replacement |
 | `pm passkeys …` (`list`, `rename`, `rm`, `remove`) | Removed. A login's passkeys show when you open it with [`pm get`](/docs/cli/commands-items#pm-get), and its edit screen renames or removes them |
-| `pm bridge serve`, `pm bridge status`, `pm bridge token`, `pm bridge rotate` | [`pm extension serve`](/docs/cli/commands-sync#pm-extension-serve), [`pm extension status`](/docs/cli/commands-sync#pm-extension-status), [`pm extension token`](/docs/cli/commands-sync#pm-extension-token) and [`pm extension rotate`](/docs/cli/commands-sync#pm-extension-rotate). `pm bridge` has no alias |
+| `pm bridge serve`, `pm bridge status`, `pm bridge token`, `pm bridge rotate` | [`pm extension serve`](/docs/cli/commands-integrations#pm-extension-serve), [`pm extension status`](/docs/cli/commands-integrations#pm-extension-status), [`pm extension token`](/docs/cli/commands-integrations#pm-extension-token) and [`pm extension rotate`](/docs/cli/commands-integrations#pm-extension-rotate). `pm bridge` has no alias |
 | `pm autofill …`, `pm autocomplete …` | Removed. Windows autofill, its hotkey and fill sequences are gone. Use the [browser extension](/docs/extension) |
 | `pm autocomplete link-totp` | [`pm totp link <entry> <domain>`](/docs/cli/commands-items#pm-totp-link) |
 | `pm audit` | [`pm logs`](/docs/cli/commands-security#pm-logs) |
 | `pm readonly <minutes>` | [`pm mode readonly <minutes>`](/docs/cli/commands-vault#pm-mode-readonly) |
 | `pm space remove`, `pm space current` | Removed. `pm space list` marks the current space with `*`; delete spaces in the desktop app |
-| `pm cloud autosync` | [`pm cloud auto-sync --true`](/docs/cli/commands-sync#pm-cloud-auto-sync) |
 | `pm import json\|csv\|txt <file>` | [`pm import <file>`](/docs/cli/commands-items#pm-import). The format is detected; `--from` overrides it |
 | `pm import … --decrypt` | `-p`, `--password`. `pm` asks for the password when a file needs one |
 | `pm export json\|csv\|txt` | [`pm export --format apm\|cxf\|bitwarden\|csv\|txt`](/docs/cli/commands-items#pm-export). The command takes no positional arguments |

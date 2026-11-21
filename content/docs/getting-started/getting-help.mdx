@@ -30,7 +30,6 @@ Available Commands:
   autolock    Show or change when the vault locks itself
   cinfo       Show cryptographic parameters
   cleanup     Scan and clean up vault issues (deprecated fields, empty entries, expired items)
-  cloud       Sync and retrieve vaults from cloud (Google Drive, GitHub, Dropbox)
   compromise  EMERGENCY: Permanently delete the vault
   export      Export to APM, Credential Exchange, Bitwarden, CSV or text, passkeys included
   extension   Connect the APM browser extension to your vault without the desktop app
@@ -41,7 +40,7 @@ Available Commands:
   info        Show information about your current version of APM
   inject      Inject vault entries into the current shell session
   lgit        Vault log history controls
-  loaded      Show loaded policies and .apmignore state
+  loaded      Show loaded policies
   lock        Immediately lock the vault (kill active session)
   logs        View signed and verified vault logs
   mcp         Configure or start the APM MCP server
@@ -49,7 +48,7 @@ Available Commands:
   policy      Manage vault policies
   profile     View and tune encryption profiles
   session     Manage ephemeral, context-bound secret sessions
-  setup       Complete APM setup wizard (vault, profile, spaces, cloud)
+  setup       Complete APM setup wizard (vault, profile, spaces)
   space       Manage custom spaces (formerly profiles)
   totp        Show or copy TOTP codes
   trust       View trust scores for individual secrets
@@ -173,7 +172,7 @@ Never include your master password, a recovery key or code, `vault.dat`, the pai
 
 | Part of APM | Issue tracker |
 |-------------|---------------|
-| `pm`, the vault format, sync and the MCP server | [apms-org/cli](https://github.com/apms-org/cli/issues) |
+| `pm`, the vault format and the MCP server | [apms-org/cli](https://github.com/apms-org/cli/issues) |
 | The desktop app | [apms-org/gui](https://github.com/apms-org/gui/issues) |
 | APM for Chrome | [apms-org/extension](https://github.com/apms-org/extension/issues) |
 

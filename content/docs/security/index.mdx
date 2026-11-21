@@ -18,7 +18,7 @@ This section describes what that engine does today, checked against its source. 
 - **The cost is yours to tune.** A security profile sets how much memory and time each password guess costs. See [Security profiles](/docs/security/profiles).
 - **Unlocks expire.** By default the vault locks after 15 minutes idle, after 1 hour at most, and when the computer sleeps. See [Sessions and locking](/docs/security/sessions-and-locking).
 - **Recovery is opt-in.** Without a recovery method, a forgotten master password means a lost vault. See [Recovery](/docs/security/recovery).
-- **Sync moves the encrypted file.** Google Drive, Dropbox and GitHub only ever receive `vault.dat`, never your password or a decrypted copy. Where the file ends up depends on the sync mode. See [Sync security](/docs/security/sync-security).
+- **The vault stays on your device.** `vault.dat` is stored locally and APM never uploads it. To use it on another computer, you copy the file or move it with `pm export` and `pm import`. See [What leaves your computer](/docs/security/threat-model#what-leaves-your-computer).
 
 ## The layers of vault.dat
 
@@ -31,7 +31,7 @@ The file is a short header followed by the encrypted body. The header holds no s
 | Recovery block | Recovery settings, and a second slot for the data key that your recovery key can open | No |
 | Salt and validator | A fresh salt from this save, and a value that rejects a wrong password early | No |
 | Key slot | The data key, sealed with the key from your master password | Yes |
-| Body | Every item, field, passkey, setting and sync token | Yes |
+| Body | Every item, field, passkey and setting | Yes |
 | Signature | HMAC-SHA256 over every byte above | Not needed |
 
 The exact byte layout is in [Vault format](/docs/security/vault-format).
@@ -43,8 +43,8 @@ The exact byte layout is in [Vault format](/docs/security/vault-format).
 | All 25 item types and every field on them | The profile: KDF settings, cipher, salt and nonce lengths |
 | Item history, Trash and favorites | The recovery block: hashes, the wrapped data key, a masked recovery email |
 | Spaces, password policy and app settings, including auto-lock | The alert email address, if you set one |
-| Cloud sync tokens for Google Drive, Dropbox and GitHub | The audit log and lgit history index in your config folder |
-| Your full recovery email address | Site names the desktop app looks up favicons for (sent to those sites) |
+| Your full recovery email address | The audit log and lgit history index in your config folder |
+| | Site names the desktop app looks up favicons for (sent to those sites) |
 
 ## Where the pieces live
 
@@ -82,7 +82,6 @@ Other files appear once you use the feature: `mcp_auth.json` and `mcp_transactio
   <Card title="Security profiles" href="/docs/security/profiles" icon="sliders-horizontal">Standard, Hardened, Paranoid and custom.</Card>
   <Card title="Sessions and locking" href="/docs/security/sessions-and-locking" icon="timer">Unlock sessions, auto-lock, Touch ID and failed attempts.</Card>
   <Card title="Recovery" href="/docs/security/recovery" icon="life-buoy">Recovery key, emailed code, one-time codes, passkey and trustees.</Card>
-  <Card title="Sync security" href="/docs/security/sync-security" icon="cloud">What leaves your computer, and where it goes.</Card>
   <Card title="Threat model" href="/docs/security/threat-model" icon="shield-alert">What APM protects against, and what it does not.</Card>
   <Card title="Report a vulnerability" href="/docs/security/reporting" icon="bug">How to tell the maintainers.</Card>
 </Cards>

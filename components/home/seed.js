@@ -33,7 +33,7 @@ export const COMPAT = [
   { label: "Fills in", names: ["Chrome", "Edge", "Brave", "Arc", "Vivaldi", "Chromium"], note: "APM for Chrome" },
   { label: "Answers", names: ["Claude Desktop", "Cursor", "VS Code", "Cline"], note: "Over MCP, with scoped tokens" },
   { label: "Moves in from", names: ["Bitwarden", "1Password", "KeePassXC", "KeePass", "Chrome CSV"], note: "Passkeys included" },
-  { label: "Syncs through", names: ["Google Drive", "GitHub", "Dropbox"], note: "Encrypted file only" }
+  { label: "Exports to", names: ["APM", "Bitwarden", "FIDO CXF", "CSV", "Text"], note: "Whenever you like" }
 ];
 
 export const TERMINAL = [
@@ -152,7 +152,7 @@ export const SURFACES = [
   {
     id: "shell", anchor: "shell", icon: "terminal", kicker: "pm",
     title: "The whole vault, in your shell.",
-    body: "pm is the engine under everything. Read a secret, inject environment variables into a session, rewind history or sync the encrypted file, all without leaving the terminal.",
+    body: "pm is the engine under everything. Read a secret, inject environment variables into a session, rewind history or export the vault, all without leaving the terminal.",
     points: ["Fuzzy search with pm get", "Ephemeral, scoped sessions for scripts and agents", "Signed lgit history you can verify"]
   },
   {
@@ -306,7 +306,7 @@ export const KEYS = [
 ];
 
 export const GUARDS = [
-  { icon: "hard-drive", title: "Nothing to sign up for", body: "There's no APM account. The vault stays on your computer unless you turn on sync, and sync uploads only the encrypted file." },
+  { icon: "hard-drive", title: "Nothing to sign up for", body: "There's no APM account. The vault is one encrypted file that stays on your computer." },
   { icon: "shield-check", title: "Tamper evident", body: "HMAC-SHA256 covers every byte of vault.dat, and lgit history is signed. pm lgit verify checks the whole chain." },
   { icon: "timer", title: "Locks itself", body: "After 15 minutes idle, after an hour at most, and when your computer sleeps. Change each one with pm autolock." },
   { icon: "life-buoy", title: "Five ways back in", body: "A recovery key with an emailed code, one-time codes, a passkey, or shares split between people you trust. Set them up before you need them." }
@@ -316,7 +316,7 @@ export const SCOPES = [
   { id: "read", title: "read", tools: "list_vault · search_vault", body: "Names and metadata. Never a secret value." },
   { id: "secrets", title: "secrets", tools: "get_entry · decrypt_entry · get_totp", body: "Secret values and codes, one entry per call." },
   { id: "write", title: "write", tools: "add_entry · edit_entry · delete_entry", body: "Adds, edits and deletes start as a preview and a pending transaction." },
-  { id: "admin", title: "admin", tools: "manage_profiles · get_audit_logs", body: "Profiles, cloud settings, history and the audit log." }
+  { id: "admin", title: "admin", tools: "manage_profiles · get_audit_logs", body: "Profiles, history and the audit log." }
 ];
 
 export const MCP_CONFIG = [
@@ -383,7 +383,7 @@ export const COMMANDS = [
     ]
   },
   {
-    group: "Move and sync",
+    group: "Move and connect",
     items: [
       { cmd: "pm import bitwarden.json --dry-run", note: "Review before importing", out: [
         { out: "bitwarden.json · Bitwarden JSON · 356 items · 4 passkeys" },
@@ -400,7 +400,10 @@ export const COMMANDS = [
         { out: " " },
         { out: "Dry run. Nothing was imported. Run without --dry-run to import.", dim: true }
       ] },
-      { cmd: "pm cloud sync github", note: "Push the encrypted file", out: [{ out: "[github] Vault synced to cloud.", tone: "success" }] },
+      { cmd: "pm export --encrypt -o vault.json", note: "Take the vault elsewhere", out: [
+        { out: "✓ Exported 356 items and 4 passkeys to vault.json", tone: "success" },
+        { out: "Encrypted with Argon2id and AES-256-GCM. You need the export password to import it.", dim: true }
+      ] },
       { cmd: "pm extension link", note: "Connect your browsers", out: [
         { out: "Linked Chrome, Edge and Brave.", tone: "success" },
         { out: "If the extension is not paired yet, approve it in the app.", dim: true }
@@ -430,14 +433,13 @@ export const REVIEW = [
 
 export const EXPORTS = ["APM", "Credential Exchange", "Bitwarden", "CSV", "Text"];
 
-export const SYNC = [
-  { name: "Google Drive", icon: "cloud", when: "Synced 2 minutes ago" },
-  { name: "GitHub", icon: "git-branch", when: "Synced 1 hour ago" },
-  { name: "Dropbox", icon: "folder", when: "Off" }
+export const COPIES = [
+  { name: "vault-2026-10-05.dat", icon: "hard-drive", note: "Backup · a byte-for-byte copy" },
+  { name: "New computer", icon: "laptop", note: "pm import opens it with your master password" }
 ];
 
 export const REPOS = [
-  { name: "apms-org/cli", lang: "Go", body: "The vault engine and pm. Encryption, history, import and export, sync and the MCP server.", href: LINKS.repo },
+  { name: "apms-org/cli", lang: "Go", body: "The vault engine and pm. Encryption, history, import and export, and the MCP server.", href: LINKS.repo },
   { name: "apms-org/gui", lang: "Electron", body: "The desktop app for macOS, Windows and Linux. It talks to the engine over JSON-RPC.", href: LINKS.gui },
   { name: "apms-org/extension", lang: "JavaScript", body: "APM for Chrome. Fills logins, codes and passkeys through the app or pm.", href: LINKS.extension },
   { name: "apms-org/design-system", lang: "CSS and React", body: "The tokens, icons and components every surface is built from.", href: LINKS.designSystem }
@@ -445,7 +447,7 @@ export const REPOS = [
 
 export const FAQ = [
   { q: "Is APM really free?", a: "Yes. APM is free and open source under the GPL-3.0 license. There's no paid tier, no trial and no account to create." },
-  { q: "Where is my data stored?", a: "In one encrypted file, ~/.apm/vault.dat, on your computer. Copy it, back it up or sync it with Google Drive, GitHub or Dropbox. Sync only ever moves the encrypted file." },
+  { q: "Where is my data stored?", a: "In one encrypted file, ~/.apm/vault.dat, on your computer. APM never uploads it. Copy it to back it up, or move it to another computer with pm export and pm import." },
   { q: "What happens if I forget my master password?", a: "Nobody can reset it for you. Set up recovery ahead of time: a recovery key with an emailed code, one-time recovery codes, a passkey, or shares split between people you trust." },
   { q: "Can the browser extension read my vault?", a: "No. APM for Chrome never opens vault.dat and never stores your master password. It asks the APM app, or pm when the app is closed, for what a page needs, after you pair it with a 6-character code." },
   { q: "How do AI agents get access?", a: "Through APM's MCP server, with a token you create for each client. A token carries only the scopes you grant, can expire and can be revoked with pm mcp revoke. Adds, edits and deletes start as a preview and only commit on a second, explicit call." },

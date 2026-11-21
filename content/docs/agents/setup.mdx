@@ -56,7 +56,7 @@ Permissions (space to select, enter to confirm):
   [ ] add_entry
   [ ] delete_entry
   [ ] edit_entry
-  1-8 of 17 | space: toggle, a: all, enter: confirm, esc: cancel
+  1-8 of 15 | space: toggle, a: all, enter: confirm, esc: cancel
 ```
 
 | Key | What it does |
@@ -224,7 +224,7 @@ In Cline, open the **MCP Servers** view and choose **Configure MCP Servers**. Th
 }
 ```
 
-Keep `autoApprove` empty, or limited to read-only tools such as `list_vault`. Cline then asks you before each other APM call. Adds, edits and deletes wait for your approval in the APM app either way, but `manage_spaces`, `manage_profiles`, `cloud_config` and `cloud_sync` apply at once, so keep them out of `autoApprove`. See [Writes: you approve in the app](/docs/agents/scopes-and-approval#writes-you-approve-in-the-app).
+Keep `autoApprove` empty, or limited to read-only tools such as `list_vault`. Cline then asks you before each other APM call. Adds, edits and deletes wait for your approval in the APM app either way, but `manage_spaces` and `manage_profiles` apply at once, so keep them out of `autoApprove`. See [Writes: you approve in the app](/docs/agents/scopes-and-approval#writes-you-approve-in-the-app).
 
 </Tab>
 </Tabs>

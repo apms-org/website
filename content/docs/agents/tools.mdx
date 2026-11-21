@@ -6,7 +6,7 @@ sidebarTitle: Tools
 group: Reference
 ---
 
-The APM MCP server (`APM-Server`) registers 17 tools. Each block below lists the permission a token needs, whether the tool opens the vault (and so needs an unlocked session), the arguments from the tool's input schema, an example call and an example result.
+The APM MCP server (`APM-Server`) registers 15 tools. Each block below lists the permission a token needs, whether the tool opens the vault (and so needs an unlocked session), the arguments from the tool's input schema, an example call and an example result.
 
 All results are plain text. When a token lacks the permission, every tool returns `Denied` and does nothing. Names are matched exactly and are case-sensitive: `GitHub` does not match `github`. Use `list_vault` to see exact names.
 
@@ -32,13 +32,11 @@ When a client connects, the server introduces itself as `APM-Server`, version `1
 }
 ```
 
-The protocol version is the one the client asked for. `tools/list` then returns all 17 tools, whatever the token allows; a tool the token doesn't list still appears, and calling it returns `Denied`. These are the descriptions the client shows:
+The protocol version is the one the client asked for. `tools/list` then returns all 15 tools, whatever the token allows; a tool the token doesn't list still appears, and calling it returns `Denied`. These are the descriptions the client shows:
 
 | Tool | Description |
 |------|-------------|
 | `add_entry` | Request a new vault entry. The entry is added only after the user approves the request in the APM app. |
-| `cloud_config` | Configure cloud sync credentials |
-| `cloud_sync` | Trigger cloud sync |
 | `decrypt_entry` | Decrypt an entry using a provided reference key (from get_entry) |
 | `delete_entry` | Request removal of a vault entry. The entry is removed only after the user approves the request in the APM app. |
 | `edit_entry` | Request a change to an existing vault entry. The change is made only after the user approves the request in the APM app. |
@@ -63,8 +61,8 @@ Every failure comes back as a tool result marked as an error, with one line of t
 | `Denied` | Any | The token doesn't list this tool |
 | `Vault Error: vault is locked. please run 'pm unlock' first to start an MCP session` | `list_vault`, `get_entry` | No unlocked `pm` session |
 | `Vault Error: vault is locked and ephemeral session is invalid` | `list_vault`, `get_entry` | No session, and `APM_EPHEMERAL_ID` can't be used |
-| `Vault Error` | `search_vault`, `get_totp`, `manage_spaces`, `manage_profiles`, `cloud_config`, `get_history`, `cloud_sync` | The same causes, without the detail |
-| `Vault Error: this vault was updated by a newer pm. Update pm to edit it.` | `manage_spaces`, `manage_profiles`, `cloud_config` writes | The vault was saved by a newer APM; update `pm` |
+| `Vault Error` | `search_vault`, `get_totp`, `manage_spaces`, `manage_profiles`, `get_history` | The same causes, without the detail |
+| `Vault Error: this vault was updated by a newer pm. Update pm to edit it.` | `manage_spaces`, `manage_profiles` writes | The vault was saved by a newer APM; update `pm` |
 
 `generate_password`, `get_audit_logs`, `decrypt_entry`, `tx_list`, `tx_abort` and the three request tools work while the vault is locked.
 
@@ -383,33 +381,6 @@ Other results: `Space added`, `Space already exists`, `Switched to personal`, `S
 
 </Command>
 
-<Command name="cloud_sync" summary="Upload the encrypted vault to Google Drive or GitHub">
-
-**Permission:** `cloud_sync` (also allowed by `write`) · **Opens the vault:** yes · **Audit:** `MCP_CLOUD_SYNC` when it updates an existing copy
-
-| Argument | Type | Required | Description |
-|----------|------|----------|-------------|
-| `provider` | string | yes | `gdrive` or `github`. The schema doesn't offer Dropbox. |
-
-Runs at once, with no preview, and applies your `.apmignore` rules. If the vault has never been uploaded to that provider, it uploads it and returns `Uploaded to gdrive (ID: ...)`; otherwise it updates the existing copy and returns `Sync successful`. What leaves your computer is described in [Sync security](/docs/security/sync-security).
-
-How it differs from `pm cloud sync`:
-
-- **Google Drive** always runs in APM's public Drive mode, even if you set up your own Drive. A first upload from this tool is placed in APM's shared folder and made readable by anyone who has the file ID, and the ID is returned to the agent. If you never set up Drive sync, it uses APM's built-in Drive account. The file is still encrypted with your master password.
-- **GitHub** always fails. The tool is given the stored Google Drive token instead of your GitHub token and is never told your repository, so it returns `Cloud Init Error` when no Drive token is stored, and otherwise `Sync failed: invalid repo format, expected owner/repo` (or `Upload failed: ...` if no repository is stored). Use `pm cloud sync github` instead.
-
-```json title="Call"
-{ "name": "cloud_sync", "arguments": { "provider": "gdrive" } }
-```
-
-```text title="Result"
-Sync successful
-```
-
-Errors: `Cloud Init Error`, `Upload failed: ...`, `Sync failed: ...`, `Ignore parse failed: ...`.
-
-</Command>
-
 ## Admin
 
 <Command name="manage_profiles" summary="List encryption profiles or switch the vault to one">
@@ -433,28 +404,6 @@ Available: hardened, legacy, paranoid, standard
 ```
 
 Other results: `Profile updated`, `Unknown action`.
-
-</Command>
-
-<Command name="cloud_config" summary="Replace the credentials used for sync">
-
-**Permission:** `cloud_config` (also allowed by `admin`) · **Opens the vault:** yes · **Audit:** `MCP_CLOUD_CONFIG`
-
-| Argument | Type | Required | Description |
-|----------|------|----------|-------------|
-| `provider` | string | yes | `gdrive` or `github`. |
-| `token` | string | yes | For `gdrive`, the stored Google Drive token. For `github`, a GitHub access token. |
-| `repo` | string | no | For `github`, the repository to sync to. |
-
-Saves the values into the vault at once, with no preview, and returns `Cloud configuration updated`.
-
-```json title="Call"
-{ "name": "cloud_config", "arguments": { "provider": "github", "token": "github_pat_...", "repo": "maya/vault-backup" } }
-```
-
-```text title="Result"
-Cloud configuration updated
-```
 
 </Command>
 

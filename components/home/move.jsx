@@ -1,5 +1,5 @@
 import { A, useState, useEffect, useRef, cx, REDUCED, sleep, spot, Heading, Ticks, useLive } from "./lib.jsx";
-import { IMPORTS, REVIEW, EXPORTS, SYNC } from "./seed.js";
+import { IMPORTS, REVIEW, EXPORTS, COPIES } from "./seed.js";
 
 const ACTIONS = ["Import", "Merge", "Replace", "Keep both", "Skip"];
 
@@ -47,10 +47,9 @@ function Review() {
   );
 }
 
-function Sync() {
+function Carry() {
   const ref = useRef(null);
   const live = useLive(ref);
-  const [on, setOn] = useState({ "Google Drive": true, GitHub: true, Dropbox: false });
   const [pulse, setPulse] = useState(0);
   useEffect(() => {
     if (!live || REDUCED) return undefined;
@@ -58,18 +57,17 @@ function Sync() {
     return () => clearInterval(t);
   }, [live]);
   return (
-    <div ref={ref} className="mv-sync">
-      <div className="mv-sync-src">
-        <span className="mv-sync-file"><A.Icon name="file-lock-2" size={18} /></span>
-        <span className="mv-sync-text"><span className="small-medium">vault.dat</span><span className="caption mono-small">encrypted · signed</span></span>
+    <div ref={ref} className="mv-copy">
+      <div className="mv-copy-src">
+        <span className="mv-copy-file"><A.Icon name="file-lock-2" size={18} /></span>
+        <span className="mv-copy-text"><span className="small-medium">vault.dat</span><span className="caption mono-small">encrypted · signed</span></span>
       </div>
-      <div className="mv-sync-rows">
-        {SYNC.map((s) => (
-          <div key={s.name} className={cx("mv-sync-row", on[s.name] && "is-on")}>
-            <span className="mv-sync-wire" aria-hidden="true"><i key={pulse} /></span>
+      <div className="mv-copy-rows">
+        {COPIES.map((s) => (
+          <div key={s.name} className="mv-copy-row is-on">
+            <span className="mv-copy-wire" aria-hidden="true"><i key={pulse} /></span>
             <A.ItemIcon icon={s.icon} size="sm" />
-            <span className="mv-sync-text"><span className="small-medium">{s.name}</span><span className="caption">{on[s.name] ? (s.when === "Off" ? "Synced just now" : s.when) : "Off"}</span></span>
-            <A.Switch checked={!!on[s.name]} onChange={(v) => setOn((o) => ({ ...o, [s.name]: v }))} label={"Sync with " + s.name} />
+            <span className="mv-copy-text"><span className="small-medium">{s.name}</span><span className="caption">{s.note}</span></span>
           </div>
         ))}
       </div>
@@ -82,7 +80,7 @@ export function Move() {
     <section className="sec move" id="move" data-spy="move" aria-labelledby="move-title">
       <div className="frame sec-in">
         <Ticks />
-        <Heading index="06" label="Import, export and sync" id="move-title" title="Move in from anywhere. Leave whenever you like.">
+        <Heading index="06" label="Import, export and backup" id="move-title" title="Move in from anywhere. Leave whenever you like.">
           Bring logins, codes and passkeys from another manager, check every item side by side, then import it all as one commit. Export to open formats at any time.
         </Heading>
         <div className="mv">
@@ -106,10 +104,10 @@ export function Move() {
             <article className="mv-cell" onPointerMove={spot}>
               <span className="cell-glow" aria-hidden="true" />
               <div className="mv-cell-head">
-                <h3 className="cell-title">Sync, without a server</h3>
-                <p className="cell-body">Keep a copy in Google Drive, GitHub or Dropbox. Only the encrypted file leaves your computer, and pm cloud diff merges changes made elsewhere.</p>
+                <h3 className="cell-title">One file, on your computer</h3>
+                <p className="cell-body">The vault never leaves your machine on its own. Back it up as one encrypted file, and take it to a new computer with pm export and pm import.</p>
               </div>
-              <Sync />
+              <Carry />
             </article>
             <article className="mv-cell" onPointerMove={spot}>
               <span className="cell-glow" aria-hidden="true" />

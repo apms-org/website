@@ -99,7 +99,7 @@ Error: vault file has been tampered with or corrupted
 too many failed attempts
 ```
 
-`pm` counts each of those tries as a [failed attempt](/docs/security/sessions-and-locking#failed-attempts), and the desktop app reports a damaged file as an incorrect password. Restore the file from a backup, an [lgit snapshot](/docs/cli/history) or a cloud copy.
+`pm` counts each of those tries as a [failed attempt](/docs/security/sessions-and-locking#failed-attempts), and the desktop app reports a damaged file as an incorrect password. Restore the file from a backup or an [lgit snapshot](/docs/cli/history).
 
 ## What happens when you unlock
 
@@ -146,7 +146,6 @@ Each of these stops the unlock. `pm` prints it after `Error: ` and asks again, u
 |---|---|
 | Recovery slot | The data key, sealed with AES-256-GCM under a key derived from your recovery key with Argon2id (time 2, 64 MiB, 2 threads). See [Recovery](/docs/security/recovery). |
 | Session file | Encrypted with AES-256-GCM plus HMAC-SHA256, using keys derived with the Standard profile from a random 32-byte key in `session.key`. See [Sessions and locking](/docs/security/sessions-and-locking). |
-| Cloud uploads with `.apmignore` | A filtered copy is encrypted the normal way with your master password before upload, with one exception for the first GitHub upload. See [Sync security](/docs/security/sync-security#what-gets-uploaded). |
 | Audit log and lgit history | Not encrypted. Each entry is hash-chained and signed with HMAC-SHA256 using a local key. The lgit snapshots are copies of the encrypted vault file. |
 
 ## Older formats

@@ -11,14 +11,14 @@ Validation: each section's pages compile with `@mdx-js/mdx` plus `remark-gfm`. E
 
 ## MCP change (v12): what it resolved and what stays open
 
-Checked on 2026-10-05 at about 21:15. The change is now committed as `4ecbf31` (21:01, the `pm bridge` → `pm extension` merge) and `aef9bbf` (21:02, MCP approval). The files cited here are byte-identical at `aef9bbf`, so the line numbers refer to it. The MCP session has synced the agents pages, `desktop/ai-access.mdx`, `desktop/troubleshooting.mdx`, the MCP rows of `security/threat-model.mdx` and the `pm mcp config` parts of `cli/commands-sync.mdx` and `cli/commands.mdx`.
+Checked on 2026-10-05 at about 21:15. The change is now committed as `4ecbf31` (21:01, the `pm bridge` → `pm extension` merge) and `aef9bbf` (21:02, MCP approval). The files cited here are byte-identical at `aef9bbf`, so the line numbers refer to it. The MCP session has synced the agents pages, `desktop/ai-access.mdx`, `desktop/troubleshooting.mdx`, the MCP rows of `security/threat-model.mdx` and the `pm mcp config` parts of `cli/commands-integrations.mdx` and `cli/commands.mdx`.
 
 **Resolved.** The entries marked "Resolved by the v12 MCP change" in this log are fixed:
 - **Writes need your approval in the app.** `add_entry`, `edit_entry` and `delete_entry` now only queue a request through `requestMCPApproval` (`CLI/src/mcp.go:280-290`; callers at `701, 721, 751`).
   - Only **Approve** in the app's **Settings → AI access** applies a write (`CLI/desktop_handlers.go` `hMCPTxApprove`).
   - Sending `tx_id` with `approve: true` commits nothing: the handlers don't read those fields, so it just queues another request.
   - Each queued request logs `MCP_TX_REQUESTED` (`src/mcp.go:287`).
-- **The server has 17 tools.** `check_installation` and `install_apm` are gone (17 `Name:` entries in `src/mcp.go`).
+- **The server has 15 tools.** `check_installation` and `install_apm` are gone (15 `Name:` entries in `src/mcp.go`).
 - **`pm mcp config`** prints the plain `pm mcp serve` entry with no token and no PowerShell bootstrap (`main.go` `mcpConfigCmd`; `src/mcp.go:75-101` adds `--token` only when one is given).
 - **The agent-commit side effects no longer apply:** the second call's arguments, the commit check by token name, no lgit commit, and the space switch. Agents can't commit any more.
 
@@ -26,7 +26,7 @@ Checked on 2026-10-05 at about 21:15. The change is now committed as `4ecbf31` (
 - A bad token prints every saved token to stdout (`src/mcp.go:300`). Load and decrypt errors print DEBUG lines to stdout (`1227, 1237`).
 - Tokens are stored unhashed, passed on the command line, and checked only when the server starts.
 - `search_vault` returns full items, and only `get_entry` is audited.
-- `manage_profiles`, `manage_spaces`, `cloud_config` and `cloud_sync` still change the vault without approval (`saveVault` at `src/mcp.go:799, 846, 865, 911, 1022`).
+- `manage_profiles` and `manage_spaces` still change the vault without approval (`saveVault` at `src/mcp.go:799, 846, 865, 911, 1022`).
 - In a read-only `pm` session MCP still serves the placeholder vault (`src/mcp.go:1232`), and `saveVault` writes with `os.WriteFile` (`1122-1128`). So those four tools can still save the placeholder over the real vault. Add, edit and delete can't, because they now go through the app.
 - The ephemeral-session scope is ignored, and every call keeps the session alive.
 
@@ -40,7 +40,7 @@ Pages: all 21 in `website/content/docs/desktop/`. About 650 claims were checked:
 Validation after the edits:
 - All 21 pages compile.
 - All 88 unique `/docs/` links resolve, including the 45 that carry an anchor.
-- The reference pages these pages link to (`/docs/reference/policies`, `/docs/reference/file-locations`, `/docs/reference/apmignore`) now exist.
+- The reference pages these pages link to (`/docs/reference/policies`, `/docs/reference/file-locations`) now exist.
 
 ### Corrections
 
@@ -54,8 +54,6 @@ Validation after the edits:
 | first-run.mdx | Touch ID "stores your master password in the macOS Keychain, protected by your fingerprint" | Stored in the login keychain. APM asks for the fingerprint before reading it. Links to the Touch ID section. | `CLI/src/touchid/touchid_darwin.go:99-163` (`security add-generic-password` / `find-generic-password` with no access control; the fingerprint check is a separate step), `CLI/src/touchid/touchid.go:12` |
 | first-run.mdx | "You can change all of this later in **Settings → Sessions**" | Touch ID is changed in **Settings → Security**, the lock rules in **Settings → Sessions** | `GUI/renderer/src/settings/security.jsx` (Touch ID row), `settings/sessions.jsx` |
 | first-run.mdx | "Once the email is verified, choose **Create recovery key**" | As soon as the code is accepted, APM creates the recovery key and shows it | `CLI/desktop_handlers.go:1884-1950` (`recovery.email.verify` installs the key and returns `key`, line 1928); `GUI/renderer/src/screens/auth.jsx:204` (`if (r.key) setRecKey(r.key)`) |
-| first-run.mdx | Dropbox step: "If it reports that it needs them…" | Connecting here always stops with "Self-hosted Dropbox needs your app key and app secret." Skip, and connect in **Settings → Sync**. | `CLI/desktop_cloud.go:119`. The setup step sends no app key or secret (`auth.jsx`, Sync step). |
-| first-run.mdx | Restore by retrieval key for Google Drive or Dropbox (no limit stated) | The app only looks in APM public storage. A vault in your own Drive or Dropbox app needs `pm cloud get`. | `GUI/renderer/src/screens/auth.jsx:685` (no `mode` or token sent), `CLI/desktop_cloud.go:567-640` (lines 62 and 65 of the function default to `apm_public`) |
 | first-run.mdx | "The password never leaves this computer and is never stored" | "…never leaves this computer, and APM has no way to reset it" | `CLI/src/session.go:20-21, 78-104` (the session file holds the password, encrypted); Touch ID keeps a copy in the Keychain (`touchid_darwin.go:124`) |
 | lock-and-unlock.mdx | Touch ID: password in "the macOS Keychain", released "only after a fingerprint check" | Names the **APM Vault** login-keychain item. Adds a warning callout: the fingerprint check is APM's, and the Keychain item has no biometric lock, so other programs running as you may read it. | `CLI/src/touchid/touchid.go:12`, `touchid_darwin.go:99-163` |
 | lock-and-unlock.mdx | "If you start typing your password while Touch ID is armed, the fingerprint check is cancelled" | Cancelled when you type your password and press ↵ | `GUI/renderer/src/screens/auth.jsx:456-459` (`submit` calls `touchApi().cancel()`; no keypress handler cancels it) |
@@ -73,13 +71,12 @@ Validation after the edits:
 | settings.mdx | Anomaly detection "Flags unlocks at unusual hours and bursts of failed attempts, even with email alerts off" | Flags an unlock between 2:00 and 5:59. It only raises an alert when Security alerts is also on. | `CLI/src/anomaly.go:42-52` (hour check only); `CLI/desktop_handlers.go:208` (`v.AlertsEnabled && v.AnomalyDetectionEnabled`) |
 | settings.mdx | "Only the last four characters [of the email] are stored in logs" | Logs show the first letter and the domain (`a****@example.com`) | `CLI/src/security.go:86-101` (`maskEmail`) |
 | settings.mdx | Recent alertable events "marked **Emailed** or **Logged**" | **Emailed** only means alerts were on, not that an email went out | `GUI/renderer/src/settings/general.jsx:138` (`m.alerts ? "Emailed" : "Logged"`) |
-| settings.mdx | Level table "What each level sends" | Table kept as what the card lists. Added which events actually raise alerts: vault destroyed, profile change, AI token, unlock and sync raise none; alert-setting/level changes and recovery reset raise level 2; `pm` entry add/edit/delete raises level 3. (A first version also listed `pm passkeys` rename/delete; that command was deleted in CLI commit 013843f, see below.) | Every `SendAlert` call at CLI HEAD 013843f: `CLI/desktop_handlers.go:209, 255, 607, 610, 1673, 2114, 2404, 2873`; `desktop_transfer.go:350`; `main.go:847, 3846, 3871, 4579, 5205, 6333, 6509, 6547, 6572, 6610`; `transfer_cmd.go:797`; `src/auth_logic.go:109`. UI list: `GUI/renderer/src/settings/general.jsx:89-101` |
+| settings.mdx | Level table "What each level sends" | Table kept as what the card lists. Added which events actually raise alerts: vault destroyed, profile change, AI token and unlock raise none; alert-setting/level changes and recovery reset raise level 2; `pm` entry add/edit/delete raises level 3. (A first version also listed `pm passkeys` rename/delete; that command was deleted in CLI commit 013843f, see below.) | Every `SendAlert` call at CLI HEAD 013843f: `CLI/desktop_handlers.go:209, 255, 607, 610, 1673, 2114, 2404, 2873`; `desktop_transfer.go:350`; `main.go:847, 3846, 3871, 4579, 5205, 6333, 6509, 6547, 6572, 6610`; `transfer_cmd.go:797`; `src/auth_logic.go:109`. UI list: `GUI/renderer/src/settings/general.jsx:89-101` |
 | settings.mdx | Import, Export and Compare cards "each with when you last used it" | Only Import and Export show it | `GUI/renderer/src/settings/data.jsx:16-17, 28, 36` |
 | ai-access.mdx | "every change it wants to make waits for your approval in the app" | Only add, edit and delete requests wait for approval | `CLI/src/mcp.go:769, 821, 878` (only these call `ensureMCPMutationAuthorized`) |
 | ai-access.mdx | MCP server off: "the app stops showing approval requests" | Off only disables **New token** and **Set up**. Added: the switch does not stop assistants, and requests still show. | `MCPEnabled` is read only in `CLI/desktop.go:1374` (view); `pollMCP` `desktop.go:680-698` ignores it; `GUI/renderer/src/settings/ai.jsx:31, 41, 48, 69` |
 | ai-access.mdx | Config block (implied: `pm` on PATH) | The dialog's Config runs the app's own `pm` by full path (`cmd /c` on Windows); the manual block runs plain `pm` | `CLI/desktop_handlers.go:2815-2829` → `CLI/main.go:6777-6783` → `CLI/src/mcp.go:78-98` (`os.Executable()`); `GUI/renderer/src/settings/ai.jsx:72, 145` |
 | ai-access.mdx | Read group "See names and structure, never secrets" | `search_vault` returns each matching item in full, secrets included | `CLI/src/mcp.go:575-590` (`fmt.Sprintf("[%s] %v", typeName, item.Interface())`) |
-| ai-access.mdx | Write group "Changes, which need your approval first" | Only `add_entry`, `edit_entry` and `delete_entry` wait. `manage_spaces` and `cloud_sync` act right away. | `CLI/src/mcp.go:769, 821, 878` vs `985-1024`, `1135-1194` |
 | ai-access.mdx | "Every read is written to the audit log" | Only `get_entry` is logged; `decrypt_entry`, `get_totp` and `search_vault` leave no record | `CLI/src/mcp.go:551` is the only `LogAction` among the read tools (`393-692`) |
 | ai-access.mdx | (implied) approval is required | Added a warning callout: the assistant can approve its own request with the request ID and `approve: true` | `CLI/src/mcp.go:278-315` (`ensureMCPMutationAuthorized`). **Resolved by the v12 MCP change.** Only **Approve** in the app applies a write; the MCP session has rewritten the page. |
 | ai-access.mdx | Past requests lists "approved, rejected or expired" | Lists up to eight approved or rejected requests. Every request leaves the list 15 minutes after it was made, so expired ones disappear. | `CLI/src/mcp_transactions.go:56-62` (expired transactions deleted on load), `:156-174` (`ListMCPTransactions` skips expired); `GUI/renderer/src/settings/ai.jsx:32, 77` |
@@ -87,16 +84,11 @@ Validation after the edits:
 | ai-access.mdx | "**Revoke** cuts that assistant off on its next call. Its pending requests are rejected." | Revoke deletes the token, which is only checked when the server starts; pending requests are not rejected | `CLI/src/mcp.go:317-337`; `CLI/desktop_handlers.go:2719-2742` (`hMCPTokenRevoke` does not touch transactions) |
 | troubleshooting.mdx | One engine restart "locks the vault with **The APM backend restarted.**" | You see **Vault locked**. The reason text is not shown. | `GUI/electron/backend.js:126` (sends `reason`); `GUI/renderer/src/lib/store.js:182` (toast "Vault locked", reads `d.message`, which is never set) |
 | troubleshooting.mdx | "**Open another vault** on the lock screen" | **More options → Open another vault**, then **Open an existing vault** | `GUI/renderer/src/screens/auth.jsx:527-528, 83` |
-| troubleshooting.mdx | Sync errors listed as **GitHub error**, **Google sign in failed**, **Dropbox sign in failed** | Those messages carry code `network`, so the toast always reads "Could not reach the provider. Check your connection and try again." The full error is in the provider row after a failed sync. The list now names causes to check. | `CLI/desktop_cloud.go:91, 107, 130, 140, 166, 462, 609, 624, 638, 649` (`rpcErr("network", …)`); `GUI/renderer/src/lib/store.js:94-101` (`friendly()`); `CLI/desktop_cloud.go:370` and `CLI/desktop.go:1252-1254` (provider error); `GUI/renderer/src/settings/sync.jsx:49-50` |
 | troubleshooting.mdx | Recovery email errors "Could not send the verification email", "The code expired. Send a new one.", "Too many wrong codes. Send a new one." | Send failure shows the generic network message. Expired and too-many codes come back as "That code does not match." | `CLI/desktop_handlers.go:1876, 1902, 1909, 2235, 2262, 2269`; `GUI/renderer/src/screens/auth.jsx:202, 587`; `GUI/renderer/src/settings/recovery.jsx:81` (every `invalid` replaced with "That code does not match…") |
 | troubleshooting.mdx | AI requests: "Make sure **MCP server** is on"; "Look in **Past requests**" for expired ones | Removed the switch tip (it has no effect). Expired requests disappear and are not in Past requests. | as in ai-access |
 | troubleshooting.mdx | pm install row "A `pm` **comes first on your PATH**" (a message) | The **pm command** row shows a `pm` at another path. The conflict text is computed but never shown. | `GUI/electron/cli-install.js:129-147` (`conflict()`), `:203`; `GUI/renderer/src/settings/data.jsx:163-183` (never reads `cli.conflict`) |
 | troubleshooting.mdx | "**The administrator prompt was cancelled.**" shown | No message when you cancel | `GUI/electron/cli-install.js:213` (code `cancelled`); `GUI/renderer/src/settings/data.jsx:159` (cancelled is not toasted) |
 | troubleshooting.mdx | "Quitting APM also clears a secret it copied." / "Usernames … are never cleared" | The timer never clears plain values. Quitting clears the last thing APM copied, secret or not, if it is still on the clipboard. | `GUI/electron/main.js:108-112, 186-200, 456-460`; `GUI/renderer/src/screens/fields.jsx:12` |
-| sync.mdx | Drive APM public: "only someone with your retrieval key can find it" | Access to APM's shared Drive account ships in every `pm`, and the file is shared anyone-with-link, so treat it as public. The master password is the protection. | `CLI/src/cloud.go:95-121` (`Type: "anyone", Role: "reader"`), `:330-347` (built-in credentials), `:242-254` (`ListVaults` lists the folder) |
-| sync.mdx | Dropbox APM public: "Only someone with your retrieval key can find the file" | Access ships in every `pm`; treat the file as public | `CLI/src/cloud.go:375, 500-502` (`GetDefaultDropboxToken`) |
-| sync.mdx | `[misc]` `ignore:history` "leaves History local" | Section is read but ignored, so `ignore:history` has no effect. Removed from the example file. | `CLI/src/apmignore.go:110-115` (parsed into `cfg.Misc`), `:166` (`MiscIgnoreEnabled` is never called anywhere in `CLI/`) |
-| sync.mdx | Restore on another device (no limit) | The app only looks in APM public for Drive and Dropbox; your own Drive or Dropbox app needs `pm cloud get` | as in first-run |
 | history.mdx | Action **INIT** "The vault was created" | No INIT action exists. A vault made in the app starts with a **SAVE** commit noted "Vault created". | `CLI/src/lgit.go:176, 256, 287, 307` (SAVE, CHECKOUT, SQUASH, UNDO only); `CLI/desktop_handlers.go:469` |
 | import-export.mdx | **File → Import…**, **File → Export…**, **Export…** | **Import...**, **Export...** (three periods, as in the menu) | `GUI/electron/menu.js:43-44` |
 | import-export.mdx | Credential Exchange exports passkeys: "Yes" | Only passkeys never used to sign in; a passkey with a sign counter above 0 is left out | `CLI/src/transfer_cxf.go:40-54` (`CXFPasskeyExcluded`: `SignCount != 0`) |
@@ -129,9 +121,7 @@ These are app or engine behaviours that the old pages described as working. Each
 4. **Revoke is not immediate**, because the token is checked once at server start (`CLI/src/mcp.go:317-337`). Pending requests are not rejected (`CLI/desktop_handlers.go:2719-2742`). The UI copy at `ai.jsx:47, 61` says otherwise.
 5. **`search_vault` returns full secrets**, and only `get_entry` reads are audited (`CLI/src/mcp.go:551, 575-590`). The UI copy at `ai.jsx:12, 179` says otherwise.
 6. **The Touch ID Keychain item has no biometric access control.** The fingerprint check is a separate osascript step before `security find-generic-password` (`CLI/src/touchid/touchid_darwin.go:99-163`).
-7. **`.apmignore` `[misc]` is parsed and then ignored.** `MiscIgnoreEnabled` is never called (`CLI/src/apmignore.go:166`).
 8. **Copy and Settings groups show 5 entries before typing**, though `idleLimit: 0` looks meant to hide them. `0` is falsy in the CommandMenu (`GUI/vendor/design-system/bundle.js:519`). This is a probable app bug.
-9. **Restore from cloud in the app only reaches APM public** for Drive and Dropbox. The dialog never sends a mode or token (`GUI/renderer/src/screens/auth.jsx:685`; `CLI/desktop_cloud.go` `hSyncRestore`).
 10. **`friendly()` replaces every `network` error with a generic message.** That includes "GitHub error: …" and "Google sign in failed: …", so the real cause of a failed connect is never shown (`GUI/renderer/src/lib/store.js:94-101`).
 11. **`friendly()`-style rewriting also hides "The code expired" and "Too many wrong codes"**, which show as "That code does not match" (`auth.jsx:202, 587`, `recovery.jsx:81`).
 12. **The installer's `conflict()` text is computed and never displayed** (`GUI/electron/cli-install.js:129-147, 203`; `data.jsx` never reads it).
@@ -151,7 +141,6 @@ These are app or engine behaviours that the old pages described as working. Each
 
 ## security section
 
-Pages: all 9 in `website/content/docs/security/` (index, encryption, profiles, sessions-and-locking, recovery, sync-security, threat-model, vault-format, reporting). About 260 claims were checked against `CLI/` (engine, `pm`, desktop RPC handlers), `GUI/renderer/src` and `GUI/electron`. All 9 pages compile before and after the edits, and every `/docs/security/...` anchor resolves. The `/docs/reference/apmignore` link now resolves; the reference section has since been written.
 
 ### Corrections
 
@@ -169,15 +158,9 @@ Pages: all 9 in `website/content/docs/security/` (index, encryption, profiles, s
 | sessions-and-locking.mdx | "locking either one locks both" | Locking the app locks `pm`. `pm lock` only ends the terminal session. | `CLI/desktop_handlers.go:363-380`; `main.go:945-956`; no session-file watcher in `CLI/desktop*.go` |
 | sessions-and-locking.mdx | Ephemeral callout: password in the file "while a session exists" | Added: a revoked session keeps the password in the file until its TTL expires | `CLI/src/ephemeral_session.go:169-186`, `:73-80` |
 | sessions-and-locking.mdx | "not every command checks [scope]" (no examples) | Examples: a `read` session can run `pm session issue --scope write` or `pm auth change`; MCP ignores scope | `CLI/main.go:973, 6582`; `src/mcp.go:1360-1377` |
-| sync-security.mdx | APM_PUBLIC "(the default)" | "the default in `pm`". The desktop app preselects self-hosted. | `CLI/main.go:94-118, 5474-5506`; `GUI/renderer/src/settings/sync.jsx:13-14, 108, 118` |
-| sync-security.mdx | Drive APM_PUBLIC "A shared folder … shared as anyone with the link" | A folder in APM's Drive; the file gets the anyone-with-link reader permission | `CLI/src/cloud.go:95-121` |
-| sync-security.mdx | File names `v_` + "12 random hex characters" | 6 hex characters | `CLI/src/cloud.go:86-91, 427-430`; `src/utils.go:299-305` |
-| sync-security.mdx | `.apmignore` copy "encrypts it with your master password the usual way" | Exception: with rules present, the first `pm cloud init github` upload is encrypted with the GitHub token, holds the data key, and stays in repo history | `CLI/main.go:202`, `src/cloud_ignore.go:11-26`, `src/apmignore.go:190` |
-| sync-security.mdx | "Self-hosted Dropbox listens on port 8080 …" | Both Drive and Dropbox self-hosted sign-ins listen on `:8080` (all interfaces) for up to 5 minutes | `CLI/src/cloud.go:262, 283, 312, 519, 529`; `desktop_cloud.go:105, 128` |
-| encryption.mdx | `.apmignore` row: always encrypted with the master password | Notes the GitHub-init exception | as above |
 | threat-model.mdx | Password rules enforced by "`pm setup` and the desktop app" | Names the symbol set, and adds that `pm auth change`, `pm auth recover` and `pm auth quorum-recover` don't check the rules | `CLI/src/utils.go:210-243`; callers `main.go:2288`, `desktop_handlers.go:422, 1660, 2384` |
 | threat-model.mdx | `pm auth recover` row: "once the vault has been saved again" | "…after a fresh unlock" | as above |
-| threat-model.mdx | Read-only scope row (no examples) | Lists `pm auth change`, `pm auth email`, `pm session issue`, `pm cloud init`, `pm space create`; MCP ignores scope | `CLI/main.go:6582, 6346, 973, 1586, 2886`; `src/mcp.go:1360-1377` |
+| threat-model.mdx | Read-only scope row (no examples) | Lists `pm auth change`, `pm auth email`, `pm session issue`, `pm space create`; MCP ignores scope | `CLI/main.go:6582, 6346, 973, 1586, 2886`; `src/mcp.go:1360-1377` |
 | threat-model.mdx | Touch ID: "Setting it up also passes your master password to `security`" | "Setting it up, or updating it after a password change, …" | `CLI/src/touchid/touchid_darwin.go:123-135`; `main.go:3658-3667`; `desktop_handlers.go:1728-1733` |
 | threat-model.mdx | "`pm auth alerts` and `pm auth level` only write alerts to email.log" | "Alerts you turn on with … are only written to email.log" | `CLI/src/security.go:60-84` |
 | threat-model.mdx | MCP table | Added row: `pm mcp serve` without `--token` takes an arbitrary saved token | `CLI/main.go:6955-6973` |
@@ -189,13 +172,11 @@ Pages: all 9 in `website/content/docs/security/` (index, encryption, profiles, s
 | 1 | Recovery key XOR-masked into the cleartext header field `obfuscated_key` with a constant from the source | **VERIFIED** | `CLI/src/vault.go:528-532, 1095-1104` (XOR with `"APM_RECOVERY_OBFUSCATION_SALT_2026"`), `1106-1113`, `1144-1260`, `836-931`. `pm` tells the user "NOT stored in plain text" (`main.go:6457`). |
 | 1a | The field disappears on the next save after a fresh unlock; copies made in between keep it | **VERIFIED** | `vault.go:408-409`; `decryptNewVault` (`612-834`) never sets it; `DecryptVaultWithDEK` (`915`) reloads it; `main.go:3849-3852`; lgit snapshots every save (`src/storage.go:17`, `src/lgit.go:170-215`) |
 | 2 | `pm auth recover` refuses with "Recovery record found but key is missing…" once the field is gone; desktop and `quorum-recover` unaffected | **VERIFIED** | `CLI/main.go:6138-6141`; `desktop_handlers.go:2160-2190, 2278-2369`; `main.go:6678-6770` |
-| 3 | Read-only not enforced on several `pm auth` commands | **VERIFIED, broader than written** | Flag discarded at `main.go:6346, 6478, 6520, 6557, 6582, 973, 1586, 1672, 1741, 2121, 2498, 2569, 2886, 2925`. These do check it: profile set/edit/create, auth codes generate, passkey register/disable, touchid setup, quorum-setup, cloud reset, autolock. MCP ignores ephemeral scope (`src/mcp.go:1360-1377`). |
-| 4 | APM_PUBLIC is the default; built-in credentials; Drive anyone-with-link | **VERIFIED for `pm`, PARTIAL overall** | `main.go:94-118, 5474-5506`; `src/cloud.go:358-362, 330-347, 500-502, 95-121, 242-254`; desktop preselects self-hosted (`sync.jsx:13-14, 108`); MCP `cloud_sync` always uses `apm_public` (`src/mcp.go:1154`) |
 | 5 | MCP tokens stored unhashed and passed on the command line | **VERIFIED** | `src/mcp.go:206-238, 126-167, 78-99` |
 | 5a | A bad token prints every saved token to stdout | **VERIFIED** | `src/mcp.go:323-327` (stdout is the stdio MCP channel, `1265-1268`) |
 | 5b | Revocation and expiry apply only on server restart | **VERIFIED** | `src/mcp.go:317-337` |
 | 5c | Agents can approve their own writes | **VERIFIED** at `013843f`. **Resolved by the v12 MCP change.** | `src/mcp.go:278-315` (old) |
-| 5d | `manage_profiles`, `manage_spaces`, `cloud_config`, `cloud_sync` skip the preview; legacy profile allowed | **VERIFIED** | `src/mcp.go:912-1074, 1135-1194`; `src/utils.go:83-99` |
+| 5d | `manage_profiles`, `manage_spaces` skip the preview; legacy profile allowed | **VERIFIED** | `src/mcp.go:912-1074, 1135-1194`; `src/utils.go:83-99` |
 | 5e | `search_vault` returns full item contents | **VERIFIED** | `src/mcp.go:575-582`; legacy `read` scope includes it (`47-51`) |
 | 5f | Reads not audited | **VERIFIED** | only `get_entry` logs (`src/mcp.go:551`) |
 | 5g | Each MCP call keeps the session alive | **VERIFIED** | `src/mcp.go:1360-1361`; `src/session.go:150-153` |
@@ -209,15 +190,11 @@ Pages: all 9 in `website/content/docs/security/` (index, encryption, profiles, s
 | 12 | One-time recovery code hashes are unsalted, 40-bit | **VERIFIED** | `src/recovery_codes.go:16-19, 34-38` |
 | 13 | `pm compromise` deletes only `vault.dat` | **VERIFIED** | `main.go:1460-1481` |
 | 14 | Legacy profile runs Argon2id with almost no memory and 600,000 passes | **VERIFIED** | `src/utils.go:71-80, 136-152`; `src/health.go:19-21`; desktop refuses it (`desktop.go:791-792`) |
-| 15 | NEW: first `pm cloud init github` upload with `.apmignore` rules is encrypted with the GitHub token | **VERIFIED** | `main.go:202`, `src/cloud_ignore.go:11-26`, `src/apmignore.go:190` |
 
 ### Other observations (logged, not on the pages)
 
 - `src/session.go:204-208`: the session reader also accepts a plain JSON session file with no encryption envelope.
-- `src/cloud.go:264, 505`: the OAuth `state` is the constant `"state-token"`, and the callback binds `:8080` on all interfaces.
 - `src/mcp.go:1388-1390`: when the `pm` session is read-only, MCP serves the decoy vault. The agents log has the write-over consequence.
-- `GUI/renderer/src/settings/sync.jsx:145`: the APM-public callout says "Only someone with your retrieval key can find it", which the anyone-with-link permission contradicts. The desktop docs page was corrected (see the desktop table).
-- `main.go:2121-2148` with `src/cloud.go:646-655`: `pm cloud delete` with GitHub as the last provider deletes the whole repository.
 - `main.go:6447-6451`: `pm auth email` returns before showing the recovery key if the alert email fails to send.
 
 ### Unresolved (security)
@@ -230,7 +207,6 @@ Pages: all 9 in `website/content/docs/security/` (index, encryption, profiles, s
 
 ## agents section
 
-Pages: index, setup, scopes-and-approval, tools, recipes, troubleshooting. About 260 claims were checked against `CLI/src/mcp.go`, `mcp_transactions.go`, `mcp_apply.go`, `CLI/main.go`, `src/session.go`, `src/ephemeral_session.go`, `src/cloud.go`, `src/vault.go`, `src/audit.go`, `CLI/desktop*.go`, `GUI/renderer/src/settings/ai.jsx` and `screens/shell.jsx`. All 6 pages compile. `/docs/reference/environment-variables`, reported missing during the pass, now exists, and every link resolves.
 
 ### Corrections
 
@@ -241,18 +217,12 @@ Pages: index, setup, scopes-and-approval, tools, recipes, troubleshooting. About
 | scopes-and-approval.mdx | "never asks for, receives or returns your master password" | "never needs or returns…", with the same note | `mcp.go:376-390` |
 | setup.mdx | Desktop token link to `/docs/desktop/settings` | `/docs/desktop/ai-access` | `website/content/docs/desktop/ai-access.mdx` |
 | setup.mdx | `pm mcp config` "downloads and runs an install script every time" | Runs PowerShell with `-ExecutionPolicy Bypass` every start; downloads the script only when `pm` isn't on PATH | `CLI/main.go:6786` |
-| scopes-and-approval.mdx | `cloud_sync` "Upload … to Google Drive or GitHub" | Google Drive; its GitHub option always fails | `mcp.go:1154`; `cloud.go:579-582` |
-| scopes-and-approval.mdx | Callout: `cloud_config` + `cloud_sync` let an agent upload to a repo it chooses | Retitled "cloud_config redirects your own syncs" (the user's next GitHub sync goes to the agent's repo) | `mcp.go:1061-1066`; `main.go:5569-5578`; `desktop_cloud.go:322-329` |
 | scopes-and-approval.mdx | Group names "can only be set from the desktop app or by older versions of pm" | `pm mcp token` and the app dialog only offer tool names; older tokens may hold group names | `main.go:6857-6860`; `ai.jsx:11-17, 140`; `mcp.go:47-70, 1349-1355` |
 | scopes-and-approval.mdx | Read-only sessions: decoy vault, implied safe | Added danger callout: writes save the placeholder vault over the real file with the real password | `mcp.go:1388-1390, 782-796, 985-1024, 932-958, 1053-1068, 1279-1285`; `vault.go:2267-2304` |
 | scopes-and-approval.mdx | search_vault callout | Added: matches JSON field names too, so `password` matches every login | `mcp.go:582-590`; `vault.go:98-109` |
 | scopes-and-approval.mdx | Sidebar shows "**AI requests waiting for approval**" | "**N AI requests waiting for approval**" | `GUI/renderer/src/screens/shell.jsx:58` |
 | scopes-and-approval.mdx | Added, edited, deleted items appear in the item history | Edits through MCP add no history entry | `mcp_apply.go:151-190`; `vault.go:1484, 1502, 1516, 1534, 1596` |
 | tools.mdx | search_vault `query` "matched against every field" | Matched against each item as JSON, field names included | `mcp.go:586-587` |
-| tools.mdx | cloud_sync "Dropbox isn't available over MCP." | "The schema doesn't offer Dropbox." | `mcp.go:1137` |
-| tools.mdx | cloud_sync GitHub "usually fails" | "always fails", with the exact messages | `mcp.go:1154-1192`; `cloud.go:364-372, 555-567, 579-582` |
-| tools.mdx | cloud_sync Drive first upload readable by anyone with the ID | Kept; added that the ID goes to the agent and the built-in account is used | `mcp.go:1170-1180`; `cloud.go:93-121, 353-363` |
-| tools.mdx | Example `{"provider": "github"}` → `Sync successful` | Example uses `gdrive` | as above |
 | troubleshooting.mdx | Session check (TMPDIR) | Added: some clients start servers with few env vars; set `TMPDIR` in `env` | `session.go:54-70` |
 | troubleshooting.mdx | Vault location "`~/.apm/vault.dat`, or `APM_VAULT_PATH`" | `APM_VAULT_PATH`, else `vault.dat` next to `pm`, else `~/.apm/vault.dat` | `CLI/main.go:51-74` |
 | troubleshooting.mdx | "`Save failed`: pm couldn't write the vault file" | Only `add_entry` reports it; other writes ignore save errors | `mcp.go:796-798` vs `845, 905, 956, 1003, 1022` |
@@ -282,9 +252,6 @@ Pages: index, setup, scopes-and-approval, tools, recipes, troubleshooting. About
 | Server uses the ephemeral session only without a regular one | VERIFIED | `mcp.go:1361-1366` |
 | Agent calls reset the idle timer | VERIFIED | `session.go:150-153` |
 | MCP server switch doesn't stop `pm mcp serve` | VERIFIED | `items.go:64`, `desktop_handlers.go:2633`, `desktop.go:1374` only |
-| `cloud_sync` Drive always public | VERIFIED | `mcp.go:1154`; `cloud.go:93-121` |
-| `cloud_sync` GitHub gets the Drive token | VERIFIED, understated (always fails) | `mcp.go:1154`; `cloud.go:579-582` |
-| `cloud_config` + `cloud_sync` upload to the agent's repo | NOT VERIFIED as written; the real risk is redirection of the user's own sync. Page fixed. | `mcp.go:1061-1066`; `main.go:5569-5578`; `desktop_cloud.go:322-329` |
 | `check_installation` looks for `apm`, not `pm` | VERIFIED at `013843f`. **Resolved by the v12 MCP change.** The tool was removed. | `mcp.go:357` (old) |
 | `edit_entry` skips the password policy | VERIFIED | `mcp_apply.go:158-168` vs `vault.go:1472-1477` |
 | `get_history` exposes government ID numbers | VERIFIED | `vault.go:1921, 1929` |
@@ -442,13 +409,10 @@ Validation: `node validate.mjs desktop security agents cli reference` reports 0 
 | commands.mdx | Global flags "work with every command", including `--version` | `-v` and `-h` work everywhere; `--version` works only as `pm --version`. After a subcommand it is an unknown flag (exit 0) | `CLI/main.go:85,88` (`Version` set on the root command only); `pm add --version` prints `Error: unknown flag: --version` |
 | commands.mdx | `--vault` overrides `APM_VAULT_PATH` "and the default `~/.apm/vault.dat`" | The default is a `vault.dat` next to `pm` if one exists, otherwise `~/.apm/vault.dat` | `CLI/main.go:57-73` (`init()`), `3178` |
 | commands.mdx | Index lists `pm passkeys list`, `rename`, `rm` | Rows removed. Added a removed-commands row: removed; a login's passkeys show in `pm get`, and its edit screen renames or removes them | Commit `013843f` deleted `passkeys_cmd.go`; no `passkeys` command in the help tree; `CLI/item_view.go:371-391`, `CLI/item_edit.go:758-800` |
-| commands.mdx | `pm cloud delete`: "Delete the Google Drive copy" | "Delete the vault's cloud copy". It uses `LastCloudProvider` or the argument; the detail page belongs to cmdref-b | `CLI/main.go` `cloudDeleteCmd` (`provider := vault.LastCloudProvider`; `cm.DeleteVault(vault.CloudFileID)`) |
 | commands.mdx | `pm update`: "Check for and install updates" | "Check for updates, and install them on Windows" | See commands-vault `pm update` below |
 | commands.mdx | Old `pm plugins` subcommands (10 listed) | Added `installed` | `git show fca82c0^:main.go`, `pluginsCmd.AddCommand(pluginsInstalledCmd, …)` |
-| commands.mdx | Old commands: "`pm` answers them with `Error: unknown command`, or ignores extra arguments, and still exits with status 0" | "…with an error such as `Error: unknown command`, a not-found message or a usage screen, and still exits with status 0" | Runtime: `pm import json x.json` gives "accepts 1 arg(s)"; `pm policy load ./policies/` gives "not found"; `pm cloud autosync` prints the cloud help; `pm readonly` gives unknown command. All exit 0 (`main.go:3179`, `rootCmd.Execute()` result ignored) |
 | commands-vault.mdx | `pm unlock --timeout 8h --inactivity 30m` prints one line | A fresh unlock prints the vault-policy line, then the line for the session actually started. The last one is in force. Output example updated | `CLI/main.go:3857` (`color.Cyan(policy.unlockedLine())` inside `unlockVaultCredentials`), `main.go:908` (`color.Green(... policy.unlockedLine())` after the overrides); runtime output |
 | commands-vault.mdx | `pm mode readonly` "Confirms the master password" | Asks only when there's no session; an existing session is reused without asking | `CLI/main.go:926-927` (`src_unlockVault()` returns the live session's password at `main.go:3731-3747`); runtime: no prompt with a live session |
-| commands-vault.mdx | Read-only: "commands that would change the vault refuse" | `pm add`, `pm get` edits and deletes, `pm import`, profile and autolock changes refuse. `pm auth change`, `pm session issue`, `pm cloud init`, `pm policy load` and `pm space create` (among others) still work | `CLI/main.go:231`, `4581-4590`, `transfer_cmd.go:400-402`, `lock_policy.go:234-237` refuse; `main.go:973` (session issue), `pm auth change` and `cloud init` (`…, vault, _, err := src_unlockVault()`), `policy load`, and `space create` (`main.go` `spaceCreateCmd`) discard the flag. Runtime: `pm space create Temp` succeeded in a read-only session |
 | commands-vault.mdx | `pm autolock` exits 1 "on an invalid value or a read-only session" | Also when the vault can't be unlocked or saved | `CLI/lock_policy.go:224-227, 269-271` |
 | commands-vault.mdx | `pm cinfo`: `KDF` reads Argon2id "even for a `legacy` profile vault, which uses PBKDF2" | Legacy is only *labelled* PBKDF2. `pm` derives its keys with Argon2id, 600,000 passes and almost no memory, so the `Argon2id` line is right | `CLI/src/utils.go:71-80` (`KDF: "pbkdf2"`, Time 600000, Memory 0), `utils.go:136-137` (`DeriveKeys` always `argon2.IDKey`), `src/vault.go:472, 695`; `main.go:1083` |
 | commands-vault.mdx | `pm update`: "If a plain binary for your OS is attached, downloads it…" | Windows: downloads the release's `.exe` (no CPU-architecture check). macOS/Linux: only takes an asset name with no dot. The release binaries are `apm-v<version>-<os>_<arch>`, so it never finds one there and prints the release page | `CLI/main.go:3237-3248` (`strings.Contains(name, targetOS) && (HasSuffix(".exe") \|\| !Contains("."))`); `CLI/.github/workflows/release.yml` (`BASE="apm-${{ github.ref_name }}-${{ matrix.goos }}_${{ matrix.goarch }}"`, raw binary plus archive uploaded) |
@@ -491,7 +455,6 @@ Validation: `node validate.mjs desktop security agents cli reference` reports 0 
 - **Removed-commands table:**
   - `pm-team init <org_name> <admin_username>`, `dept list` and `user promote` exist (`CLI/team/main.go:47, 211, 402`).
   - `pm policy load <name>` reads `policies/` next to the vault (`main.go` `policyLoadCmd`, `filepath.Join(filepath.Dir(vaultPath), "policies")`).
-  - `pm cloud auto-sync --true` exists (help tree).
   - Completion is disabled (`main.go:2231`).
   - The old commands are all present in the old docs (`CLI/docs/**`).
   - Plugins were removed in `fca82c0` (2026-09-29, after `v11.2.0`); autocomplete in `44f9e57`.
@@ -532,16 +495,15 @@ Validation: `node validate.mjs desktop security agents cli reference` reports 0 
 - **Keys on the `pm get` search screen** (for example `e` to edit) were not checked here. They are on `cli/items.mdx` (guides-a).
 
 
-### cli section: command reference B (commands-security.mdx, commands-sync.mdx)
+### cli section: command reference B (commands-security.mdx, commands-integrations.mdx)
 
 **Verified at CLI commit `5c023b7`** (2026-10-05 20:40, "update `get` command…"). Every file:line in this log is at that commit, checked against a `git archive` export of it (`SP/fc-cmdref-b/cli-head`).
 - **Help surface:** a `pm` built from that export prints a `--help` tree identical to `SP/fc/help_tree.txt`, the one the pages were checked against. That is 106 entries including hidden ones, with none added, removed or changed; 64 of them are in this scope.
 - **Code changes since `013843f`:** `git diff 013843f 5c023b7 -- main.go` only touches the `pm get` view and edit functions (`handleInteractiveEntries` … `displayEntry`). None of the code behind these two pages changed. The only effect on them is the `pm get` edit's policy path, which is already in the matrix below.
 
-Pages: `website/content/docs/cli/commands-security.mdx` and `website/content/docs/cli/commands-sync.mdx`. About 250 claims checked: command names, Use lines, positional arguments, flags, shorthands, defaults, quoted output, behaviour and exit statuses. They were checked against:
+Pages: `website/content/docs/cli/commands-security.mdx` and `website/content/docs/cli/commands-integrations.mdx`. About 250 claims checked: command names, Use lines, positional arguments, flags, shorthands, defaults, quoted output, behaviour and exit statuses. They were checked against:
 - `SP/fc/help_tree.txt`, the `--help` dump of every `pm` command
 - the cobra definitions and code in `CLI/main.go`, `bridge_cmd.go`, `extension_cmd.go`, `native_host.go`, `desktop_bridge.go`, `item_edit.go`
-- `CLI/src/`: security.go, vault.go, recovery_codes.go, quorum_recovery.go, recovery_passkey.go, touchid/, policy.go, trust.go, cleanup.go, lgit.go, cloud.go, cloud_ignore.go, cloud_diff.go, mcp.go
 
 **Runtime checks.** I ran a fresh build in a sandbox with its own HOME, TMPDIR and vault, and nothing touched the network:
 - `auth codes generate`/`status` (including `--count 51`)
@@ -551,7 +513,6 @@ Pages: `website/content/docs/cli/commands-security.mdx` and `website/content/doc
 - `lgit tree`/`verify`/`undo --steps 2`
 - `bridge status`/`token`
 - `mcp list`, `extension status`, `auth touchid status`
-- `cloud reset`/`delete`/`diff` with nothing configured
 
 **Command coverage.** Every command on both pages exists, and every real command in their scope is documented. The hidden `pm extension host` and `pm desktop` are not listed, which is fine because they are internal.
 
@@ -576,30 +537,19 @@ Pages: `website/content/docs/cli/commands-security.mdx` and `website/content/doc
 | commands-security.mdx (`pm lgit tree`) | (no caveat) | Added: with `--limit`, the oldest commit shown reads `[UNVERIFIED]` when older commits exist; `pm lgit verify` checks the whole chain | `src/lgit.go:121-153` (chain check starts with empty `prevHash` on the truncated list); runtime: `--limit 2` showed `[UNVERIFIED]` while `pm lgit verify` showed 7/7 |
 | commands-security.mdx (`pm lgit undo`) | `--steps`: "Repeat the undo this many times" | Kept. Added: each undo reverses the one before, so an even number leaves the vault as it was. Also added: history is shared by all vaults, so check `pm lgit tree` first. | `src/lgit.go:290-308` (always restores the second-newest commit, then records UNDO); runtime: `undo --steps 2` left the vault hash unchanged; `src/lgit.go:28-36` (one `lgit.jsonl` in the config dir) |
 | commands-security.mdx (`pm lgit squash`) | "Deletes the snapshots of all but the newest `--keep` commits, re-signs the chain…" | "Removes all but the newest `--keep` commits from the history and deletes their snapshots, re-signs the chain…" | `src/lgit.go:259-288` (`rewriteLGitChain(kept)` drops the older commits) |
-| commands-sync.mdx (`pm cloud init`) | "ask for a mode (`APM_PUBLIC` or self-hosted) and whether to store a hash…" | Defaults made explicit: `APM_PUBLIC` unless you choose `2`, and no key hash unless you answer `y` | `main.go:90-117` (setupGDrive: anything but "2" is apm_public); `main.go:5026-5063` (setupDropbox); `main.go:5020-5024` (`[n]` default) |
-| commands-sync.mdx (`pm cloud init`) | "Refuses if sync is already set up" | "Refuses if any provider is already set up" | `main.go:1583ff` (refuses when `CloudFileID`, `GitHubToken` or `DropboxToken` is set) |
-| commands-sync.mdx (`pm cloud init`) | "Uploads the vault (filtered by `.apmignore`)…" (implied: encrypted with the master password) | Added a warning callout: with `.apmignore` rules, the filtered copy `pm cloud init github` uploads is encrypted with the GitHub token and stays in repo history | `main.go:202` (`PrepareCloudUploadVaultPath(v, pat, …)`); `src/cloud_ignore.go:11-26` (`EncryptVault(filtered, masterPassword)` when the config isn't empty, lines 18-23) |
-| commands-sync.mdx (`pm cloud auto-sync`) | "uploads to Google Drive and GitHub after each write, at most every 5 seconds" | A write within 5 seconds of the last upload, or of starting, is skipped rather than queued. Added: with `.apmignore` rules it keeps uploading the vault as it was when the watcher started. | `main.go:1732-1832` (`lastSync := time.Now()`, `if time.Since(lastSync) > 5*time.Second`, the unlocked `vault` is never reloaded); `src/cloud_ignore.go:18-23` (filters the in-memory vault) |
-| commands-sync.mdx (`pm cloud get`) | `--auth-mode`: "`pat` or `oauth2`; skips the authentication question" | For GitHub it names the token type. For Google Drive and Dropbox, `oauth2` means your own account and any other value means `APM_PUBLIC`. Added: for GitHub the token and repo are saved into the downloaded vault. | `main.go:1836-2017` (`authMode` handling per provider); `main.go:5184-5203` (`handleDownloadedVault` stores `GitHubToken`/`GitHubRepo`) |
-| commands-sync.mdx (`pm cloud diff`) | (no default provider; no caveat) | Added: without a provider it uses the Google Drive or Dropbox setup made last, or GitHub if that's all there is. Items `.apmignore` keeps out of uploads show as `REMOVED`, so "merge all" deletes them locally. | `main.go:5240-5260` (`resolveCloudDiffProvider`; `LastCloudProvider` is only ever gdrive or dropbox, `main.go:157, 5107`, `desktop_cloud.go:187, 194`); `src/cloud_diff.go:151-162, 247-260` (local-only items are REMOVED, and applying deletes them); the upload is filtered by `.apmignore` |
-| commands-sync.mdx (`pm cloud delete`) | "Deletes the vault file from Google Drive…" (no limits) | Added: if you set up Dropbox after Google Drive, name `gdrive`, because without it `pm` asks Dropbox to delete the Drive file and fails. Dropbox and GitHub copies can't be deleted with this command. | `main.go:2118-2168` (provider = `LastCloudProvider`, always passes `vault.CloudFileID`); `src/cloud.go:475-484` (Dropbox deletes path "/"+id); `src/cloud.go:646-655` (GitHub needs `owner/repo`, so a Drive ID fails with "invalid repo format") |
-| commands-sync.mdx (`pm cloud reset`) | (no caveat) | Added: if Drive is the only provider and you declined the retrieval key, reset says sync isn't set up and changes nothing, while `pm cloud init` still refuses. `pm cloud delete` (deletes the Drive copy, clears the ID) unblocks it. | `main.go:2170ff` (precondition checks `RetrievalKey`, `GitHubToken` and `DropboxToken` only, not `CloudFileID`); `main.go:1583ff` (init refuses on `CloudFileID`); `main.go:90-160` (no key when consent is declined) |
-| commands-sync.mdx (`pm extension link`) | "allowed only for the APM extension"; "then waits up to 5 minutes…" | "…and any `--id` you add". It waits only when the app or `pm bridge serve` isn't running, `--no-wait` isn't set and the input is a terminal. | `extension_cmd.go:292-364` (ids list; `appBridgeRunning`; `noWait \|\| !term.IsTerminal`) |
-| commands-sync.mdx (`pm extension status`) | "linked, not linked, or linked to a `pm` that no longer exists" | Adds "linked to another `pm`" | `extension_cmd.go:585-612` (`state = "linked to " + path`) |
-| commands-sync.mdx (`pm mcp token`) | config "runs `pm mcp serve --token <token>`"; "Tokens are stored in `mcp_auth.json`" | The config runs this `pm` by its full path (`cmd /c` on Windows). Tokens are stored in plain text. | `src/mcp.go:78-99` (`os.Executable()`); `src/mcp.go:160-168, 206-238` (token stored by value), `src/mcp.go:170-177` (`mcp_auth.json` in `os.UserConfigDir()/apm`) |
-| commands-sync.mdx (`pm mcp token --auto`) | "Also write the token into Claude, Cursor, VS Code or Cline config files `pm` finds" | It only writes to existing files at fixed paths: Claude's `mcp_config.json`, Cline's settings, and on Windows Cursor's and VS Code's `mcp.json`. It doesn't look at Claude Desktop's `claude_desktop_config.json`. | `src/mcp.go:101-123` (`FindMCPConfigFiles`; `%APPDATA%` paths are empty on macOS/Linux) |
-| commands-sync.mdx (`pm mcp list`) | (no explanation of USES) | Added: `USES` counts server starts with the token, not tool calls, and expired tokens are listed too | `src/mcp.go:335-338` (`UsageCount++` in `StartMCPServer`); `src/mcp.go:266-275` (`ListMCPTokens` has no filter) |
-| commands-sync.mdx (`pm mcp revoke`) | (no description) | Added: the token is only checked when a server starts, so a running server keeps working until restarted | `src/mcp.go:317-337` |
-| commands-sync.mdx (`pm mcp serve`) | "Without `--token` it uses the first stored token" | "…uses one of the stored tokens, picked arbitrarily". Added: it checks the token once, at start. | `main.go:6506-6530` (`for t := range config.Tokens { token = t; break }`, Go map order); `src/mcp.go:317-337` |
+| commands-integrations.mdx (`pm extension link`) | "allowed only for the APM extension"; "then waits up to 5 minutes…" | "…and any `--id` you add". It waits only when the app or `pm bridge serve` isn't running, `--no-wait` isn't set and the input is a terminal. | `extension_cmd.go:292-364` (ids list; `appBridgeRunning`; `noWait \|\| !term.IsTerminal`) |
+| commands-integrations.mdx (`pm extension status`) | "linked, not linked, or linked to a `pm` that no longer exists" | Adds "linked to another `pm`" | `extension_cmd.go:585-612` (`state = "linked to " + path`) |
+| commands-integrations.mdx (`pm mcp token`) | config "runs `pm mcp serve --token <token>`"; "Tokens are stored in `mcp_auth.json`" | The config runs this `pm` by its full path (`cmd /c` on Windows). Tokens are stored in plain text. | `src/mcp.go:78-99` (`os.Executable()`); `src/mcp.go:160-168, 206-238` (token stored by value), `src/mcp.go:170-177` (`mcp_auth.json` in `os.UserConfigDir()/apm`) |
+| commands-integrations.mdx (`pm mcp token --auto`) | "Also write the token into Claude, Cursor, VS Code or Cline config files `pm` finds" | It only writes to existing files at fixed paths: Claude's `mcp_config.json`, Cline's settings, and on Windows Cursor's and VS Code's `mcp.json`. It doesn't look at Claude Desktop's `claude_desktop_config.json`. | `src/mcp.go:101-123` (`FindMCPConfigFiles`; `%APPDATA%` paths are empty on macOS/Linux) |
+| commands-integrations.mdx (`pm mcp list`) | (no explanation of USES) | Added: `USES` counts server starts with the token, not tool calls, and expired tokens are listed too | `src/mcp.go:335-338` (`UsageCount++` in `StartMCPServer`); `src/mcp.go:266-275` (`ListMCPTokens` has no filter) |
+| commands-integrations.mdx (`pm mcp revoke`) | (no description) | Added: the token is only checked when a server starts, so a running server keeps working until restarted | `src/mcp.go:317-337` |
+| commands-integrations.mdx (`pm mcp serve`) | "Without `--token` it uses the first stored token" | "…uses one of the stored tokens, picked arbitrarily". Added: it checks the token once, at start. | `main.go:6506-6530` (`for t := range config.Tokens { token = t; break }`, Go map order); `src/mcp.go:317-337` |
 
 #### Documented code issues: verdicts
 
 | Claim (where it touches these pages) | Verdict | Evidence |
 |---|---|---|
-| `pm cloud init github` encrypts the `.apmignore`-filtered upload with the GitHub token | **VERIFIED**. Now stated on commands-sync.mdx. | `main.go:202`; `src/cloud_ignore.go:11-26` (only when the ignore config is non-empty, lines 18-20) |
-| What `pm cloud delete` deletes per provider (security log: "for GitHub it deletes the whole repository") | **Latent, not reachable today.** `GitHubManager.DeleteVault` would delete a whole repository given `owner/repo`. But `pm cloud delete` always passes the Drive file ID (`vault.CloudFileID`, no `/`), so `pm cloud delete github` fails with "invalid repo format". `LastCloudProvider` is never `github`. With Dropbox set up last, the default call fails too. Only the Drive copy can be deleted. | `main.go:2118-2168`; `src/cloud.go:228-234, 475-484, 646-655`; writes to `LastCloudProvider`: `main.go:157, 5107`, `desktop_cloud.go:187, 194` |
 | Policy enforcement differences | **VERIFIED; the paths differ.** See the matrix after this table. | |
-| Read-only enforcement | **VERIFIED as the security section says.** On these pages, every command marked "Needs write access" does check (`auth codes generate`, `passkey register`/`disable`, `touchid setup`, `quorum-setup`, `cleanup`, `lgit undo`/`checkout`/`squash`/`prune`, `cloud reset`). The unchecked ones are now listed in the intro. `cloud init`, `cloud sync`, `cloud auto-sync` and `cloud delete` also ignore read-only (`main.go:1583ff, 1669ff, 1732ff, 2118ff`). | as cited |
 | Alerts only go to `email.log` | **VERIFIED, and narrower than documented.** From `pm` alone nothing is recorded at all, because no alert address can be set. | `src/security.go:60-84`; `desktop_handlers.go:463, 565`; runtime check |
 | MCP tokens (plain text, checked only at start, arbitrary token without `--token`, USES = starts) | **VERIFIED** | `src/mcp.go:160-168, 206-238, 317-337`; `main.go:6506-6530` |
 
@@ -618,17 +568,13 @@ Policy enforcement matrix:
 #### Other findings for the owner (not on the pages)
 
 - **`pm auth alerts` / `pm health`:** health gives "+10 Alerts enabled" even though `pm` can't make alerts fire without an address set in the desktop app.
-- **`.apmignore` and `pm cloud diff`:** with `.apmignore` rules, `pm cloud diff` "Merge all remote changes" deletes local items that were only excluded from the upload. The desktop Compare starts those rows unticked; the CLI's option 1 includes them.
-- **`pm cloud auto-sync` with `.apmignore`:** with rules, it uploads a stale in-memory vault.
 - **`pm mcp token --auto` paths:**
   - It probes `%APPDATA%` paths on every OS; on macOS and Linux these resolve relative to the current folder.
   - It never checks Claude Desktop's real config file.
 - **`pm auth email` and trustee shares:** re-running it silently invalidates existing trustee shares.
 - **`--limit` verification badge:** `pm lgit tree --limit N` (default 200) marks the oldest shown commit `[UNVERIFIED]` whenever the history is longer than N.
-- **Retrieval keys:** they come from 48 × 48 = 2,304 word pairs (`src/utils.go:274-298`). This is already documented in security/sync-security.
 - **Security pages to adjust (parent's section):**
   - security/threat-model.mdx "Security alerts" row: add that nothing is recorded until an alert address is set in the desktop app.
-  - Same page: the `pm cloud delete` repository-deletion observation in the security log should be marked latent and unreachable (see the verdict above).
 
 #### Pages outside this set that need changes
 
@@ -636,13 +582,12 @@ Policy enforcement matrix:
   - Level 3 lists "passkey changes", but `pm passkeys` was removed in `013843f` and nothing raises them now.
   - "the desktop app writes them next to the vault" is unverified. The app's `pm desktop` writes `email.log` to its working directory (`src/security.go:78`).
 - **cli/commands.mdx** (index, other fork):
-  - Row text for `pm cloud delete` ("Delete the Google Drive copy") still matches.
   - Row for `pm trust` ("Per-secret trust scores") is fine.
   - No anchor changes from this fork.
 
 #### In-flight work (uncommitted at 20:52; not reflected on the pages)
 
-The CLI working tree has uncommitted changes that will make parts of commands-sync.mdx wrong once they're committed.
+The CLI working tree has uncommitted changes that will make parts of commands-integrations.mdx wrong once they're committed.
 - **`pm bridge` is removed.** Its subcommands move to `pm extension serve`, `pm extension token` and `pm extension rotate`, and `pm extension status` gains `--port` and takes over bridge status (`bridge_cmd.go` → `extension_serve.go`, `extension_cmd.go`, `main.go`).
   - The `#pm-bridge-*` anchors and "pm bridge" mentions on about two dozen published pages across cli, desktop, extension, getting-started, reference and security would need updating.
 - **`pm mcp config` changes.** It drops the PowerShell bootstrap and `get.apm.dev/install.ps1`, and prints the tokenized entry with an empty token instead.
@@ -651,19 +596,19 @@ The CLI working tree has uncommitted changes that will make parts of commands-sy
 
 #### Unresolved
 
-- I didn't run Touch ID, passkey, email or cloud flows (network, Keychain or browser). The claims about them rest on code reading only.
+- I didn't run Touch ID, passkey or email flows (network, Keychain or browser). The claims about them rest on code reading only.
 - The PowerShell bootstrap URL `https://get.apm.dev/install.ps1` in `pm mcp config` isn't on the page. I didn't check whether it resolves.
 - The CLI is being edited live. `item_edit.go`/`item_view.go` landed in `5c023b7` while I was checking, and later commits may shift `main.go` line numbers again.
 
 
-#### Fact-checker follow-ups on cli/commands.mdx and cli/commands-sync.mdx
+#### Fact-checker follow-ups on cli/commands.mdx and cli/commands-integrations.mdx
 
 These were made after the `pm bridge` → `pm extension` merge landed. Checked at about 21:10 against the CLI working tree, which was then committed unchanged as `4ecbf31` and `aef9bbf`. The cited files are byte-identical at `aef9bbf`. The working tree build is at `SP/pmbin4/pm`. A sed run by another session had already renamed `pm bridge X` to `pm extension X` across the docs; each file was re-read before editing.
 
 | File | Original claim | Corrected claim | Evidence |
 |---|---|---|---|
-| commands-sync.mdx | Two `<Command name="pm extension status">` entries: "Show whether a bridge is listening" (address, version, vault, token; exit 1 when nothing or something else listens, or on a token mismatch) and "Show which browsers are linked" | One merged entry: <br>• Browsers: each Chromium browser as linked, linked to another `pm`, linked to a `pm` that no longer exists, or not linked. <br>• Then the linked vault, the linked date and **Right now**. <br>• If a bridge answers: the address, version and bridge API, the vault state, and a 6-character token fingerprint. <br>• Sample output with labels padded to 16 columns. <br>• Exit 1 when nothing listens and no browser is linked, when a non-APM program holds the port, on a token mismatch, or when the status request fails. Otherwise 0. | `CLI/extension_cmd.go:574-716` (`aef9bbf`): `statusLine` `%-16s` at 588-590; exits at 650, 665, 692, 698; `bridgeTokenFingerprint` = first 6 characters (`extension_serve.go:29-34`); `bridgeAPIVersion = 2` (`desktop_bridge.go:28`). Runtime: `pm extension status` with nothing linked printed `Right now:       nothing is listening on 127.0.0.1:<port> and no browser is linked` and exited 1 |
-| commands-sync.mdx | `pm extension serve` "Exits with status 1 if there is no vault or the port is taken" | "…if there is no vault, the port is taken or the vault can't be unlocked" | `CLI/extension_serve.go:225-263` (returns 1 on no vault, a bind error, or an unlock error unless `--locked`) |
+| commands-integrations.mdx | Two `<Command name="pm extension status">` entries: "Show whether a bridge is listening" (address, version, vault, token; exit 1 when nothing or something else listens, or on a token mismatch) and "Show which browsers are linked" | One merged entry: <br>• Browsers: each Chromium browser as linked, linked to another `pm`, linked to a `pm` that no longer exists, or not linked. <br>• Then the linked vault, the linked date and **Right now**. <br>• If a bridge answers: the address, version and bridge API, the vault state, and a 6-character token fingerprint. <br>• Sample output with labels padded to 16 columns. <br>• Exit 1 when nothing listens and no browser is linked, when a non-APM program holds the port, on a token mismatch, or when the status request fails. Otherwise 0. | `CLI/extension_cmd.go:574-716` (`aef9bbf`): `statusLine` `%-16s` at 588-590; exits at 650, 665, 692, 698; `bridgeTokenFingerprint` = first 6 characters (`extension_serve.go:29-34`); `bridgeAPIVersion = 2` (`desktop_bridge.go:28`). Runtime: `pm extension status` with nothing linked printed `Right now:       nothing is listening on 127.0.0.1:<port> and no browser is linked` and exited 1 |
+| commands-integrations.mdx | `pm extension serve` "Exits with status 1 if there is no vault or the port is taken" | "…if there is no vault, the port is taken or the vault can't be unlocked" | `CLI/extension_serve.go:225-263` (returns 1 on no vault, a bind error, or an unlock error unless `--locked`) |
 | commands.mdx | Two index rows for `pm extension status` ("Is a bridge running?", "Which browsers are linked") | One row: "Linked browsers, the running bridge and the pairing token" | as above |
 | commands.mdx | "Removed and renamed commands" had no `pm bridge` row | Added: `pm bridge serve/status/token/rotate` → `pm extension serve/status/token/rotate`. `pm bridge` has no alias | `pm bridge` gives `Error: unknown command "bridge" for "pm"` (working-tree build). Help in `SP/fc/help_extension_wt.txt` |
 
@@ -697,7 +642,6 @@ Checked and unchanged: the `pm mcp config` entry the MCP session wrote. With no 
 | vault-basics.mdx:107 | `legacy` is PBKDF2 with 600,000 iterations and no memory | `legacy` is labelled pbkdf2, but it derives the key with Argon2id at 600,000 passes. Memory 0 is raised to Argon2's minimum of 8 KiB | src/utils.go:71-80 (ProfileLegacy), 136-152 (DeriveKeys always calls `argon2.IDKey`); src/vault.go:472, 695; x/crypto/argon2 minimum is 8 KiB per thread |
 | vault-basics.mdx:139 | `pm cinfo` says Argon2id, but `legacy` "actually uses PBKDF2" | Argon2id is right for every profile, `legacy` included | same; main.go:1058-1092 |
 | vault-basics.mdx:54 | The master-password rules apply (as asked in `pm setup`) | `pm setup` enforces them. `pm auth change`, `pm auth recover` and `pm auth quorum-recover` don't check them | src/utils.go:210-243 (ValidateMasterPassword); main.go:2288 is its only `pm` caller |
-| vault-basics.mdx:87 | `.apmignore` sits in the vault folder | A `.apmignore` in the current folder is used first | src/apmignore.go:40-64 |
 | sessions.mdx:16-21 | A fresh `pm unlock` prints the "Vault unlocked…" line once | Without a session the line prints twice: once from the unlock, once from the session `pm unlock` starts. Noted under the sample | main.go:3857, 908 |
 | sessions.mdx:50 | Only `pm auth touchid setup`, `pm auth change` and recovery rewrite the Keychain password | The desktop app also rewrites it: when you set up a vault, turn on Touch ID, change the password or recover | desktop_handlers.go:481, 1682, 1760, 2419 (storeTouchID 1728) |
 | sessions.mdx:90 | A warning only when the vault would stay unlocked indefinitely | A warning whenever a limit is off | lock_policy.go:291-300 |
@@ -725,7 +669,7 @@ Checked and left unchanged:
 |---|---|---|
 | 2. `.apm_lock` next to the binary (sessions.mdx, installation.mdx) | **VERIFIED.** It is next to `os.Executable()` or in `APM_STATE_DIR`, and write errors are ignored. The decoy vault opens from 6 failures, even with the right password. From 9, `pm` refuses. The app's bundled `pm` keeps its own count | src/utils.go:245-275; main.go:3709-3874; desktop_handlers.go:236-268 |
 | 4. Policy differences (items.mdx) | **VERIFIED, with more detail.** `pm add` checks logins only, and only if MinLength > 0. The `pm get` editor at 5c023b7 saves through the desktop path, which checks logins and Wi-Fi against any active policy. `pm auth change`, recover and quorum-recover skip the master-password rules | src/vault.go:1472-1477; main.go:4931-4939 → desktop_handlers.go:741-781, 669-682 |
-| 1. `.apminject` `as:` and 3. cloud init token | Not on my pages | n/a |
+| 1. `.apminject` `as:` | Not on my pages | n/a |
 
 #### Other findings for the owner (not on the pages)
 - **Data loss: `pm get` delete crosses spaces.** It deletes by name with no space check, so deleting the `GitHub` login while in `Work` removes the first `GitHub` in the vault. In my test that was the `default` one, and the `Work` one survived. deleteEntryByResult main.go:5374+ → src/vault.go:1498-1502 (DeleteEntry). The other Delete* functions behave the same.
@@ -759,7 +703,7 @@ Checked and left unchanged:
 - **Windows (not testable here):** the asset order `pm update` sees, and sleep detection in serve and the native host.
 
 
-### cli guides, part B (recovery, cloud-sync, history, health-and-audit, policies, inject, scripting, browser-extension, team-edition)
+### cli guides, part B (recovery, history, health-and-audit, policies, inject, scripting, browser-extension, team-edition)
 
 - **Commit verified against:** CLI HEAD `aef9bbf` (2026-10-05 21:02, "remove install tools from mcp and stop agents from approving their own changes"). The working tree matches it for every file cited here; only `README.md` and an untracked `internal/tty/` differ.
 - **Line numbers:**
@@ -778,22 +722,11 @@ Checked and left unchanged:
 
 | File | Original claim | Corrected claim | Evidence |
 |---|---|---|---|
-| cloud-sync.mdx | GitHub row: "`pm` creates it as a private repository if it does not exist" | "If it doesn't exist, `pm` creates it as a private repository in the token owner's account" | src/cloud.go:573-619 (`Repositories.Create(ctx, "", ...)`, the authenticated user) |
-| cloud-sync.mdx | APM_PUBLIC callout said only that safety rests on the master password | Added: "Everyone who runs `pm` has the same access to that storage, so someone else could also delete or replace your copy." | main.go:5123-5182 (`getCloudManagerEx`, shared APM_PUBLIC credentials), src/cloud.go:415-441 (Dropbox overwrite mode) |
-| cloud-sync.mdx | Retrieval key: generated keys are "two random words" | Added: generated keys come from 2,304 pairs, so another APM_PUBLIC user can get the same key; on Dropbox the same key gives the same file name and the later upload replaces the earlier one; type a long key of your own | src/cloud.go:37-39, src/utils.go:274-297 (48 x 48 words), src/cloud.go:236-240, 415-441 |
-| cloud-sync.mdx | "`pm cloud init` refuses to run again while sync is set up. Run `pm cloud reset` first" | Added: with only Drive set up and no retrieval key, `pm cloud reset` reports sync isn't set up; use `pm cloud delete` | main.go:1597-1606 (init refuses), 2184 (reset precondition `RetrievalKey == "" && GitHubToken == "" && DropboxToken == nil`) |
-| cloud-sync.mdx | Auto-sync "uploads whenever the vault file is written, at most once every 5 seconds" | Added: a write within 5 s of the last upload is skipped until the next change; with `.apmignore` in effect it uploads a filtered copy of the vault as it was when the watcher started | main.go:1772-1812 (debounce drops events), main.go:1730-1833 (uses the in-memory `vault` captured at start) |
-| cloud-sync.mdx | Diff sample order: ADDED Netflix, MODIFIED GitHub, REMOVED old-key | REMOVED API Key old-key, MODIFIED GitHub, ADDED Netflix | src/cloud_diff.go:42-83 (sorted by type, space, identifier, kind, lowercased) |
-| cloud-sync.mdx | GitHub `.apmignore` callout: the token-encrypted first upload "can't be restored with the master password. Run `pm cloud sync github` straight after setup to replace it" | Anyone with the token can open that copy and the vault's data key, which also opens later copies; a later sync replaces the file but the first version stays in the repository history; set up GitHub with no `.apmignore` in effect, then add the file; link to the threat model's data-key section. Kept "with rules" | main.go:202 (`pat` passed as the password), src/cloud_ignore.go:11-26, src/vault.go:477-497 (`EncryptVault` reuses `vault.DEK`), src/apmignore.go:40-65 (CWD first, then next to the vault) |
-| cloud-sync.mdx | Delete "clears the Drive settings in the vault" | "forgets its file ID and retrieval key"; added: after setting up Dropbox after Drive (for example `pm cloud init all`), name the provider: `pm cloud delete gdrive` | main.go:2133 (provider = `LastCloudProvider`), 5107 (Dropbox setup sets it to `dropbox`), 2150-2160 |
-| cloud-sync.mdx | Troubleshooting: "Names are lowercase: `gdrive`, `github`, `dropbox`" | "The names are `gdrive`, `github`, `dropbox` and `all`" (input is lowercased, so case doesn't matter) | main.go:1611, 1647, 1680, 1856 (`strings.ToLower(args[0])`) |
 | history.mdx | "Every time `pm` (or the desktop app) writes the vault, it also keeps a copy" | "Almost every time" | src/storage.go:8-19 (only `SaveVault` records), exceptions below |
-| history.mdx | (none) | Added: "Some writes skip the history: changing the encryption profile with `pm profile set`, changes an AI agent makes over MCP without asking you (to spaces, the encryption profile or cloud settings), and the desktop app's bookkeeping saves, such as an item's last-used time or a passkey's sign-in counter." The MCP clause first read "changes an AI agent commits itself through MCP"; it was rewritten after `aef9bbf` | main.go:2600-2621 + src/security.go:10-29 (`ChangeProfile` writes without lgit); desktop.go:433-471 (`saveQuiet`) called at desktop_handlers.go:863, desktop_bridge_items.go:617, desktop_bridge_passkeys.go:561, desktop_cloud.go:380; src/mcp.go:799, 846, 865, 911, 1022 + 1122-1128 (`saveVault` = `os.WriteFile`, no approval) at aef9bbf. Approved add/edit/delete requests are recorded: desktop_handlers.go:2780 `s.save(note)` |
 | history.mdx | `lgit show` sample: Data Hash and Chain Hash truncated with "..." | Full 64-hex Data Hash and Chain Hash; Prev Hash truncated to 24 characters | main.go:1322-1324 (`DataHash` and `Hash` in full, `truncateText(PrevHash, 24)`); sandbox run |
 | history.mdx | `modified (differs from HEAD)`: the file changed outside `pm`, or the latest commit is another vault's | Added "or by a write that skips the history" | as the skip-list row above |
 | history.mdx | "A commit that was edited, removed or reordered fails the check." | "...edited, reordered or removed from the middle of the chain fails the check. Deleting the newest commits from the end isn't detected." | src/lgit.go:120-151 (verifies the chain links only; no stored head to compare) |
 | history.mdx | "`pm logs` prints three logs side by side" | "unlocks the vault and prints three logs one after another" | main.go:1166-1232 |
-| history.mdx | "The audit log never contains secret values." | "doesn't record item values, but `pm cloud get` writes the retrieval key or file ID you gave it." | main.go:1907, 1911, 2003, 2010, 2015 (`LogAction` with the key or ID), src/audit.go:46-80 |
 | inject.mdx | Names match items "in the current space" | Added: in the Default space, items of most types in other spaces match too; only cloud credentials, Docker registries and SSH configs must be in Default | src/vault.go:1488-1495 (`CurrentSpace == ""` matches every space), internal/inject/resolver.go:130-167 (`matchSpace` only for cloud, docker, sshconfig) |
 | inject.mdx | PowerShell setup-shell file: "`$PROFILE`" | "The file in the `PROFILE` environment variable" | cmd/inject.go:230-289 (`os.Getenv("PROFILE")`) |
 | inject.mdx | "The shell is detected from `SHELL` (and `PSModulePath` on Windows). If it isn't recognized, `pm` warns and uses bash syntax." | inject and kill use `SHELL`, then PowerShell when `SHELL` is empty and `PSModulePath` is set; unknown shells get bash syntax; setup-shell reads only `SHELL`, so in PowerShell it warns and writes the bash function to `~/.bashrc`; with `SHELL` naming pwsh it writes to the `PROFILE` env var's file, which PowerShell doesn't set; otherwise paste into `$PROFILE` yourself | cmd/inject.go:68-81, 230-289, 268 (dedupe kept); internal/inject/shellwriter.go:19-28 |
@@ -816,7 +749,6 @@ Checked and left unchanged:
 | health-and-audit.mdx | Score table had no row for alerts on | Added "Security alerts on: listed as `+10`; it only makes up for the `legacy` deduction, because the score can't go above 100" | src/health.go:7-79 |
 | health-and-audit.mdx | "Each login whose password is shorter than 8 characters: -5" | Added "(an empty password counts)" | src/health.go (`len(password) < 8`, empty included) |
 | health-and-audit.mdx | Trust sample: `[LOW]    APIKEY ...` | `[LOW] APIKEY ...` | main.go trust print (about 1095-1165); sandbox run |
-| health-and-audit.mdx | "`pm` keeps three records of its own activity. None contains a secret value." | "None of them holds item values, though `pm cloud get` writes the retrieval key or file ID you used into the audit log." | main.go:1907, 1911, 2003, 2010, 2015 |
 | policies.mdx | Enforcement table had no rows for `pm add wifi` or MCP edits | Added "`pm add wifi`: Not checked" and "AI agents editing a login over MCP: Not checked" | main.go:523 + src/vault.go:1665-1673 (`AddWiFi`, no check); src/mcp_apply.go:151-168 (`ApplyMCPEditEntry` sets the password directly), applied on approval via desktop_handlers.go:2764 |
 | policies.mdx | "at least `min_length` characters" | "counted in bytes (an accented letter or an emoji counts as 2 to 4)" | src/policy.go:37 (`len(password)`) |
 | policies.mdx | "`pm` checks only when `min_length` is greater than 0, while the desktop app checks whenever a policy is active" | "`pm add password` and logins added over MCP are checked only when `min_length` is greater than 0, while the desktop app checks whenever a policy is active" | src/vault.go:1472-1477; src/mcp_apply.go:78; desktop_handlers.go:669-682 (`checkPolicy`: `pol.Name != ""`, password and Wi-Fi types). The old wording was wrong for `pm get` edits, which use the desktop check (item_edit.go:95) |
@@ -838,7 +770,6 @@ Checked and left unchanged:
 | `.apminject` `as:` command injection (inject.mdx) | VERIFIED, and broader than the brief: the payload also runs when you `eval "$(pm inject kill)"`. The name is unescaped for bash, zsh, fish and PowerShell, and the file is found in any parent folder. Demonstrated in the sandbox | cmd/inject.go:56-57, 132-162; internal/inject/apminject.go:20-41, 72-83; internal/inject/shellwriter.go:94-123 |
 | PowerShell values escaped the POSIX way (inject.mdx) | VERIFIED from code. Not run, because pwsh isn't installed | internal/inject/shellwriter.go:104-111, 125-140 |
 | `.apm_lock` next to the binary | Code confirmed (`APM_STATE_DIR` or next to the executable). My pages make no claim about it | src/utils.go:245-275 |
-| `pm cloud init github` encrypts with the GitHub token when `.apmignore` has rules (cloud-sync.mdx) | VERIFIED, and worse than the page said. Because `EncryptVault` reuses the vault's data key, the token can open that copy's data key, which also opens later copies. GitHub keeps the first upload in history. Page rewritten | main.go:202; src/cloud_ignore.go:11-26 (only when the ignore config is non-empty, `IsEmpty` includes `[misc]`); src/vault.go:477-497 |
 | Policy enforcement differences (policies.mdx) | VERIFIED; page fixed (except the `pm get` row, see Pending CLI change) | see breakdown below |
 
 **Policy enforcement, by path:**
@@ -861,16 +792,9 @@ Checked and left unchanged:
 
 #### Other findings for the owner (not on the pages unless noted)
 
-**Cloud sync**
-- Generated retrieval keys come from 48 x 48 words. In APM_PUBLIC Dropbox, a colliding key overwrites another user's vault file (src/cloud.go:415-441, overwrite mode). Partly on the page.
-- Google Drive `DownloadVault` always uses the unauthenticated `uc?export=download` URL (src/cloud.go:128-130, 195-211). `pm cloud get` and `diff` on a self-hosted private Drive file probably fail. Not run (network).
-- `pm cloud delete` with no argument fails when Dropbox was the last provider set up (main.go:2133, 5107). The workaround is on the page.
-- `pm cloud reset` can't reset Drive-only sync without a retrieval key (main.go:2184). The workaround is on the page.
-- Auto-sync drops writes inside its 5-second window and uploads the start-time vault when `.apmignore` is in effect (main.go:1772-1812). Now on the page.
 
 **History, audit and alerts**
 - `pm lgit undo` checks out `commits[n-2]`, so running it twice toggles between two states, and `--steps 2` behaves like `undo` (src/lgit.go:290-308). Truncating commits from the tail of `lgit.jsonl` isn't detected (src/lgit.go:120-151).
-- `pm cloud get` writes the retrieval key or file ID into the audit log (main.go:1907-2015). Now on the pages.
 - SMTP credentials are embedded in the binary (main.go:3521-3527).
 
 **Recovery and unlock**
@@ -883,8 +807,7 @@ Checked and left unchanged:
 - In practice `pm inject setup-shell` never reaches its PowerShell branch, because PowerShell doesn't set `SHELL`. Now on the page.
 
 **MCP (aef9bbf)**
-- `manage_spaces`, `manage_profiles`, `cloud_config` and `cloud_sync` still act without approval. They write the vault with `os.WriteFile`, skipping lgit (src/mcp.go:799, 846, 865, 911, 1022, 1122-1128).
-- `cloud_config` lets an agent replace the GitHub token and repo or the Drive token, and `cloud_sync` then uploads the encrypted vault there. An agent holding both permissions can send the encrypted vault to an account it controls without approval.
+- `manage_spaces` and `manage_profiles` still act without approval. They write the vault with `os.WriteFile`, skipping lgit (src/mcp.go:799, 846, 865, 911, 1022, 1122-1128).
 
 **Browser extension**
 - `pm extension link` says "approve it in the app" even when `pm extension serve` is what's running (extension_cmd.go:357).
@@ -914,7 +837,6 @@ Checked and left unchanged:
 
 - **fish:** the inject helper's variable scope. fish isn't installed.
 - **PowerShell:** parsing of `'\''`. pwsh isn't installed; the claim rests on the code.
-- **Self-hosted Google Drive:** whether `pm cloud get` and `diff` download works. Needs the network.
 - **Desktop app samples:** the `pm extension status` lines when the desktop app (not `serve`) answers. Only the `serve` variant was run; the code path differs only in the mode string (extension_cmd.go:656-659).
 
 
@@ -923,9 +845,9 @@ Checked and left unchanged:
 
 ## reference section
 
-10 pages in `website/content/docs/reference/` (index, vault-settings, exit-codes, apminject, apmignore, policies, environment-variables, file-locations, faq, glossary), about 420 claims. Checked at `5c023b7`, then re-checked at `aef9bbf`. Validation: 0 issues.
+10 pages in `website/content/docs/reference/` (index, vault-settings, exit-codes, apminject, policies, environment-variables, file-locations, faq, glossary), about 420 claims. Checked at `5c023b7`, then re-checked at `aef9bbf`. Validation: 0 issues.
 
-### reference (index, vault-settings, exit-codes, apminject, apmignore, policies, environment-variables, file-locations, faq, glossary)
+### reference (index, vault-settings, exit-codes, apminject, policies, environment-variables, file-locations, faq, glossary)
 
 Verified against CLI **5c023b7** (20:40), then re-checked at **aef9bbf** (21:02), which is HEAD at finish. aef9bbf adds 4ecbf31 (the `pm bridge` → `pm extension` merge) and the MCP approval change.
 
@@ -946,7 +868,6 @@ Scope: about 420 claims across the 10 content pages, plus `_section.json` untouc
 | exit-codes.mdx | `pm totp link/unlink`: "…the entry or site isn't found…" | "…no authenticator entry matches the name (or several do), the site isn't a valid name (`link`)…; `pm totp unlink` for a site that isn't linked exits with `0`" | cli_helpers.go:40-71, 79-80, 82/110 → 29-36, 93/132, 120-127 |
 | exit-codes.mdx | `pm mcp serve`: "The MCP server stops with an error" | "The token is invalid or expired, or the server stops with an error. With no saved token at all it prints a message and exits with `0`" | aef9bbf main.go:6510 (exit 0, no tokens), 6519 (exit 1); src/mcp.go:302 (invalid), 307 (expired) |
 | exit-codes.mdx | "Other commands open such a vault read-only and refuse to write with status `0`." | "…`pm import`, `pm totp link`, `pm totp unlink` and a change with `pm autolock` then exit with `1`, as for any read-only session; the rest refuse to write and exit with `0`." | main.go:3675-3682 (newer vault → readonly); transfer_cmd.go:400-401; cli_helpers.go:33-34; lock_policy.go:224, 234-236 |
-| exit-codes.mdx | Script example treated output containing `Error`/`failed`/`Failed` as failure | Treats anything without `Vault synced to cloud.` as failure | main.go:1694 ("Cloud sync not initialized…" matches none of the old words, nor do unlock errors), 1724 (success line). Also matches the page's own advice |
 | exit-codes.mdx | `pm extension serve`: "…the port is in use…" (text from the sed) | "…the bridge can't start (usually because the port is in use)…" | extension_serve.go:225-263 (233 no vault, 239-247 start error incl. port in use, 257/263 unlock) |
 | exit-codes.mdx | `pm extension status`: "Nothing is listening, something other than APM is, or the pairing token doesn't match" (text from the sed, describing old `pm bridge status`) | "Nothing is listening and no browser is linked, something other than APM is listening, the pairing token doesn't match, or the status request fails" | extension_cmd.go:647-651, 660-666, 688-693, 694-699; exits 0 otherwise (671, 683, 715) |
 | exit-codes.mdx | `pm extension link`: "There is no vault, an `--id` is invalid, no browser could be linked, the link settings or token can't be written, or the pairing answer can't be recorded" | Adds: a bad `--browser`, no Chromium browser found, `pm` can't find its own path, and Ctrl C or closed input at the code prompt (request denied) | extension_cmd.go:292-345 (295, 302, 311, 316, 337, 341, 345), 460-472, 487-488 |
@@ -964,7 +885,6 @@ Scope: about 420 claims across the 10 content pages, plus `_section.json` untouc
 | environment-variables.mdx | `TEMP` (Windows) | `TMP` or `TEMP` (Windows) | Go `os.TempDir` uses GetTempPath (TMP, then TEMP) |
 | environment-variables.mdx | USER/USERNAME: ephemeral bindings only | Adds "and the device hash in `apm_audit.log`" | src/anomaly.go:18-28 |
 | file-locations.mdx | `lgit_notes.json`: "Notes you add to history entries in the desktop app" | "Short descriptions the desktop app records for its history entries, such as `Restored …`" | desktop.go:443-446; desktop_handlers.go:2456, 2490, 2522; GUI screens/history.jsx:80 |
-| file-locations.mdx | `audit.json`: "Never contains secret values" | "It never records item secrets, but `pm cloud get` writes the retrieval key or file ID it was given into it" | main.go:1907, 1911, 2003, 2010, 2015 |
 | file-locations.mdx | Snapshots "are no less protected than the vault itself" | After a master-password change, older snapshots still open with the old password | src/lgit.go:196-203 (a snapshot is the vault file as saved) |
 | file-locations.mdx | `mcp_transactions.json`: "…a receipt once applied or rejected" | The tool, its arguments in plain text (incl. any password or key), a preview and the status. Only approved requests get a receipt; rejected ones are `aborted`. Removed on the first read after expiry (15 min), whatever the status | src/mcp_transactions.go:15-26, 55-64, 126-148; src/mcp.go:280-290; desktop_handlers.go:2744-2783 |
 | file-locations.mdx | `apm_audit.log`: "One line per unlock attempt and unlock" | "One line each time `pm` asks for the master password, and one per successful unlock and per wrong password" | main.go:3758 (ATTEMPT), 3840 (UNLOCK), 3862 (FAIL); desktop_handlers.go:201, 251 |
@@ -972,20 +892,12 @@ Scope: about 420 claims across the 10 content pages, plus `_section.json` untouc
 | file-locations.mdx | `apm_mcp_*.enc` "Removed after 5 minutes" | "Removed once the agent decrypts it, or after 5 minutes" | src/mcp.go:473-480, 585 |
 | file-locations.mdx | Callout: credentials are only in `mcp_auth.json` and `ephemeral_sessions.json` | Adds `bridge_token`, and notes `mcp_transactions.json` can hold an agent-supplied password or key | desktop_bridge.go:165-172, 203, 214 (plain, 0600); src/mcp_transactions.go:15-26 |
 | file-locations.mdx | `email.log` "For the desktop app that is the folder it was started from." | "For the desktop app, that is the vault's folder: its engine switches to it when it starts." | desktop.go:187 (`os.Chdir`); src/security.go:76-78 (relative `email.log`) |
-| file-locations.mdx | "Every copy is encrypted with your master password before it leaves your computer." | Adds the bug exception: `pm cloud init github` / `pm setup` with an active `.apmignore` encrypts the first GitHub copy with the token; run `pm cloud sync github` | main.go:172-202, callers 1637, 1644, 2442, 2453; src/cloud_ignore.go:11-26; src/apmignore.go:34-36; sync re-encrypts with the master password, main.go:1712 |
-| apmignore.mdx | Intro: the filtered copy is "encrypted with your master password" | Adds the same GitHub exception | as above |
-| apmignore.mdx | "The desktop app's engine runs in the folder the app was started from, usually `/`…" | "The desktop app's engine switches to the vault's folder when it starts, so the app always uses the file next to the vault." | desktop.go:187; src/apmignore.go:40-65 |
-| apmignore.mdx | `[misc]` has no effect | Adds: they still count as rules, so the upload uses a filtered copy | src/apmignore.go:34-36; src/cloud_ignore.go:18 |
-| apmignore.mdx | "APM removes their usage records and their entries in the vault's item history" | Usage records yes. History is filtered only by rules whose space part matches `default`; history for items left out by `[spaces]` or by another space's rule is uploaded as is | src/apmignore.go:281-301 (history checked with space ""), 376-382; src/vault.go:260-268 (HistoryEntry has no space) |
-| apmignore.mdx | Callout: only the Trash and earlier versions are unfiltered | Adds the site links of authenticator codes (`pm totp link`) | src/vault.go:348 (`TOTPDomainLinks`), untouched by FilterVaultForProvider (src/apmignore.go:186-305) |
-| apmignore.mdx | Old docs used "a `drive` provider … the provider is `gdrive`" | Removed; no evidence. Old docs list `gdrive`, `github`, `dropbox` | CLI/docs/guides/apmignore.md:67; CLI/docs/reference/apmignore.md:81; `git log -S` finds no `drive:` rule. The rest of the callout is verified: docs/reference/apmignore.md:9-14, docs/guides/apmignore.md:52, 102; commit 588ff05 (`[vocab]`) |
 | apminject.mdx | "Items are looked up in the current space only." | In the default space, nine types (logins … certificates) match in any space, first match wins; cloud credentials, Docker registries and SSH configs only in the default space | src/vault.go:1488-1496, 1520-1528, 1552-1556, 1583-1587, 1614-1618, 1645-1649, 1676-1680, 1707-1714, 1738-1745 (`CurrentSpace == "" \|\| …`); internal/inject/resolver.go:118-167 (matchSpace) |
 | policies.mdx | Generated passwords are "occasionally refused" | Adds: `pm add` always generates 16 characters, so a `min_length` above 16 always refuses it | main.go:437-441; src/vault.go:1472-1477 |
 | policies.mdx | "AI agents adding a login \| Yes"; no other agent or Wi-Fi rows | "Adding a Wi-Fi item with `pm add` \| No"; "AI agents adding a login, once you approve the request \| Yes, if the policy sets `min_length`"; "AI agents changing a login's password, once you approve the request \| No" | main.go:523 + src/vault.go:1665-1673; desktop_handlers.go:2764 → src/mcp_apply.go:69-78 → vault.go:1472-1477; src/mcp_apply.go:151-170 (165 sets the password directly) |
 | faq.mdx | "Check what is listening with `pm extension status` and which browsers are linked with `pm extension status`" (sed duplicate) | "Run `pm extension status`. It shows which browsers are linked, what the extension is using right now, and whether the pairing token matches the running bridge." | extension_cmd.go:595-716 |
 | glossary.mdx | Permission: "…such as reading items or adding one" | "…or asking to add one" | src/mcp.go:701, 721, 751 (requestMCPApproval), 1179 (hasPermission) |
 | glossary.mdx | Transaction: "…that waits for approval before it touches the vault" | "…It touches the vault only after you approve it in the desktop app, and expires after 15 minutes." | src/mcp.go:280-290; desktop_handlers.go:2744-2783 |
-| glossary.mdx | Audit log "without secret values" | "without item secrets" (the retrieval key is logged) | main.go:1907-1911, 2003-2015 |
 | glossary.mdx | Watchtower: "weak, reused and old passwords" | "weak, reused, old and exposed passwords, and of items that expire soon" | GUI/renderer/src/lib/health.js:67-72 |
 | index.mdx | "Generated password \| 16 characters" | "16 characters with `pm gen`, 20 in the app's generator" | help tree (`pm gen -l` default 16); GUI/renderer/src/screens/generator.jsx:8 |
 
@@ -1004,10 +916,6 @@ Verified and unchanged, by page:
   - same folder for `pm` and the app (main.go:2505, 3029; desktop.go:1415-1417)
   - desktop checkPolicy (desktop_handlers.go:669-682)
   - example policy file
-- apmignore:
-  - parser, aliases, path.Match and name fields (src/apmignore.go:75-466, 186-267)
-  - all upload paths apply it (main.go:142, 202, 1712, 1795, 5092; desktop_cloud.go:46; src/mcp.go:1007, 1025)
-  - desktop provider IDs (desktop_cloud.go:42)
   - `pm loaded` format (main.go:3049-3059)
 - apminject:
   - parse layouts, sanitize, derived names (internal/inject/apminject.go, resolver.go:48-75)
@@ -1021,7 +929,6 @@ Verified and unchanged, by page:
   - `pm update` files (main.go:3308, 3321)
   - Drive credentials override (main.go:5155-5170)
   - Keychain names (src/touchid/touchid.go:10-16)
-  - cloud file names (src/cloud.go:87-96, 415-430, 598-612)
   - team files (team/main.go:36, team/session.go:26)
 - faq:
   - old docs said `./vault.dat` (CLI/docs/reference/storage.md:11)
@@ -1032,13 +939,11 @@ Verified and unchanged, by page:
   - install scripts (scripts/install.sh:4, 49; scripts/install.ps1)
   - go.mod 1.25
   - removal commits fca82c0 (plugins), 20d6178 (autofill), 1a3d66d (audit → logs)
-  - Drive APM_PUBLIC files get an anyone-reader permission (src/cloud.go:113-119)
   - `pm info` output (main.go info Run)
 - glossary:
   - DEK and recovery slot (src/vault.go:302, 405, 435-489)
   - 25 item types (src/items.go)
   - recovery code format (src/recovery_codes.go:34-38)
-  - retrieval key words (src/cloud.go:37-39; src/utils.go:276-297)
   - key-hash consent (main.go:121-126, 5071-5076)
   - roles and departments (team/team_vault.go:12-25)
   - trust and health clamps (src/trust.go:142-183; src/health.go)
@@ -1049,7 +954,6 @@ Verified and unchanged, by page:
 |---|---|---|
 | `.apminject` `as:` command injection (apminject.mdx callout) | **Confirmed.** `as` is only trimmed, then written unescaped as the variable name in the `export` / `set -x` / `$env:` lines the shell `eval`s. The file is found by walking up every parent folder | cmd/inject.go:54-58; internal/inject/apminject.go:72-83; internal/inject/shellwriter.go:94-123; apminject.go:20-41 |
 | `.apm_lock` next to the binary (environment-variables, file-locations) | **Confirmed.** The state folder is APM_STATE_DIR, else the executable's folder. Write errors are ignored, so in an unwritable folder (e.g. `/usr/local/bin`) failures are never counted. The app, `pm extension serve` and the native host use the vault folder, so the app and a terminal `pm` keep separate counts by default | src/utils.go:245-272; src/anomaly.go:30-40; desktop.go:184-186 |
-| `pm cloud init github` encrypts with the GitHub token when `.apmignore` is active (file-locations, apmignore) | **Confirmed, and fixed on both pages.** Also reached from `pm setup`'s cloud step. "Active" means any rule in any section, `[misc]` included | main.go:172-202, 1637, 1644, 2442, 2453; src/cloud_ignore.go:11-26; src/apmignore.go:34-36 |
 | Policy enforcement differences (policies.mdx) | **Confirmed.** `min_length > 0` gate applies to `pm add` (logins) and agent adds. No check for `pm add` Wi-Fi, agent edits or `pm import`. The app checks any named policy for logins and Wi-Fi. The policy folder is the same for `pm` and the app. **At 5c023b7 the `pm get` editor behaves like the app** (see Pending) | src/vault.go:1472-1477; main.go:441, 523; src/mcp_apply.go:69-78, 151-170; desktop_handlers.go:669-682, 741-751; item_edit.go:80-95 |
 | Side note: PowerShell escaping | **Confirmed by reading; not run** (no pwsh). Single quotes in values are escaped POSIX-style (`'\''`) instead of PowerShell's `''`, so a value containing `'` produces invalid PowerShell. Belongs to cli/inject | internal/inject/shellwriter.go:104-111, 125-140 |
 | Side note: `inject` shell function | `setup-shell` installs `eval $(pm inject "$@")` with the substitution unquoted, which collapses newlines and runs of spaces in values. Tested in bash and zsh. Breaks SSH keys, notes and recovery codes. Belongs to cli/inject | cmd/inject.go:246-264 |
@@ -1061,7 +965,6 @@ Verified and unchanged, by page:
 3. Failure counts are kept per state folder. The app and a terminal `pm` count separately by default, and a `pm` in an unwritable folder never counts, so the decoy never triggers there. cli/sessions ("Failed attempts").
 4. The `inject` shell function's unquoted `eval` mangles multi-line values, and PowerShell escaping is broken. cli/inject.
 5. Agent-supplied secrets sit in plain text in `mcp_transactions.json` until the first read after expiry. Now on file-locations; agents/security pages may want it.
-6. Runtime env vars not on the page: `OS` only (src/cloud.go:526, used to open the browser for Drive OAuth on Windows; minor). GUI build-time variables are not user-facing: APM_NODE_INCLUDE, APM_DESIGN_SYSTEM, APM_WEB_BRIDGE_DIR, PORT, APM_CLI_REPO, APM_CLI_REF, APM_SRC, GOOS, GOARCH, CGO_ENABLED.
 7. No `<Command>` anchors renamed or removed. The reference pages have none.
 
 #### Unresolved
@@ -1106,7 +1009,6 @@ Code base: CLI committed HEAD `5c023b7` (read from the export `SP/clihead/`; `CL
 |---|---|---|---|---|
 | index.mdx | original | "APM is free and open source under the GPL-3.0 license" | "APM is free, with no paid tier and no trial, and its source code is public on GitHub. `pm` is licensed under GPL-3.0." | `CLI/LICENSE` (GPL-3.0); `GUI/` and `extension/` have no LICENSE file and no `license` field in package.json; live GitHub API: apms-org/gui and apms-org/extension report no license, apms-org/cli reports GPL-3.0; the app's own About page says "License: MIT" (`GUI/renderer/src/settings/general.jsx:157`) |
 | index.mdx | original | "so nobody without it can open the vault, including the people who make APM" | "so without it, or a recovery method you set up, nobody can open the vault, including the people who make APM" | recovery key opens the vault without the master password: `CLI/src/vault.go` `CheckRecoveryKey` / `DecryptVaultWithDEK` (see security log) |
-| index.mdx | original | "There is no APM account, server or subscription. Sync ... uses your own Google Drive, GitHub or Dropbox" | No account or subscription; sync uploads only the encrypted file to your own GitHub/Drive/Dropbox, or to APM's shared storage on Drive or Dropbox, which `pm cloud init` picks unless you choose your own account | `CLI/main.go:90-116` (Drive: option 1 `APM_PUBLIC`, anything but "2" → `apm_public` with built-in credentials), `CLI/main.go:5026-5045` (Dropbox, same prompt); `CLI/src/cloud.go:330-347` (built-in credentials) |
 | installation.mdx, quickstart.mdx | original | Node.js "20.19 or newer (or 22.12 or newer)" / "20.19 or newer" | "Node.js 20.19 or a later 20.x release, or 22.12 or newer" (21.x and 22.0-22.11 are outside the supported range) | `extension/package.json` `"engines": { "node": "^20.19.0 \|\| >=22.12.0" }` |
 | installation.mdx | depth (_depth.md:25) | Canary example `apm-can-12-darwin_arm64.tar.gz` | `apm-can-v10.2.0-darwin_arm64.tar.gz` for the tag `can-v10.2.0` (the real canary tag pattern) | `CLI/.github/workflows/release.yml:4-7, 51-54` (`apm-${{ github.ref_name }}-...`); live: release `can-v10.2.0` assets `apm-can-v10.2.0-darwin_arm64.tar.gz` etc. |
 | installation.mdx | depth (_depth.md:25) | "a vault saved by a newer `pm` opens read-only in an older one" | "... opens read-only in an older one when the newer version changed the vault format" | `CLI/src/vault.go:27-31` (`VaultFormatRevision`, bumped only when the format changes), `:427-429` (`IsNewerFormat`: revision > known revision) |
@@ -1120,14 +1022,11 @@ Quickstart, verified as written: the app's setup steps and labels (`GUI/renderer
 
 | File | Source | Original claim | Corrected claim | Evidence |
 |---|---|---|---|---|
-| concepts.mdx | original | "There is no APM account and no server" | "There is no APM account" (Drive and Dropbox can store the vault in APM's shared storage, and recovery codes are mailed through APM's own mail account) | `CLI/main.go:90-116, 5026-5045` (APM_PUBLIC), `CLI/main.go:3521-3527` + `CLI/desktop_cloud.go:20-28` (APM's SMTP account) |
 | concepts.mdx | original | Newer-`pm` vault "opens read-only in an older one" | "... a newer `pm` that changed the vault format ..." | `CLI/src/vault.go:27-31, 427-429` |
 | concepts.mdx | depth (_depth.md:54) | Bridge requests carry "the pairing token on every request" | "... on every request except pairing and the version check" | working tree `CLI/desktop_bridge.go:126-128` (`/api/info`, `/api/pair/start`, `/api/pair/poll` are `public`), `:481` |
 | concepts.mdx | original | Where the master password is kept: Keychain (Touch ID) and the encrypted session file | Adds: an ephemeral session from `pm session issue` keeps it in plain text in APM's data folder until it expires | `CLI/src/ephemeral_session.go:15-41, 87-93` (`MasterPassword` stored in `ephemeral_sessions.json` under `os.UserConfigDir()/apm`) |
 | concepts.mdx | original | Cipher "chosen when you create the vault" | "You choose it when you create the vault, and can change it later." | app **Settings → Security → Cipher** re-encrypts (`GUI/renderer/src/settings/security.jsx`, desktop log); `pm profile edit` asks "Encryption method" (`CLI/main.go:2718`) |
-| concepts.mdx | original | "Every change to the vault is saved as a commit" | "Changes to the vault are saved as commits" | not every write records a commit: `CLI/desktop.go:465-471` (`saveQuiet`, no commit), `CLI/src/mcp.go:1279-1285` at HEAD (MCP `saveVault` writes the file directly; used by `manage_spaces`, `manage_profiles`, `cloud_config`, `cloud_sync`, still so in the working tree `src/mcp.go:799, 846, 865, 911, 1022`) |
-| concepts.mdx | original | Sync "on Google Drive, GitHub or Dropbox. It uploads only the encrypted file, so the provider never sees your secrets." | Adds "in your own account or, for Drive and Dropbox, in APM's shared storage", and links the GitHub/.apmignore exception (`/docs/security/sync-security#what-gets-uploaded`) | `CLI/main.go:90-116, 5026-5045`; `CLI/main.go:202` + `CLI/src/cloud_ignore.go:11-26` (first `pm cloud init github` upload with `.apmignore` rules is encrypted with the GitHub token) |
-| concepts.mdx | original | MCP tools "grouped in the app as Read, Secrets, Write and Admin"; "Adds, edits and deletes wait as requests" | "Read, Secrets, Write, Admin and Utility"; item adds/edits/deletes wait for approval in the app; tools that change spaces, profiles or cloud settings, or start a sync, act at once | `GUI/renderer/src/settings/ai.jsx:11-17` (5 groups); working tree `CLI/src/mcp.go:280-290` (`requestMCPApproval`), `:701, 721, 751` (only add/delete/edit), `:799, 846, 865, 911, 1022` (`manage_profiles`, `manage_spaces`, `cloud_config`, `cloud_sync` save directly) |
+| concepts.mdx | original | MCP tools "grouped in the app as Read, Secrets, Write and Admin"; "Adds, edits and deletes wait as requests" | "Read, Secrets, Write, Admin and Utility"; item adds/edits/deletes wait for approval in the app; tools that change spaces or profiles act at once | `GUI/renderer/src/settings/ai.jsx:11-17` (5 groups); working tree `CLI/src/mcp.go:280-290` (`requestMCPApproval`), `:701, 721, 751` (only add/delete/edit), `:799, 846, 865, 911, 1022` (`manage_profiles`, `manage_spaces` save directly) |
 
 Concepts, verified as written:
 - Vault path order (`CLI/main.go:51-73`). lgit and the audit log live in the config folder: `CLI/src/lgit.go:28-36`, `src/audit.go:27-29`, `src/log_signing.go:9-18`.
@@ -1147,7 +1046,7 @@ Concepts, verified as written:
 | choose-your-surface.mdx | original | The surfaces "never disagree" | Removed "and they never disagree" (they can disagree, e.g. `pm lock` does not lock the app, and the app and `pm` can open different vault paths) | `CLI/main.go:942-953` (`pm lock` only removes the session file), security log `sessions-and-locking` row |
 | choose-your-surface.mdx | original | AI tools need "`pm` and an unlocked vault" | "`pm`, an unlocked vault, and the desktop app to approve changes" | working tree `CLI/src/mcp.go:280-290` (only the app's **Approve** commits), `CLI/desktop_handlers.go` `hMCPTxApprove`; `pm` has no approve command (`SP/fc/help_tree.txt`, working-tree `pm mcp --help`) |
 | choose-your-surface.mdx | original | Extension fills "Logins, one-time codes and passwords" | "Logins, one-time codes and suggested new passwords" | `extension/src/content/autofill.js:20` (`suggestPasswords`), `extension/scripts/build.mjs:85` (Alt+Shift+G "Generate and fill a strong password") |
-| choose-your-surface.mdx | original (Read clause already amended by another agent at 21:03) | MCP groups "Read …, Secrets …, Write (add, edit and delete) and Admin …"; "Every add, edit or delete waits until you approve it" | Write is "add, edit and delete items, manage spaces, sync"; adds **Utility** (password generation and pending requests); only item adds/edits/deletes wait for approval, the other Write and Admin tools act at once | `GUI/renderer/src/settings/ai.jsx:11-17`; working tree `CLI/src/mcp.go:701, 721, 751` vs `:799, 846, 865, 911, 1022` |
+| choose-your-surface.mdx | original (Read clause already amended by another agent at 21:03) | MCP groups "Read …, Secrets …, Write (add, edit and delete) and Admin …"; "Every add, edit or delete waits until you approve it" | Write is "add, edit and delete items, manage spaces"; adds **Utility** (password generation and pending requests); only item adds/edits/deletes wait for approval, the other Write and Admin tools act at once | `GUI/renderer/src/settings/ai.jsx:11-17`; working tree `CLI/src/mcp.go:701, 721, 751` vs `:799, 846, 865, 911, 1022` |
 
 Choose-your-surface, verified as written:
 - `pm add` covers all 25 types (`CLI/main.go:245-293`).
@@ -1208,7 +1107,6 @@ No corrections needed. Verified as written:
 3. **The documentation URL is a 404.** The app's Help → **APM Documentation**, the Welcome screen's **Documentation** link and Settings → About all open `https://aaravmaloo.github.io/apm` (`GUI/electron/menu.js:3`, `GUI/renderer/src/screens/auth.jsx:77`, `settings/general.jsx:159`), which returns **404** (live).
 4. **License mismatch.** The app's About page says **License: MIT** (`GUI/renderer/src/settings/general.jsx:157`). The GUI and extension repositories have no license file, and `pm` is GPL-3.0.
 5. **The extension's About hard-codes "Vault encryption: XChaCha20-Poly1305 · Argon2id"** (`extension/src/ui/options/main.jsx:439`). A vault made by `pm setup` uses AES-256-GCM by default (`CLI/main.go:2315`, `src/utils.go:41-70`).
-6. **Recovery and alert email go out through an SMTP account whose obfuscated credentials ship inside every `pm`** (`CLI/main.go:3521-3527`, used by `desktop_cloud.go:20-28`). Anyone with the binary can recover them. I didn't decode them.
 7. **The Homebrew mismatch.** The app's **pm command** row treats a Homebrew `pm` as its own state and tells you to run `brew upgrade pm` (`GUI/renderer/src/settings/data.jsx:175-177`, `GUI/electron/cli-install.js:201, 263`). The tap's formula is named `apm` and installs `apm` (live `Formula/apm.rb`), so that command would fail.
 8. **`pm update` on a canary-tagged latest release.** Bare canary asset names such as `apm-can-v10.2.0-darwin_arm64` contain a dot, so they're skipped too. A canary is published as a full release unless it's marked prerelease by hand (the workflow doesn't).
 
@@ -1335,7 +1233,7 @@ Small notes on supported rows:
 #### Validation
 - `node SP/validate.mjs getting-started extension`: issues 0.
 - `node SP/validate.mjs desktop security agents cli reference getting-started extension`: issues 0.
-- The anchors `/docs/cli/commands-sync#pm-extension-serve` and `/docs/extension/privacy-and-permissions#permissions` resolve.
+- The anchors `/docs/cli/commands-integrations#pm-extension-serve` and `/docs/extension/privacy-and-permissions#permissions` resolve.
 
 
 ### extension, part B (autofill, passkeys, saving-and-updating, privacy-and-permissions, troubleshooting)
@@ -1507,7 +1405,7 @@ These claims are logged, not edited, as the coordinator asked. They concern `pm 
 
 **Bridge and MCP items, resolved after they landed.** These were log-only earlier and are now fixed on the pages (rows above):
 - **e60d9f4:** scripting.mdx serve row (my earlier `--prompt-stdin` addition removed), the duplicate status entry, and the exit-1 list; browser-extension.mdx status sample, bridge-status section, exit codes and heading. No `check_installation` or `install_apm` mentions on my pages.
-- **aef9bbf:** history.mdx MCP clause ("changes an AI agent commits itself through MCP" became "changes an AI agent makes over MCP without asking you (to spaces, the encryption profile or cloud settings)").
+- **aef9bbf:** history.mdx MCP clause ("changes an AI agent commits itself through MCP" became "changes an AI agent makes over MCP without asking you (to spaces or the encryption profile)").
 - **Still accurate:** health-and-audit.mdx:77 "recorded with the actor `AI`" (src/mcp.go:316-317; desktop_handlers.go:2762-2769 also sets it for approved requests). The policies.mdx MCP rows hold under the approval flow.
 
 ### From reference

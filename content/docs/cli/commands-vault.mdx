@@ -16,11 +16,11 @@ Commands that create and open the vault, control sessions and encryption profile
 pm setup [--non-interactive]
 ```
 
-Runs six steps: environment checks (creating the vault folder and its `policies` folder), vault creation or unlock, security profile, spaces, cloud sync, and a final save. With no vault it asks for a new master password (8+ characters with an uppercase letter, a lowercase letter, a digit and one of `!@#$%^&*()-_=+`) and recommends a profile for this machine. With a vault it unlocks it and lets you change the profile, add spaces, pick the active space and set up cloud sync. Refuses to run on a read-only session.
+Runs five steps: environment checks (creating the vault folder and its `policies` folder), vault creation or unlock, security profile, spaces, and a final save. With no vault it asks for a new master password (8+ characters with an uppercase letter, a lowercase letter, a digit and one of `!@#$%^&*()-_=+`) and recommends a profile for this machine. With a vault it unlocks it and lets you change the profile, add spaces and pick the active space. Refuses to run on a read-only session.
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--non-interactive` | `false` | Use the recommended profile and AES-256-GCM, and skip the profile, spaces and cloud questions. The master password is still asked for |
+| `--non-interactive` | `false` | Use the recommended profile and AES-256-GCM, and skip the profile and spaces questions. The master password is still asked for |
 
 ```sh
 pm setup
@@ -85,7 +85,7 @@ pm mode unlock | readonly <minutes> | lock | compromise
 pm mode readonly <minutes>
 ```
 
-Asks for the master password if there is no session (an existing session is reused without asking), then replaces the session with a read-only one lasting the given number of whole minutes. While it lasts, `pm add`, edits and deletes in `pm get`, `pm import`, `pm profile` changes and `pm autolock` changes refuse. Not every command checks it: `pm auth change`, `pm session issue`, `pm cloud init`, `pm policy load` and `pm space create`, among others, still work. Run `pm lock` and `pm unlock` to get full access back.
+Asks for the master password if there is no session (an existing session is reused without asking), then replaces the session with a read-only one lasting the given number of whole minutes. While it lasts, `pm add`, edits and deletes in `pm get`, `pm import`, `pm profile` changes and `pm autolock` changes refuse. Not every command checks it: `pm auth change`, `pm session issue`, `pm policy load` and `pm space create`, among others, still work. Run `pm lock` and `pm unlock` to get full access back.
 
 ```sh
 pm mode readonly 30

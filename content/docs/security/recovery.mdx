@@ -212,7 +212,7 @@ This also removes your undo history.
 
 ### Check other copies
 
-Backups and cloud uploads made in that window still contain the masked key. On GitHub, every sync is a commit, so old versions stay in the repository history.
+Backups and copies of `vault.dat` made in that window still contain the masked key. Delete them, or replace them with a copy saved after the cleanup above.
 
 </Steps>
 
@@ -226,4 +226,4 @@ The data key never changes for the life of a vault, and the recovery key opens i
 
 ## What leaves your computer
 
-Recovery emails are sent through APM's own mail account over SMTP. The mail service sees your address and the 6-digit codes. Your recovery key, master password and vault never leave your computer during setup or recovery. The header stores your email only as an unsalted SHA-256 hash plus a hint like `y•••@example.com`, so anyone with the file can confirm a guessed address. See [Sync security](/docs/security/sync-security#what-leaves-your-computer).
+Recovery emails are sent through APM's own mail account over SMTP. The mail service sees your address and the 6-digit codes. Your recovery key, master password and vault never leave your computer during setup or recovery. The header stores your email only as an unsalted SHA-256 hash plus a hint like `y•••@example.com`, so anyone with the file can confirm a guessed address. See [What leaves your computer](/docs/security/threat-model#what-leaves-your-computer).

@@ -12,7 +12,7 @@ Every page is an `.mdx` file under `content/docs/<section>/`. The URL is `/docs/
 | `extension`       | Browser extension| The Chrome extension: pairing, autofill, saving, passkeys |
 | `agents`          | AI agents (MCP)  | The MCP server, client setup, scopes, tool reference |
 | `security`        | Security         | Encryption, vault format, profiles, recovery, threat model |
-| `reference`       | Reference        | Env vars, file locations, policies, .apmignore, FAQ, glossary |
+| `reference`       | Reference        | Env vars, file locations, policies, FAQ, glossary |
 
 Each section folder has a `_section.json`: `{ "title": "Desktop app", "order": 2, "icon": "monitor" }` (icon is a lucide name, kebab-case).
 
@@ -49,3 +49,5 @@ Code fences take a language and an optional title: ```` ```sh title="Terminal" `
 Plain, direct, second person ("you"). Short sentences. Describe what the product actually does today, checked against the source; never invent flags, menus or behaviour. If something is platform-specific, say which platform. The product is **APM**; the command is **`pm`**.
 
 In JSX attribute values and outside code, escape `{`, `}` and `<` (MDX treats them as code). Inside fenced or inline code they are fine.
+
+The vault is a single encrypted file stored locally on each device. APM has no cloud sync: older docs and old releases describe one, but it was removed from every app, so don't document it. To move a vault to another computer, readers copy `vault.dat` or use `pm export` and `pm import`.

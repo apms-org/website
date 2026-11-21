@@ -92,7 +92,7 @@ Fields are omitted when they are not set, with one exception: `recovery_token_ex
 | `alerts_enabled`, `security_level`, `alert_email` | Security alert settings. `alert_email` is the full address in plain text. |
 
 <Callout type="danger" title="obfuscated_key is not encryption">
-When you create a recovery key, the save that follows writes the key into `obfuscated_key`, masked with a fixed value that is public in APM's source code. Anyone who has a copy of that version of the file can unmask it and open the vault with it, without your master password. The field disappears from `vault.dat` the next time the vault is saved after a fresh unlock. Copies made in between keep it: lgit snapshots, backups, and any cloud upload. [Recovery](/docs/security/recovery#after-you-create-a-recovery-key) explains how to clean those up.
+When you create a recovery key, the save that follows writes the key into `obfuscated_key`, masked with a fixed value that is public in APM's source code. Anyone who has a copy of that version of the file can unmask it and open the vault with it, without your master password. The field disappears from `vault.dat` the next time the vault is saved after a fresh unlock. Copies made in between keep it: lgit snapshots and backups. [Recovery](/docs/security/recovery#after-you-create-a-recovery-key) explains how to clean those up.
 </Callout>
 
 ## Encrypted body
@@ -105,7 +105,6 @@ The body is the whole vault as JSON. Everything you store is in here:
 | History | Per-item history, Trash and favorites |
 | Organization | Spaces, the current space and the active password policy |
 | Settings | Desktop app settings, including the [auto-lock policy](/docs/security/sessions-and-locking#auto-lock) and clipboard timeout |
-| Sync | Google Drive, Dropbox and GitHub tokens, the repository name and the retrieval key |
 | Recovery | Your full recovery email, a copy of the data key, and copies of the recovery key hash, recovery slot and salt, code, trustee and passkey fields above. `email_hint` and `obfuscated_key` are not copied here. |
 | Format revision | `format_revision`, the data revision the vault was last written with |
 
@@ -122,11 +121,10 @@ For tool authors, these are the top-level keys of the body JSON. Keys with nothi
 | `gov_ids`, `medical_records`, `travel_docs`, `contacts` | Identity, medical, travel and contact records |
 | `cloud_credentials_items`, `k8s_secrets`, `docker_registries`, `ssh_configs`, `cicd_secrets`, `software_licenses`, `legal_contracts` | Cloud, Kubernetes, Docker, SSH host, CI/CD, license and contract items |
 | `spaces`, `current_space`, `active_policy` | Spaces, the current space and the active password policy |
-| `desktop` | The desktop app's state: vault name, favorites, Trash, item versions, settings (including auto-lock), space colors, sync status and the MCP switch |
+| `desktop` | The desktop app's state: vault name, favorites, Trash, item versions, settings (including auto-lock), space colors and the MCP switch |
 | `history` | A hash-chained, signed log of changes to items |
 | `secret_telemetry` | Per-item trust data: when it was created, changed, last read and rotated, how often it was read, and by whom |
 | `profile`, `security_level` | The profile name and the alert level |
-| `retrieval_key`, `cloud_file_id`, `cloud_credentials`, `cloud_token`, `drive_sync_mode`, `drive_key_metadata_consent`, `github_token`, `github_repo`, `dropbox_token`, `dropbox_sync_mode`, `dropbox_key_metadata_consent`, `dropbox_file_id`, `last_cloud_provider` | Sync settings and tokens |
 | `recovery_email`, `recovery_hash`, `recovery_slot`, `recovery_salt`, `recovery_code_hashes`, `recovery_code_used`, `recovery_share_threshold`, `recovery_share_count`, `recovery_share_hashes`, `recovery_passkey_enabled`, `recovery_passkey_user_id`, `recovery_passkey_cred`, `recovery_token_hash`, `recovery_token_expiry` | Recovery settings, copied to the header on every save |
 | `dek` | The data key itself |
 | `alert_email`, `alerts_enabled`, `anomaly_detection_enabled` | Security alert settings |

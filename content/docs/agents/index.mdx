@@ -43,14 +43,14 @@ The server never asks for your master password. It uses the session you already 
 
 ## What an agent can do
 
-The server has 17 tools. The desktop app groups them like this:
+The server has 15 tools. The desktop app groups them like this:
 
 | Group | Tools | What it allows |
 |-------|-------|----------------|
 | Read | `list_vault`, `search_vault` | List item names; search item contents |
 | Secrets | `get_entry`, `decrypt_entry`, `get_totp` | Read an item's full contents; get a current 2FA code |
-| Write | `add_entry`, `edit_entry`, `delete_entry`, `manage_spaces`, `cloud_sync` | Ask to add, edit and delete items; manage spaces; push the encrypted vault to sync |
-| Admin | `manage_profiles`, `cloud_config`, `get_history`, `get_audit_logs` | Change the encryption profile and sync credentials; read history and the audit log |
+| Write | `add_entry`, `edit_entry`, `delete_entry`, `manage_spaces` | Ask to add, edit and delete items; manage spaces |
+| Admin | `manage_profiles`, `get_history`, `get_audit_logs` | Change the encryption profile; read history and the audit log |
 | Utility | `generate_password`, `tx_list`, `tx_abort` | Password generation, pending requests |
 
 Every tool and its arguments are in the [tool reference](/docs/agents/tools).
@@ -65,7 +65,7 @@ Every tool and its arguments are in the [tool reference](/docs/agents/tools).
 
 <Callout type="warning" title="Know the limits before you grant access">
 - `search_vault` returns the full contents of matching items, passwords included. Treat it as a secrets tool.
-- `manage_spaces`, `cloud_sync`, `manage_profiles` and `cloud_config` apply at once, without asking you. Grant them only to clients you trust with that change.
+- `manage_spaces` and `manage_profiles` apply at once, without asking you. Grant them only to clients you trust with that change.
 - A revoked or expired token keeps working until the client restarts the server. Run `pm lock` to cut off vault access at once.
 
 [Scopes and approval](/docs/agents/scopes-and-approval) explains each of these.

@@ -221,4 +221,4 @@ The simplest full backup is a copy of the vault file. It stays encrypted with yo
 cp ~/.apm/vault.dat ~/Backups/vault-$(date +%F).dat
 ```
 
-The history in [lgit](/docs/cli/history) is local only; cloud sync and copies of `vault.dat` are your off-machine backups.
+The history in [lgit](/docs/cli/history) is local only, and so is the vault: APM never uploads it. Copies of `vault.dat` and encrypted exports are your off-machine backups. To move the vault to another computer, copy `vault.dat` there, or run `pm export` here and `pm import` there.

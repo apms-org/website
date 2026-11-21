@@ -21,7 +21,7 @@ Snapshots are copies of the encrypted vault, so they are as safe as the vault it
 
 A save that produces exactly the same file as the previous commit is not recorded again. An import is one save, so one commit.
 
-Some writes skip the history: changing the encryption profile with `pm profile set`, changes an AI agent makes over MCP without asking you (to spaces, the encryption profile or cloud settings), and the desktop app's bookkeeping saves, such as an item's last-used time or a passkey's sign-in counter.
+Some writes skip the history: changing the encryption profile with `pm profile set`, changes an AI agent makes over MCP without asking you (to spaces or the encryption profile), and the desktop app's bookkeeping saves, such as an item's last-used time or a passkey's sign-in counter.
 
 ## Browse the history
 
@@ -154,7 +154,7 @@ Audit Events
 2026-10-05 19:45:20 DATA_IMPORTED            File: chrome.csv, Format: csv, Added: 1, ... user=alex@macbook [VERIFIED]
 ```
 
-The audit log doesn't record item values, but `pm cloud get` writes the retrieval key or file ID you gave it. See [Health and audit](/docs/cli/health-and-audit) for what else it is used for, and [File locations](/docs/reference/file-locations#history-and-audit) for where these files are.
+The audit log doesn't record item values. See [Health and audit](/docs/cli/health-and-audit) for what else it is used for, and [File locations](/docs/reference/file-locations#history-and-audit) for where these files are.
 
 ## The desktop app
 

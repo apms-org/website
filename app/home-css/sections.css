@@ -393,17 +393,16 @@
 .mv-act.is-off{background:none;color:var(--text-tertiary);cursor:default}
 .mv-review-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 16px;box-shadow:inset 0 1px 0 var(--border)}
 .mv-undo{color:var(--text-tertiary)}
-.mv-sync{display:flex;flex-direction:column;gap:14px}
-.mv-sync-src{display:flex;align-items:center;gap:12px;align-self:flex-start;padding:10px 14px 10px 10px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border-strong), var(--shadow-xs)}
-.mv-sync-file{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--primary);color:var(--on-primary)}
-.mv-sync-text{display:flex;flex-direction:column;flex:1;min-width:0}
-.mv-sync-text .caption{color:var(--text-tertiary)}
-.mv-sync-rows{position:relative;display:flex;flex-direction:column;gap:8px;padding-left:28px}
-.mv-sync-rows::before{content:"";position:absolute;left:16px;top:-14px;bottom:24px;width:1px;background:var(--border-strong)}
-.mv-sync-row{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);box-shadow:inset 0 0 0 1px var(--border);transition:opacity var(--dur-base) ease}
-.mv-sync-row:not(.is-on){opacity:0.6}
-.mv-sync-wire{position:absolute;left:-12px;top:50%;width:12px;height:1px;background:var(--border-strong);overflow:hidden}
-.mv-sync-row.is-on .mv-sync-wire i{position:absolute;left:-6px;top:0;width:6px;height:1px;background:var(--text);animation:sync-run 900ms var(--ease-in-out) both}
+.mv-copy{display:flex;flex-direction:column;gap:14px}
+.mv-copy-src{display:flex;align-items:center;gap:12px;align-self:flex-start;padding:10px 14px 10px 10px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border-strong), var(--shadow-xs)}
+.mv-copy-file{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--primary);color:var(--on-primary)}
+.mv-copy-text{display:flex;flex-direction:column;flex:1;min-width:0}
+.mv-copy-text .caption{color:var(--text-tertiary)}
+.mv-copy-rows{position:relative;display:flex;flex-direction:column;gap:8px;padding-left:28px}
+.mv-copy-rows::before{content:"";position:absolute;left:16px;top:-14px;bottom:24px;width:1px;background:var(--border-strong)}
+.mv-copy-row{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);box-shadow:inset 0 0 0 1px var(--border);transition:opacity var(--dur-base) ease}
+.mv-copy-wire{position:absolute;left:-12px;top:50%;width:12px;height:1px;background:var(--border-strong);overflow:hidden}
+.mv-copy-row.is-on .mv-copy-wire i{position:absolute;left:-6px;top:0;width:6px;height:1px;background:var(--text);animation:copy-run 900ms var(--ease-in-out) both}
 .mv-exports{display:flex;flex-wrap:wrap;gap:8px}
 .mv-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border-radius:var(--radius-full);background:var(--bg-subtle);box-shadow:inset 0 0 0 1px var(--border);font-size:13px;font-weight:500}
 .mv-chip .apm-icon{color:var(--text-secondary)}
@@ -479,7 +478,7 @@
 @keyframes kd-drop{from{transform:translateY(0)}to{transform:translateY(42px)}}
 @keyframes kd-key{0%,100%{box-shadow:inset 0 0 0 1px var(--border)}12%{box-shadow:inset 0 0 0 1px var(--text-tertiary)}}
 @keyframes ag-run{0%{opacity:1;transform:translateX(0)}100%{opacity:1;transform:translateX(36px)}}
-@keyframes sync-run{from{transform:translateX(0)}to{transform:translateX(18px)}}
+@keyframes copy-run{from{transform:translateX(0)}to{transform:translateX(18px)}}
 @keyframes cta-float{50%{transform:translateY(-6px)}}
 @keyframes cta-ring{0%{opacity:0.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
 

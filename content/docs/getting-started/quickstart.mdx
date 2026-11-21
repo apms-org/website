@@ -29,7 +29,7 @@ On **Welcome to APM**, choose **Create a new vault**. Setup takes a few short st
 4. **Unlocking.** Turn on Touch ID (on a Mac with Touch ID), and choose how long an unlock lasts and when APM locks while idle.
 5. **Review and create.** Check your choices and choose **Create vault**.
 
-Two optional steps follow: **Set up recovery**, a way back in if you forget your master password, and **Sync, if you want it**, to keep an encrypted copy on Google Drive, GitHub or Dropbox. You can skip both and set them up later. When **Your vault is ready** appears, choose **Open vault**.
+One optional step follows: **Set up recovery**, a way back in if you forget your master password. You can skip it and set it up later. When **Your vault is ready** appears, choose **Open vault**.
 
 The master password needs all of these. The app ticks each one off as you type and asks you to type the password twice, and `pm` checks the same rules:
 
@@ -120,15 +120,15 @@ pm setup
 
 ```text title="Output"
 APM Setup
-Unified setup flow: project configuration, vault initialization, profiles, spaces, and cloud sync.
+Unified setup flow: project configuration, vault initialization, profiles, and spaces.
 
-[1/6] Environment and project checks
+[1/5] Environment and project checks
 System: darwin/arm64, CPU cores: 10, RAM: 16384 MB
 Project directories ready:
 - Vault: /Users/you/.apm/vault.dat
 - Policies: /Users/you/.apm/policies
 
-[2/6] Vault initialization and unlock
+[2/5] Vault initialization and unlock
 No vault detected. Creating a new vault.
 Create Master Password:
 System recommended profile: paranoid (10 CPU cores and 16384 MB RAM detected)
@@ -137,20 +137,17 @@ Assigned profile: paranoid
 Encryption method [aes-gcm]:
 Vault created at /Users/you/.apm/vault.dat.
 
-[3/6] Security profile tuning
+[3/5] Security profile tuning
 Current profile: paranoid
 Recommended for this system: paranoid (10 CPU cores and 16384 MB RAM detected)
 Would you like to switch profile now? (y/n) [n]: n
 
-[4/6] Spaces configuration
+[4/5] Spaces configuration
 Current spaces: default
 Add spaces now? Enter comma-separated names (or leave blank): Work, Family
 Set active space (default, Work, Family) [default]:
 
-[5/6] Cloud sync setup
-Configure cloud sync now? (y/n) [n]: n
-
-[6/6] Finalize and save configuration
+[5/5] Finalize and save configuration
 Setup completed successfully.
 Assigned profile: paranoid
 Active space: default
@@ -194,7 +191,7 @@ To use the browser without the app, build the extension as above, then run `pm e
 ## Where to go next
 
 <Cards>
-  <Card title="Concepts" href="/docs/getting-started/concepts" icon="book-open">Sessions, spaces, history, profiles and sync.</Card>
+  <Card title="Concepts" href="/docs/getting-started/concepts" icon="book-open">Sessions, spaces, history, profiles and recovery.</Card>
   <Card title="Autofill" href="/docs/extension/autofill" icon="mouse-pointer-click">Codes, password suggestions and matching rules.</Card>
   <Card title="Use the extension without the app" href="/docs/extension/pairing#use-the-extension-without-the-app" icon="plug">Let the browser start pm when the app is closed.</Card>
   <Card title="Connect an AI tool" href="/docs/agents/setup" icon="bot">Give Claude, Cursor or VS Code a scoped token.</Card>

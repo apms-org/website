@@ -61,7 +61,6 @@ The note says what the app changed. Some you will see:
 | "Re-encrypted with hardened profile" | The encryption profile or cipher changed |
 | "Imported chrome.csv (Chrome, Edge or Brave passwords CSV): 2 added" | An import |
 | "Cleanup fixed 2 issue(s)" | **Clean up** fixed issues |
-| "Connected GitHub", "Merged 2 cloud change(s) from GitHub" | Sync |
 | "Recovery key created", "Trustee shares created" | Recovery changed |
 | "Back 1 step(s)", "Restored 3f9c1a2b7d4e", "Kept the last 10" | Undo, restore and squash |
 
@@ -97,7 +96,7 @@ All vaults on this computer share one history file. The list shows only this vau
 
 ## Audit log
 
-The **Audit log** tab shows security events from the audit log that the app and `pm` share: unlocks, failed attempts, saves, exports, syncs, AI requests, recovery changes and so on. Each entry has its time, action, details, who did it and whether its signature is valid. Failures and anomalies are highlighted.
+The **Audit log** tab shows security events from the audit log that the app and `pm` share: unlocks, failed attempts, saves, exports, AI requests, recovery changes and so on. Each entry has its time, action, details, who did it and whether its signature is valid. Failures and anomalies are highlighted.
 
 Filter with the chips, or type in **Filter events**, which searches the action, the details and who:
 
@@ -106,7 +105,6 @@ Filter with the chips, or type in **Filter events**, which searches the action, 
 | **All** | Everything |
 | **Unlocks** | Actions with UNLOCK, LOCK, ANOMALY, READONLY, SESSION or EPHEMERAL in their name |
 | **Changes** | SAVED, LGIT, PROFILE, SETTINGS, IMPORT, EXPORT, CLEANUP, PASSWORD, POLICY or INJECT |
-| **Sync** | CLOUD |
 | **AI** | MCP |
 | **Recovery** | RECOVERY, TOUCHID, MASTER, PASSKEY or BRIDGE |
 
@@ -126,7 +124,6 @@ The **Vault events** tab shows the history chain stored inside the vault itself.
 | **EDIT** | An item was changed |
 | **GET** | An item was viewed or copied |
 | **DEL** | An item was deleted |
-| **MERGE** | An item was merged from sync |
 
 Filter by event with the chips. The tab shows the newest 200.
 

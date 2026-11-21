@@ -106,7 +106,7 @@ Removing a passkey from APM does not remove it from the site. The site still tru
 
 - APM uses "none" attestation, so sites learn nothing about the device.
 - APM creates passkeys with a signature counter of 0 and leaves it there, the way synced passkeys do. That keeps the passkey eligible to move to other password managers through Credential Exchange.
-- Passkeys are part of the vault: they are backed up, synced and exported with it, and `pm import` brings them in from managers that export them. See [Encryption](/docs/security/encryption).
+- Passkeys are part of the vault: they are backed up and exported with it, and `pm import` brings them in from managers that export them. See [Encryption](/docs/security/encryption).
 - **Rename** sets a label to tell passkeys apart, such as the device you made it on. Labels can be up to 120 characters. Renaming and removing are recorded in the audit log as `PASSKEY_RENAMED` and `PASSKEY_DELETED`.
 - Signing in records when the passkey was last used, which the popup and the app show. In a read-only session the sign-in still works, but the time is not saved.
 - APM identifies itself to sites the way a device's built-in passkey provider does: the credential reports the `platform` attachment and the `internal` and `hybrid` transports. Each new passkey gets a random 32-byte credential ID.

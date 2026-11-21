@@ -49,18 +49,6 @@ In the `default` space, `pm inject` can also match a login, code, token, note, A
 
 `pm import --keep-spaces` turns the source's own grouping into spaces: Bitwarden folders, 1Password vaults, KeePass groups and APM spaces. Imports of APM files keep their spaces by default. `--space <name>` imports everything into one space instead. See [Import and export](/docs/cli/import-export).
 
-## Keep a space off the cloud
-
-An `[spaces]` section in `.apmignore` leaves whole spaces out of every cloud upload while keeping them in your local vault:
-
-```ini title=".apmignore"
-[spaces]
-private
-temp_*
-```
-
-See [.apmignore](/docs/reference/apmignore).
-
 ## What pm can't do with spaces
 
 `pm` has no command to rename or delete a space or move an item between spaces. Do those in the desktop app. `pm cleanup` reports logins and authenticator codes that point at a space that no longer exists, and can move them back to `default`. See [Health and maintenance](/docs/cli/health-and-audit#clean-up).

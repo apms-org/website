@@ -3,7 +3,7 @@
 > **Update 2026-10-05, about 21:15 IST (fact-checker).** The v12 MCP change, committed as `aef9bbf` at 21:02, changes several MCP entries below.
 >
 > - **The agent self-approval flow is gone.** The "preview, `tx_id` and `approve: true`" bullet under **agents** and the "Pending → Preview → Approved → Committed" states under **S-1** describe it. Now `add_entry`, `edit_entry` and `delete_entry` only queue a request, and each queued request logs `MCP_TX_REQUESTED`. Only **Approve** in the app's **Settings → AI access** applies the change. Sending `tx_id` with `approve: true` commits nothing (`CLI/src/mcp.go:280-290`).
-> - **`check_installation` and `install_apm` were removed.** The server has 17 tools.
+> - **`check_installation` and `install_apm` were removed.** The server has 15 tools.
 > - **`pm mcp config`** now prints the plain `pm mcp serve` entry, with no PowerShell bootstrap.
 > - **The other MCP warnings still stand:** tokens printed on a bad token, `search_vault` returning secrets, the admin tools acting without approval, and checks made only at server start. See `_factcheck.md`, "MCP change (v12)".
 
@@ -51,7 +51,6 @@ There are also 40+ REMOVED items. Don't bring them back.
 | Page | Inbound links |
 |---|---|
 | `/docs/reference/file-locations` | 8 |
-| `/docs/reference/apmignore` | 4 |
 | `/docs/reference/environment-variables` | 3 (now exists) |
 | `/docs/reference/policies` | 2 |
 | `/docs/reference/apminject` | 1 |
@@ -143,7 +142,6 @@ Every other old-docs mention of the app is already covered: Settings → Session
 | `pm autocomplete link-totp` | REMOVED. Use `pm totp link <entry> <domain>` | `CLI/main.go:3176`, `CLI/passkeys_cmd.go:301` |
 | `pm audit` | Renamed to `pm logs` | `CLI/main.go:1166-1232` (already noted in the new docs) |
 | `pm space remove`, `pm space current` | REMOVED. Only create, switch and list exist | `CLI/main.go:3019` |
-| `pm cloud autosync` | Renamed to `pm cloud auto-sync --true` | `CLI/main.go:1731-1738` |
 | `pm readonly <mins>` at the root | Now `pm mode readonly <mins>` only | `CLI/main.go:2229` (readonly is not in the root `AddCommand` at `main.go:3157`) |
 | `pm import json\|csv\|txt <file>` | CHANGED to `pm import <file>` with auto-detection and `--from` | `CLI/transfer_cmd.go:330-369` (`ExactArgs(1)`) |
 | `pm import … --decrypt` | REMOVED. Use `-p/--password`; pm prompts when needed | `CLI/transfer_cmd.go:357-358` |
@@ -152,27 +150,6 @@ Every other old-docs mention of the app is already covered: Settings → Session
 | `pm policy load ./policies/` | CHANGED. Loads one policy **by name** from `<vault dir>/policies` | `CLI/main.go:2493-2510` |
 | `pm-team dept info`, `pm-team user role` | Never existed or REMOVED. Use `dept list` and `user promote` | `CLI/team/main.go:206-517` |
 
-**C-2. Troubleshooting `pm cloud`.**
-
-- **Old docs:** troubleshooting entries for "OAuth token expired", "Vault not found on provider" and "HMAC verification failed after download". None of these strings exist in the code.
-- **Code:** the real messages, all CURRENT, with their pointers:
-
-| Message | Where |
-|---|---|
-| `Cloud sync is already initialized.` | `CLI/main.go:1594` |
-| `Cloud sync not initialized. Run 'pm cloud init' first.` | `main.go:1694` |
-| `Unsupported cloud provider '%s'. Use gdrive, github, dropbox, or all.` | `main.go:1647` |
-| `Missing GitHub repo. Use owner/repo.` | `main.go:1868` |
-| `A retrieval key or direct cloud file identifier is required.` | `main.go:1932` |
-| `Key resolution failed: …` | `main.go:2002` |
-| `no vault found with key '<key>'` | `CLI/src/cloud.go:192` |
-| `direct download failed for '<x>'. please use provider-specific retrieval.` | `cloud.go:210` |
-| `Failed to decrypt cloud vault with the current master password: …` | `main.go:2046` |
-| `Failed to apply .apmignore for upload: …` | `main.go:144,204,5539` |
-| `Usage: pm cloud auto-sync --true` | `main.go:1737` |
-
-- **New docs:** `cli/cloud-sync` has no troubleshooting section. `desktop/troubleshooting#sync-fails` covers only the app.
-- **Target:** `cli/cloud-sync#troubleshooting`, or `reference/faq`.
 
 **C-3. Which commands need a session.** *Optional.*
 
@@ -259,7 +236,6 @@ The vault:
 | `vault.dat` | `$APM_VAULT_PATH`, else `vault.dat` next to the `pm` binary if one exists, else `~/.apm/vault.dat`. A relative `APM_VAULT_PATH` resolves against the binary's folder. `--vault` / `-v` overrides it | `CLI/main.go:51-73,3178` | CHANGED. Old docs said `./vault.dat` in the current directory |
 | Conflict copy | `<vault>.conflict.<provider>.<YYYYMMDD-HHMMSS>` | `main.go:5660` | |
 | Policy files | `<vault dir>/policies/*.yaml\|*.yml` | `main.go:2501` | |
-| `.apmignore` | Current directory first, then the vault's directory | `CLI/src/apmignore.go:40-47` | CHANGED. The old order was the reverse |
 | `.apminject` | Searched upward from the current directory | `CLI/internal/inject/apminject.go:20-40` | |
 
 Sessions, state and logs:
@@ -288,7 +264,6 @@ Temporary files:
 
 | File | Evidence |
 |---|---|
-| `apm-cloud-upload-*.dat`, the filtered upload copy | `CLI/src/cloud_ignore.go:28` |
 | `apm_mcp_*.enc` | `CLI/src/mcp.go:1325` |
 | Document and media temp copies, deleted after about 5 s | `CLI/main.go:5339,5441` |
 
@@ -298,69 +273,10 @@ Other locations:
 
 | File | Where | Evidence |
 |---|---|---|
-| Drive credential override | `credentials.json` and `token.json` next to the `pm` binary replace the built-in Google Drive credentials in APM_PUBLIC mode | `CLI/main.go:5600-5620` |
 | Desktop app | `<appData>/APM Desktop/config.json`, or `$APM_USER_DATA_DIR` (D-1) | `GUI/electron/main.js:20-21` |
 | Team edition | `team_vault.dat` and `pm_team_session.json` next to the `pm-team` binary | `CLI/team/main.go:36`, `CLI/team/session.go` |
 | `pm update` backup | `pm.old` next to the binary | `CLI/main.go:3321` |
 
-**R-2. `reference/apmignore`** (4 inbound links).
-
-- **Old pages:** `guides/apmignore.md` and `reference/apmignore.md`. CHANGED in several ways that matter:
-  - **Search order:** current directory first, then the vault's directory. Only the first file found is used (`CLI/src/apmignore.go:40-64`).
-  - **Matching is case-insensitive everywhere, entry names included.** Every token is lowercased (`apmignore.go:362-374`, `ignorePatternMatch(..., false)` at `:136-160`). The old docs said names were case-sensitive.
-  - **Type identifiers:** the old underscore IDs `api_key`, `ssh_key`, `ssh_config`, `gov_id`, `cloud_creds`, `recovery_codes` and `software_license` **are not recognized** and silently match nothing (`normalizeIgnoreType`, `apmignore.go:384-445`).
-- **Accepted type IDs and aliases:**
-
-| Canonical | Aliases |
-|---|---|
-| `password` | `pass` |
-| `totp` | `otp` |
-| `token` | `tokens` |
-| `note` | `notes`, `secure-note(s)` |
-| `api-key` | `api`, `apikey`, `api-keys` |
-| `ssh-key` | `ssh`, `ssh-keys` |
-| `wifi` | `wi-fi` |
-| `recovery-codes` | `recovery`, `recovery-code` |
-| `certificate` | `cert`, `certs` |
-| `banking` | `bank` |
-| `document` | `docs` |
-| `audio` | |
-| `video` | |
-| `photo` | `image` |
-| `gov-id` | `government-id`, `id` |
-| `medical` | `medical-record` |
-| `travel` | |
-| `contact` | |
-| `cloud-credentials` | `cloud` |
-| `k8s-secret` | `k8s`, `kubernetes`, `kubernetes-secret` |
-| `docker-registry` | `docker` |
-| `ssh-config` | |
-| `cicd-secret` | `cicd`, `ci/cd`, `ci-cd` |
-| `software-license` | `license` |
-| `legal-contract` | `legal`, `contract` |
-
-  An empty type or `secret` means `*`. Glob characters `* ? []` are passed through.
-- **What "name" means per type** (`apmignore.go:186-260`):
-
-| Type | Matched field |
-|---|---|
-| Login | account |
-| Wi-Fi | SSID |
-| Recovery codes | service |
-| Certificate, banking, medical, travel, cloud credentials | label |
-| **Government ID** | **ID number**, not the name |
-| SSH config | alias |
-| Software license | product name |
-| Everything else | name |
-
-- **Sections:**
-  - `[spaces]`, `[entries]` (`space:type:name`) and `[cloud-specific-ignore]` (`provider:space:type:name`) are CURRENT.
-  - An empty space means `default`.
-  - `[misc]` is parsed as `key: value` (`:110-115`), but `MiscIgnoreEnabled` (`:166`) is never called, so **`[misc]` has no effect**. Document it as reserved, or leave it out.
-  - Inline `#` comments are stripped unless quoted. Quoted tokens are unquoted (`:307-327,362-369`).
-  - A malformed entry or cloud rule fails the whole upload with `.apmignore line N: entry rule must be 'space:type:name'` (`:99-108,329-352`).
-- **Also filtered:** spaces, the current space, telemetry and history entries for ignored items (`:268-300`). The local vault is never changed.
-- **Debugging:** `pm loaded` shows which file is in effect. The old "check `pm audit` for entry counts" no longer applies.
 
 **R-3. `reference/policies`** (2 inbound links).
 
@@ -400,15 +316,12 @@ classification:              # map of NAME → object
 
 **R-5. `reference/exit-codes`** (1 inbound link). Not in the old docs.
 
-- Many commands print errors with `color.Red` and return without `os.Exit(1)`, for example most `pm cloud` paths (`CLI/main.go:1578-2226`). The real exit status needs a careful audit before it is documented.
 - `cli/scripting#detect-failures` may already cover part of this.
 
 **R-6. `reference/faq`.** Seed it with migration questions from the old docs:
 
 - Where is my vault? (`~/.apm/vault.dat` vs next to `pm`, R-1)
 - What happened to plugins? To Windows autofill? To `pm audit`? (C-1)
-- Why is my Drive vault "public"? (APM_PUBLIC: `CLI/src/cloud.go:105-113`, already explained in `security/sync-security`)
-- Why does `.apmignore` ignore my `ssh_key` rule? (R-2)
 - Why won't my old policy file load? (R-3)
 - Can I still use `install.sh`? (GS-1)
 - Does `pm` clear the clipboard? No (`CLI/main.go:3632-3653`)
@@ -419,7 +332,6 @@ classification:              # map of NAME → object
 
 **R-7. `reference/glossary`.** Not in the old docs.
 
-- Terms from the old pages worth defining: vault, space, profile, KDF, DEK / data key, key slot, recovery key, retrieval key, APM_PUBLIC / self-hosted, ephemeral session, trust score, telemetry, lgit, bridge, native messaging host, MCP token and permissions, transaction (`tx_id`), `.apmignore`, `.apminject`, policy, quorum / trustee share.
 
 **R-8. Additions to `reference/environment-variables`.** The page exists and is accurate. Add:
 
@@ -461,9 +373,7 @@ These appear in the old site, `CLI/docs`, `CLI/README.md` or `CLI/mcp.md`, and n
 ### Plugins (whole subsystem)
 
 - **Commands:** `pm plugins installed|list|market|add|install|push|remove|search|local|access|run` and plugin-added root commands.
-- **Manifest and runtime:** `plugin.json`, the 100+ permission catalog (`vault.*`, `network.*` and so on), the step executor, `pre:`/`post:` hooks and the Google Drive marketplace.
 - **Leftovers:** the `~/.config/apm/plugins/` directory, the vault field `plugin_permission_overrides`, and the MCP tools `install_plugin` and `list_plugins`.
-- **Example plugins:** `quick_backup`, `clip_auto_clear` and `cloud_sync_hook`.
 - **Evidence:** `CHANGES.md:11,54,58` and `CLI/changes.md:32-38`. Live-only pages: `concepts/plugins/`, `guides/plugins/` and `reference/plugin-api/`.
 
 ### Windows autofill and autocomplete
@@ -480,7 +390,6 @@ All are listed in the C-1 table:
 
 - `pm audit`
 - `pm space remove`, `pm space current`
-- `pm cloud autosync` and root `pm readonly`
 - the positional import and export formats, `--decrypt` and `--no-password`
 - `pm-team dept info`, `pm-team user role`
 - `pm-team init "<org>"` with one argument (it needs `<org_name> <admin_username>`, `CLI/team/main.go:47`)
@@ -495,7 +404,7 @@ All are listed in the C-1 table:
 - **Scopes:** "scopes are cumulative (admin ⊇ write ⊇ read)" is false. Permissions are per tool, and legacy group names expand to fixed lists (`mcp.go:47-70`).
 - **`CLI/mcp.md`:** the claims "HMAC-signed JWT-like tokens", the `totp` permission and "requires `APM_SESSION_ID`" are all false.
 
-### Sessions, cloud, files and other claims
+### Sessions, files and other claims
 
 | Old claim | Status |
 |---|---|
@@ -505,8 +414,6 @@ All are listed in the C-1 table:
 | `--bind-host` defaults to false | Now true (`CLI/main.go:1013`) |
 | `--bind-pid <pid>` | Now a bool that binds to the issuing process (`main.go:1014`) |
 | `--ttl` is required | Now defaults to 15m (`main.go:1009`) |
-| Google Drive and Dropbox use OAuth2 PKCE, the Drive "Application Data folder hidden from Drive UI", and the Dropbox "App folder" | False. Self-hosted Drive uses `DriveFileScope` and uploads to My Drive root. APM_PUBLIC uploads to APM's shared folder with an `anyone: reader` permission. OAuth redirects to `localhost:8080` without PKCE (`CLI/src/cloud.go:53,78-115,257-262`). The new docs are already correct |
-| "No entry-level merge" | CHANGED. `pm cloud diff` now merges item by item (`CLI/src/cloud_diff.go`). Whole-vault conflict handling still exists for `pm cloud get` (`CLI/main.go:5653-5665`) |
 | Clipboard auto-clears after `pm get` copies | False for `pm`. Only the desktop app clears it |
 | `pm gen` copies to the clipboard | False. It prints only |
 | `pm get` keys `c` copy, `s` show/hide, `q` quicklook, `m` metadata | CHANGED. Now Space quicklook, `s` select, `a` all, `c` clear marks, `i` metadata, `v`/Enter view (`CLI/main.go:4036-4220`) |
@@ -549,8 +456,6 @@ Most of this is already reused in the new docs. Listed so nobody re-derives it.
 | **Ephemeral sequence diagram** (issue → hand over `eps_…` → `APM_EPHEMERAL_ID=… pm get` → "ephemeral session expired") | CURRENT | Could become an ASCII diagram (S-1) |
 | **`pm session issue --label "CI Build" --scope read --ttl 15m --bind-host --agent github-actions`** | Valid. `--bind-pid` takes no value now | |
 | **`.apminject` examples** (list, `inject:` and `as:`) and **`setup-shell` targets** (`~/.bashrc`, `~/.zshrc`, `~/.config/fish/config.fish`, `$PROFILE`) | CURRENT | `cli/inject` |
-| **Cloud conflict prompt** (overwrite local, keep local plus conflict copy, cancel) | CURRENT (`CLI/main.go:5653-5665`) | |
-| **Old `.apmignore` complete example** | Reusable only after changing `personal:ssh_key:…` to `ssh-key` and making sure no other underscore type IDs remain | R-2 |
 | **"Minimal" policy example** (`name: basic`, `min_length: 12`), and the enterprise and dev-team examples **without** their `classification` blocks | CURRENT | R-3 |
 | **Team edition command list and type namespaces** (`pm-team password\|totp\|apikey\|token\|note\|ssh\|cert\|wifi\|recovery\|banking\|doc\|gov\|medical\|travel\|contact\|cloud\|k8s\|docker\|ssh-config\|cicd\|license\|legal`, each with `add`, `list` and `get`) | CURRENT (`CLI/team/main.go:1194-1270`) | Check `cli/team-edition` lists the namespaces |
 | **Secret-types field table** (old `concepts/secret-types.md`) | CURRENT. Logins also carry passkeys, notes, totp and custom fields. Recovery codes carry `used` | `cli/items` has the full table |
@@ -568,8 +473,6 @@ Most of this is already reused in the new docs. Listed so nobody re-derives it.
 | `getting-started/features` | CHANGED (plugins, autofill) | `getting-started/index`, `choose-your-surface` |
 | `getting-started/help` | CHANGED (GS-4) | partly in `cli/index` and `security/reporting` |
 | `guides/vault-management` | CHANGED (keys, clipboard, spaces, audit) | `cli/items`, `cli/spaces`, `cli/generator`, `cli/health-and-audit` |
-| `guides/cloud-sync` | CHANGED (providers, modes, troubleshooting) | `cli/cloud-sync`, `desktop/sync`, `security/sync-security` (C-2 open) |
-| `guides/apmignore` | CHANGED | `cli/cloud-sync#leave-items-out`, `desktop/sync` (R-2 open) |
 | `autofill_windows` (live only) | REMOVED | none |
 | `guides/inject` | CURRENT | `cli/inject`, `desktop/terminal` (R-4 open) |
 | `guides/totp` | CHANGED (keys, link) | `cli/totp`, `desktop/authenticator` |
@@ -585,12 +488,10 @@ Most of this is already reused in the new docs. Listed so nobody re-derives it.
 | `concepts/security-profiles` | CURRENT | `security/profiles` |
 | `concepts/policy-engine` | CHANGED | `cli/policies` (R-3 open) |
 | `concepts/sessions` | CHANGED | `security/sessions-and-locking` (C-3, S-1 optional) |
-| `concepts/cloud-sync` | CHANGED | `security/sync-security` |
 | `concepts/plugins` (live only) | REMOVED | none |
 | `concepts/mcp` | CHANGED | `agents/scopes-and-approval` |
 | `concepts/recovery` | CURRENT | `security/recovery`, `cli/recovery`, `desktop/recovery` |
 | `reference/cli` | CHANGED (live version: plugins and autofill) | `cli/commands*` (C-1 open) |
-| `reference/apmignore` | CHANGED | missing (R-2) |
 | `reference/storage` | CHANGED | missing `reference/file-locations` (R-1) |
 | `reference/environment-variables` | CHANGED | `reference/environment-variables` (R-8 additions) |
 | `reference/mcp-tools` | CHANGED | `agents/tools` |

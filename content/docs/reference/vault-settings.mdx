@@ -5,7 +5,7 @@ order: 6
 group: Configuration
 ---
 
-Some settings belong to the vault rather than to one computer. APM stores them inside the encrypted vault, so they follow it to every computer that opens it, through backups and through cloud sync. You change most of them in the desktop app's **Settings**; `pm autolock` changes the three auto-lock settings.
+Some settings belong to the vault rather than to one computer. APM stores them inside the encrypted vault, so they follow it to every computer that opens it, in backups and in copies of `vault.dat`. You change most of them in the desktop app's **Settings**; `pm autolock` changes the three auto-lock settings.
 
 The keys below are what `pm` and the app use internally. You don't edit them directly, but they appear in messages such as the audit log entry `SETTINGS_CHANGED inactivity, sessionTimeout, lockOnSleep (pm autolock)`.
 
@@ -58,4 +58,4 @@ Changing them needs full access to the vault. A read-only session can show them 
 
 ## Settings that aren't in the vault
 
-The app's look, such as its theme, density, sidebar and sounds, is stored by the app on each computer, not in the vault. So are the vault path the app opens and the per-computer files listed in [File locations](/docs/reference/file-locations). Other vault-wide choices have their own homes: the [active password policy](/docs/reference/policies), [cloud sync settings](/docs/cli/cloud-sync#where-settings-are-kept), recovery settings and the encryption profile are also stored in the vault, each managed by its own commands.
+The app's look, such as its theme, density, sidebar and sounds, is stored by the app on each computer, not in the vault. So are the vault path the app opens and the per-computer files listed in [File locations](/docs/reference/file-locations). Other vault-wide choices have their own homes: the [active password policy](/docs/reference/policies), recovery settings and the encryption profile are also stored in the vault, each managed by its own commands.

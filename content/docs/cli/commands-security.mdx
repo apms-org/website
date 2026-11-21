@@ -241,13 +241,13 @@ pm policy clear
 
 </Command>
 
-<Command name="pm loaded" summary="Show the policies and .apmignore pm can see">
+<Command name="pm loaded" summary="Show the policies pm can see">
 
 ```sh
 pm loaded
 ```
 
-Lists the policy names in the vault's `policies` folder and the path of the `.apmignore` in effect, with how many rules each section has. Doesn't need the vault unlocked.
+Lists the policy names in the vault's `policies` folder, or `(none)` with the folder's path when it holds none. Doesn't need the vault unlocked.
 
 </Command>
 
@@ -281,7 +281,7 @@ Lowest score first, with its risk (`LOW`, `MEDIUM`, `HIGH` or `CRITICAL`) and th
 pm cleanup [--dry-run] [-y]
 ```
 
-Reports empty names, empty authenticator secrets, items in spaces that no longer exist, leftover cloud tokens and more, then offers to fix what it safely can. Needs write access.
+Reports empty names, empty authenticator secrets, items in spaces that no longer exist and more, then offers to fix what it safely can. Needs write access.
 
 | Flag | Default | Meaning |
 |---|---|---|

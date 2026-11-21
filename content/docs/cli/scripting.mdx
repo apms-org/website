@@ -65,11 +65,10 @@ These work with the vault locked and never prompt:
 |---|---|
 | `pm info`, `pm cinfo` | The install and the vault header |
 | `pm gen` | Nothing |
-| `pm loaded` | The `policies` folder and `.apmignore` |
+| `pm loaded` | The `policies` folder |
 | `pm lgit tree`, `log`, `status`, `show`, `verify` | The history files |
 | `pm session list`, `pm mcp list` | The session and token stores |
 | `pm extension token`, `pm extension status` | The pairing token, the linked browsers and the running bridge |
-| `pm cloud get` | The cloud copy; it asks for that copy's password instead |
 | `pm update`, `pm compromise` | Nothing; `pm compromise` asks you to type `DESTROY` |
 
 ## Read secrets
@@ -137,4 +136,3 @@ fi
 - **Read the version** with `pm --version`, which prints only the number.
 - **No shell completion.** `pm` doesn't generate completion scripts.
 - **Don't run `pm lgit undo` in automation.** It writes the second-newest history snapshot over the current vault, whichever vault that snapshot came from. See [History and undo](/docs/cli/history).
-- **Stop `pm cloud auto-sync` when you don't need it.** It keeps the master password in memory for as long as it runs.

@@ -34,7 +34,7 @@ group: Configuration
 
 These commands stop with status `1`, before changing anything, when the vault was written by a newer `pm`:
 
-`pm cloud init`, `pm cloud delete`, `pm policy load`, `pm policy clear`, `pm space create`, `pm space switch`, `pm auth email`, `pm auth alerts`, `pm auth level`, `pm auth reset`, `pm auth change`.
+`pm policy load`, `pm policy clear`, `pm space create`, `pm space switch`, `pm auth email`, `pm auth alerts`, `pm auth level`, `pm auth reset`, `pm auth change`.
 
 Other commands open such a vault read-only. `pm import`, `pm totp link`, `pm totp unlink` and a change with `pm autolock` then exit with `1`, as for any read-only session; the rest refuse to write and exit with `0`. See [A vault from a newer pm](/docs/cli/vault-basics#a-vault-from-a-newer-pm).
 
@@ -44,7 +44,6 @@ Everything not listed above, including:
 
 - `pm unlock` with a wrong password, and every other command whose unlock fails
 - `pm get` with no match, `pm add` when the item exists or breaks a policy
-- every `pm cloud` command except the newer-vault check, including failed uploads and downloads
 - `pm lgit`, `pm auth`, `pm policy`, `pm session`, `pm space`, `pm mcp token` and `pm inject` errors
 - `pm extension unlink`, which always exits `0`
 - unknown commands and flags: `Error: unknown command "…" for "pm"` is printed and the status is `0`
@@ -71,14 +70,14 @@ While it serves, or waits for you to approve a pairing request, `pm extension se
 
 ## Detect failure anyway
 
-- **Check for the result, not the status.** After `pm add`, look the item up; after `pm cloud sync`, look for the success line.
+- **Check for the result, not the status.** After `pm add`, look the item up; after `pm policy load`, look for the success line.
 - **Capture both streams.** Most of `pm`'s own errors are printed on standard output. Errors about unknown commands or flags, and `pm inject` errors, go to standard error, so they don't end up in your `eval`.
 - **Use JSON where available.** `pm import --json` and `pm export --json` print a result you can parse, and both exit with `1` on failure.
 
 ```sh title="Terminal"
-out=$(pm cloud sync gdrive 2>&1)
+out=$(pm policy load team-standard 2>&1)
 case "$out" in
-  *"Vault synced to cloud."*) ;;
+  *"loaded and active."*) ;;
   *) echo "$out" >&2; exit 1 ;;
 esac
 ```

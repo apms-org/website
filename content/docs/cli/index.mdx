@@ -5,7 +5,7 @@ order: 0
 sidebarTitle: Overview
 ---
 
-`pm` is the command-line side of APM. It creates and opens your vault, adds and finds items, generates passwords and one-time codes, imports and exports, syncs to the cloud, injects secrets into your shell, and serves the browser extension and AI agents. It is a single Go binary with no daemon: each command opens the vault file, does its work and exits.
+`pm` is the command-line side of APM. It creates and opens your vault, adds and finds items, generates passwords and one-time codes, imports and exports, injects secrets into your shell, and serves the browser extension and AI agents. It is a single Go binary with no daemon: each command opens the vault file, does its work and exits.
 
 `pm` is also the engine behind the [desktop app](/docs/desktop). The app starts its own copy of `pm` in the background (`pm desktop`, a hidden command) and talks to it over stdin and stdout. Both read and write the same vault file, history and audit log, so a change made in one shows up in the other.
 

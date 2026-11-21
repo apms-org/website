@@ -90,7 +90,7 @@ The `pm` source has an example at `examples/policies/password_policy/password_po
 - `pm policy load <name>` copies the whole policy into the vault. Later edits to the YAML file have no effect until you load it again.
 - Only one policy is active. Loading another replaces it; `pm policy clear` removes it.
 - If two files use the same `name`, the one whose file name sorts first wins.
-- The active policy travels with the vault, including in cloud copies and backups, so it applies on every computer that opens it.
+- The active policy travels with the vault, including in backups and copies of `vault.dat`, so it applies on every computer that opens it.
 - `pm loaded` lists the names it can read from the `policies` folder of the vault in use.
 
 ```text

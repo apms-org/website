@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Fixes for the desktop app's common problems, from start-up errors and unlock trouble to sync, the browser bridge and the pm command.
+description: Fixes for the desktop app's common problems, from start-up errors and unlock trouble to the browser bridge and the pm command.
 order: 20
 group: Settings and help
 ---
@@ -94,20 +94,6 @@ Quitting APM does not end `pm`'s session in your terminal, so the app can open u
 - **Pairing with a code does not work.** Use **Manual pairing** in **Settings → Browser extension** and paste the token into the extension's options.
 - **A browser should no longer have access.** Choose **Rotate** under **Manual pairing**. Every browser is disconnected until you connect it again.
 
-## Sync fails
-
-The sidebar shows **Sync failed**, and **Settings → Sync** shows **Last sync failed**, with the full error in the provider's row.
-
-When connecting, syncing or restoring fails because of the provider, the message that pops up only says **Could not reach the provider. Check your connection and try again.**, whatever the real cause. Check these:
-
-- **GitHub**: check that the repository is `owner/repo`, that it exists, and that the token has **Contents: read and write** on it and has not expired. Disconnect and connect again with a new token.
-- **Google Drive or Dropbox**: finish the sign-in in the browser window APM opened. For your own Dropbox app, check the **App key** and **App secret**.
-- **Your connection**: check that you are online and try **Sync now** again.
-- **The cloud vault uses a different master password.** when you **Compare**: the remote copy was made with another password. Restore it into a separate file with **Restore from cloud** to look at it.
-- **No vault matches that key** when restoring: check the retrieval key, and that you picked the right provider.
-
-Remember that **Sync now** uploads this computer's vault and replaces the remote copy. Use **Compare** first when another computer has made changes. See [Cloud sync](/docs/desktop/sync).
-
 ## The recovery email does not arrive
 
 - **Could not reach the provider. Check your connection and try again.** after **Send code**: APM could not reach its mail service. Check your connection and choose **Send code** again.
@@ -140,7 +126,7 @@ See [The app and pm](/docs/desktop/terminal#the-pm-command).
 - **An item called … already exists in this space.** Names must be unique within a type and space. Rename one of them, or move it to another space.
 - **Policy … needs passwords of at least N characters.** A [password policy](/docs/desktop/settings#password-policy) is active. Use a longer password, or clear the policy.
 - **That setup key is not valid base32.** Paste the key or `otpauth://` link exactly as the site shows it.
-- **Files over 50 MB make the vault slow to open and sync.** Keep large files outside the vault.
+- **Files over 50 MB make the vault slow to open.** Keep large files outside the vault.
 - **Snapshot was squashed.** That commit in History has no snapshot left. Only newer versions can be restored.
 
 ## Copied secrets stay on the clipboard

@@ -54,16 +54,6 @@ The terms used across APM's app, `pm`, the browser extension and these docs, gro
 | **Recovery passkey** | A passkey registered for the vault's recovery, used as an extra factor. Different from website passkeys. |
 | **Trustee share** | One piece of the recovery key, split with Shamir's secret sharing and given to someone you trust. A **quorum** of shares (2 of 3 by default) recovers the vault. See [Recovery](/docs/cli/recovery). |
 
-## Sync
-
-| Term | Meaning |
-|---|---|
-| **Cloud sync** | Uploading an encrypted copy of the vault to Google Drive, GitHub or Dropbox. See [Cloud sync](/docs/cli/cloud-sync). |
-| **APM_PUBLIC** | A sync mode for Google Drive and Dropbox that uses APM's own storage and credentials, so you need no account setup. |
-| **Self-hosted** | A sync mode that uses your own Google Drive or Dropbox account. |
-| **Retrieval key** | A word pair such as `SwiftFalcon`, or a key you choose, that finds your vault in the cloud on a new computer. Only its hash is stored with the file, and only if you allow it at setup. |
-| **Conflict copy** | A downloaded vault saved beside yours as `vault.dat.conflict.<provider>.<time>` instead of replacing it. |
-
 ## History, logs and reports
 
 | Term | Meaning |
@@ -83,7 +73,6 @@ The terms used across APM's app, `pm`, the browser extension and these docs, gro
 | Term | Meaning |
 |---|---|
 | **Policy** | A YAML file of password rules, loaded with `pm policy load`. See [Policy files](/docs/reference/policies). |
-| **.apmignore** | A file of rules that leave spaces and items out of cloud uploads. See [.apmignore](/docs/reference/apmignore). |
 | **.apminject** | A project file that lists which items `pm inject` puts into which environment variables. See [.apminject](/docs/reference/apminject). |
 | **Inject session** | The set of environment variables one `pm inject` put into your shell, removed together by `pm inject kill`. |
 | **APM config folder** | The per-user folder for the session key, history, logs and tokens. See [File locations](/docs/reference/file-locations#the-apm-config-folder). |

@@ -6,11 +6,11 @@ order: 0
 
 The APM desktop app is a window around the vault engine that powers **`pm`**. It reads and writes the same `vault.dat`, the same history and the same audit log as the CLI, so you can switch between the app and the terminal at any time. Anything you change in one shows up in the other.
 
-The app is built with Electron. When it starts, it runs its own copy of `pm` in the background (`pm desktop`) and talks to it over a private pipe. That background process does all the encryption, saving, syncing and history work. Your master password is sent to it once to unlock and never leaves it. The window itself runs sandboxed and only asks the engine for what it needs to draw.
+The app is built with Electron. When it starts, it runs its own copy of `pm` in the background (`pm desktop`) and talks to it over a private pipe. That background process does all the encryption, saving and history work. Your master password is sent to it once to unlock and never leaves it. The window itself runs sandboxed and only asks the engine for what it needs to draw.
 
 <Cards>
   <Card title="Install" href="/docs/desktop/install" icon="download">Download a release build or build it from source.</Card>
-  <Card title="First run" href="/docs/desktop/first-run" icon="sparkles">Create a vault, open one you have, or restore from the cloud.</Card>
+  <Card title="First run" href="/docs/desktop/first-run" icon="sparkles">Create a vault or open one you have.</Card>
   <Card title="Lock and unlock" href="/docs/desktop/lock-and-unlock" icon="lock">Touch ID, auto-lock, read-only sessions and recovery.</Card>
   <Card title="Items" href="/docs/desktop/items" icon="layers">All 25 item types, editing, versions and Trash.</Card>
   <Card title="Watchtower" href="/docs/desktop/watchtower" icon="radar">Vault health, weak and reused passwords, trust scores.</Card>
@@ -39,7 +39,6 @@ The bottom of the sidebar holds:
 
 - A notice when an AI assistant is waiting for your approval (**N AI requests waiting for approval**). Click it to open **Settings → AI access**.
 - A **Read-only** notice when the session is read-only, or when the vault was written by a newer `pm`.
-- The **sync status**: **Local only**, **Synced to** a provider with how long ago, **Syncing**, or **Sync failed**. Click it to open **Settings → Sync**.
 - **Trash**, **Settings** (<Kbd>⌘</Kbd><Kbd>,</Kbd>) and **Lock vault** (<Kbd>⌘</Kbd><Kbd>L</Kbd>).
 
 ### The item list
@@ -130,7 +129,7 @@ Some settings travel with the vault, and some stay on this computer:
 
 | Stored in the vault (shared with pm and other computers) | Stored by the app on this computer |
 |---|---|
-| Vault name, auto-lock, clipboard clearing, **Open to**, website icons on or off, alerts, spaces and their colors, favorites, Trash, item versions, Authenticator order, sync settings | Theme and custom themes, density, sidebar shown or hidden, sounds, sort order, selected space, **Show pm commands**, **Commit receipts**, generator options |
+| Vault name, auto-lock, clipboard clearing, **Open to**, website icons on or off, alerts, spaces and their colors, favorites, Trash, item versions, Authenticator order | Theme and custom themes, density, sidebar shown or hidden, sounds, sort order, selected space, **Show pm commands**, **Commit receipts**, generator options |
 
 See [file locations](/docs/reference/file-locations) for every path on every platform.
 

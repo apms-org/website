@@ -6,7 +6,7 @@ group: Settings and help
 sidebarTitle: Settings
 ---
 
-Open Settings with <Kbd>⌘</Kbd><Kbd>,</Kbd> (<Kbd>Ctrl</Kbd><Kbd>,</Kbd> on Windows and Linux), **Settings** at the bottom of the sidebar, **Settings...** in the app menu (macOS) or **Settings** in the **File** menu (Windows and Linux), or <Kbd>⌥</Kbd><Kbd>⌘</Kbd><Kbd>5</Kbd> (<Kbd>Ctrl</Kbd><Kbd>Alt</Kbd><Kbd>5</Kbd>). These open the **General** page. The command menu also jumps straight to any page: type "Settings" and pick an entry such as **Settings: Sync**.
+Open Settings with <Kbd>⌘</Kbd><Kbd>,</Kbd> (<Kbd>Ctrl</Kbd><Kbd>,</Kbd> on Windows and Linux), **Settings** at the bottom of the sidebar, **Settings...** in the app menu (macOS) or **Settings** in the **File** menu (Windows and Linux), or <Kbd>⌥</Kbd><Kbd>⌘</Kbd><Kbd>5</Kbd> (<Kbd>Ctrl</Kbd><Kbd>Alt</Kbd><Kbd>5</Kbd>). These open the **General** page. The command menu also jumps straight to any page: type "Settings" and pick an entry such as **Settings: Recovery**.
 
 The left column groups the pages. **Find a setting** filters them by name and by keywords, so typing "autolock", "clipboard" or "Touch ID" finds the right page. If nothing matches, the column says "No settings match “…”" with what you typed.
 
@@ -14,7 +14,7 @@ The left column groups the pages. **Find a setting** filters them by name and by
 |---|---|
 | **Vault** | [General](#general), [Security](#security), [Recovery](#recovery), [Sessions](#sessions) |
 | **App** | [Appearance](#appearance), [Spaces](#spaces), [Alerts](#alerts) |
-| **Connections** | [Sync](#sync), [Browser extension](#browser-extension), [AI access](#ai-access) |
+| **Connections** | [Browser extension](#browser-extension), [AI access](#ai-access) |
 | **Data** | [Import and export](#import-and-export), [Developer](#developer), [Maintenance](#maintenance) |
 | | [About](#about) |
 
@@ -29,9 +29,9 @@ Most settings are stored inside the encrypted vault, so they follow it to `pm` a
 | Encryption profile, cipher and the active password policy | **Sounds** |
 | **Show website icons** | The page you were on, the selected space and the sort order |
 | Alerts, the alert address and level, **Anomaly detection** | |
-| Sync connections and recovery methods | |
+| Recovery methods | |
 
-The app keeps its own settings in its data folder: `~/Library/Application Support/APM Desktop` on macOS, `%AppData%\APM Desktop` on Windows and `~/.config/APM Desktop` on Linux. The Touch ID copy of your password is in the macOS Keychain. The `.apmignore` file, the `policies` folder and `email.log` sit next to `vault.dat`.
+The app keeps its own settings in its data folder: `~/Library/Application Support/APM Desktop` on macOS, `%AppData%\APM Desktop` on Windows and `~/.config/APM Desktop` on Linux. The Touch ID copy of your password is in the macOS Keychain. The `policies` folder and `email.log` sit next to `vault.dat`.
 
 Every change to a vault setting is saved as a commit in [History](/docs/desktop/history), with a note such as "Settings changed" or "Settings changed: name".
 
@@ -288,8 +288,6 @@ Your own themes have a `…` menu with **Edit**, **Duplicate** (adds a copy name
 
 Lists **Default** ("cannot be removed") and each space with its item count and creation date, such as "4 items · created Aug 26, 2026". Click the colored dot to pick one of seven colors for a space. **Open** switches to the space and shows its items. The `…` menu has **Rename** and **Delete space**. **New space** (<Kbd>⇧</Kbd><Kbd>⌘</Kbd><Kbd>N</Kbd>) creates one. Colors cannot be changed in a read-only session. See [Spaces](/docs/desktop/spaces).
 
-Spaces sync as part of the vault. To keep a space off a provider, use [.apmignore](/docs/desktop/sync#apmignore).
-
 ## Alerts
 
 Alerts are meant to be emails about important events. In APM 12.0.0 no email is actually sent: each alert is written as a line to a file named `email.log`, and only while the app or `pm` is running. The app writes it in the vault's folder, next to `vault.dat`, for example `~/.apm/email.log`. `pm` writes it in the folder it was started from.
@@ -298,7 +296,7 @@ Alerts are meant to be emails about important events. In APM 12.0.0 no email is 
 |---|---|
 | **Security alerts** | Turns alerts on. Needs an email address first: without one, APM says **Add an email below first**. If no address is saved yet but you typed one in **Email**, turning alerts on saves it too. Adds 10 points to vault health when on, and takes 10 away when off. |
 | **Anomaly detection** | Flags an unlock between 2:00 and 5:59 in the morning. It only raises an alert when **Security alerts** is on too. |
-| **Where alerts go** → **Email** | The address to send to. Choose **Save**. It is enabled once the address looks like `name@example.com`, and APM confirms "Alerts will go to" the address. Logs show it masked, as the first letter and the domain (`y****@example.com`). The full address is also stored unencrypted at the start of `vault.dat`, so anyone with a copy of the file, including a synced copy, can read it. |
+| **Where alerts go** → **Email** | The address to send to. Choose **Save**. It is enabled once the address looks like `name@example.com`, and APM confirms "Alerts will go to" the address. Logs show it masked, as the first letter and the domain (`y****@example.com`). The full address is also stored unencrypted at the start of `vault.dat`, so anyone with a copy of the file, including a backup, can read it. |
 | **What to send** | **Critical only** (Level 1, the default), **Security changes** (Level 2) or **Everything** (Level 3). Needs alerts on. |
 | **Recent alertable events** | The last eight events at your level, marked **Emailed** when alerts are on and **Logged** when they are off. **Emailed** only means alerts were on, not that an email went out. With none, it says "Nothing at this level yet." |
 
@@ -310,9 +308,9 @@ The **What to send** card lists these events for each level:
 |---|---|
 | Failed unlock attempts, unusual activity, vault destroyed, password reset with recovery | 1 and up |
 | Master password changed, encryption profile changed, security settings changed, AI token created | 2 and up |
-| Every unlock, exports, syncs | 3 |
+| Every unlock, exports | 3 |
 
-Not all of them raise an alert in APM 12.0.0. Destroying the vault, changing the encryption profile, creating an AI token, unlocking and syncing write nothing to `email.log`. From `pm`, adding, editing or deleting an entry raises a level 3 alert.
+Not all of them raise an alert in APM 12.0.0. Destroying the vault, changing the encryption profile, creating an AI token and unlocking write nothing to `email.log`. From `pm`, adding, editing or deleting an entry raises a level 3 alert.
 
 ### What the app writes to email.log
 
@@ -334,10 +332,6 @@ A line is written only when **Security alerts** is on, an address is saved, and 
 [2026-10-05T21:25:19+05:30] ALERT (Level 2 - ALERT SETTINGS): Global security alerts turned ON. - Sent to y****@example.com
 [2026-10-05T21:25:19+05:30] ALERT (Level 2 - PASSWORD CHANGE): Master password has been successfully rotated. - Sent to y****@example.com
 ```
-
-## Sync
-
-Sync status with **Auto-sync** and **Sync now**, the **Providers** card (**GitHub**, **Google Drive**, **Dropbox**) with **Connect**, **Compare** and a menu for **Sync now**, **Compare with local**, **Show retrieval key** and **Disconnect**, the **.apmignore** editor, and **Restore on another device**. See [Cloud sync](/docs/desktop/sync).
 
 ## Browser extension
 
@@ -381,7 +375,7 @@ See [The app and pm](/docs/desktop/terminal).
 The **Destroy this vault** row in **Danger zone** removes this vault from this computer. There is no undo.
 
 1. Choose **Destroy vault**. It is disabled in a read-only session.
-2. The dialog, **Destroy “Personal”?**, says how many items and history commits are deleted, such as "12 items and 24 history commits are deleted from this Mac." If sync is on, it also says **Synced copies stay**: the encrypted copies with your providers are not deleted.
+2. The dialog, **Destroy “Personal”?**, says how many items and history commits are deleted, such as "12 items and 24 history commits are deleted from this Mac."
 3. Type the vault's name exactly as shown to enable **Destroy vault**, then choose it. The dialog shows "Deleting vault.dat and its history…".
 
 APM overwrites `vault.dat` once with random bytes, then deletes it. It also:
@@ -390,7 +384,7 @@ APM overwrites `vault.dat` once with random bytes, then deletes it. It also:
 - revokes every active ephemeral session on this computer;
 - ends the shared terminal session.
 
-The app then goes back to the Welcome screen. The audit log keeps a **VAULT_DESTROYED** entry. Other files next to the vault, such as `.apmignore`, `email.log` and the `policies` folder, stay. So does the Touch ID copy of your password in the Keychain: turn Touch ID off first if you want it gone. Copies in backups, such as Time Machine, are not touched either.
+The app then goes back to the Welcome screen. The audit log keeps a **VAULT_DESTROYED** entry. Other files next to the vault, such as `email.log` and the `policies` folder, stay. So does the Touch ID copy of your password in the Keychain: turn Touch ID off first if you want it gone. Copies in backups, such as Time Machine, are not touched either.
 
 ## About
 

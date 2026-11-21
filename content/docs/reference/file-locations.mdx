@@ -9,7 +9,7 @@ APM keeps everything on your computer. The vault is one encrypted file; everythi
 
 | Place | What lives there |
 |---|---|
-| [The vault folder](#the-vault-folder) | `vault.dat`, the `policies` folder and usually `.apmignore` |
+| [The vault folder](#the-vault-folder) | `vault.dat` and the `policies` folder |
 | [The APM config folder](#the-apm-config-folder) | Session key, history, audit log, pairing token, extension links, MCP tokens, logo cache |
 | [The state folder](#the-state-folder) | The failed-unlock counter and the access log |
 | [The temp folder](#temporary-files) | Encrypted session files and short-lived copies |
@@ -21,10 +21,8 @@ The vault is `~/.apm/vault.dat` unless something else is chosen. `pm` picks the 
 
 | File | Contents |
 |---|---|
-| `vault.dat` | Every item, space, setting, cloud token, recovery setting and the active policy, encrypted with your master password. The only file you need to back up |
+| `vault.dat` | Every item, space, setting, recovery setting and the active policy, encrypted with your master password. The only file you need to back up |
 | `policies/` | Password policy files (`.yaml`, `.yml`). Created by `pm setup` and by the app's setup. See [Policy files](/docs/reference/policies) |
-| `.apmignore` | Rules for leaving items out of cloud uploads. A `.apmignore` in the current folder takes precedence. See [.apmignore](/docs/reference/apmignore) |
-| `vault.dat.conflict.<provider>.<timestamp>` | A cloud download saved beside your vault by `pm cloud get` when you chose to keep both, for example `vault.dat.conflict.gdrive.20261005-141502` |
 
 `pm` writes `vault.dat` with mode `0600` and creates its folder with mode `0700`.
 
@@ -76,7 +74,7 @@ Files here are created as needed with mode `0600`, in a folder with mode `0700`.
 | `lgit_snapshots/` | One encrypted copy of the vault per commit, named `<time>-<hash>.vault`. These are what `pm lgit undo` and `pm lgit checkout` restore |
 | `lgit_signing.key` | The key that signs history commits |
 | `lgit_notes.json` | Short descriptions the desktop app records for its history entries, such as `Restored …`, shown in its History view |
-| `audit.json` | The audit log shown by `pm logs`: events with details, user (your home folder's name) and host, chained and signed. It never records item secrets, but `pm cloud get` writes the retrieval key or file ID it was given into it |
+| `audit.json` | The audit log shown by `pm logs`: events with details, user (your home folder's name) and host, chained and signed. It never records item secrets |
 | `audit_signing.key` | The key that signs the audit log |
 
 History and the audit log are kept for every vault together. Snapshots are encrypted with the master password the vault had at the time, so after you change your master password, older snapshots still open with the old one. Each one is a full copy. Use [`pm lgit squash` and `pm lgit prune`](/docs/cli/history#keep-history-small) to remove old ones.
@@ -149,7 +147,7 @@ The manifest is `%AppData%\apm\native-messaging\dev.apm.bridge.json`, and each b
 
 | File | Contents |
 |---|---|
-| `mcp_auth.json` | MCP access tokens in plain text, with their name, allowed tools, expiry and use count. Manage them with [`pm mcp`](/docs/cli/commands-sync#pm-mcp-token) |
+| `mcp_auth.json` | MCP access tokens in plain text, with their name, allowed tools, expiry and use count. Manage them with [`pm mcp`](/docs/cli/commands-integrations#pm-mcp-token) |
 | `mcp_transactions.json` | Changes an agent has asked for: the tool, its arguments in plain text (including any password or key it wants to save), a preview and the status. An approved request also gets a receipt; a rejected one is marked `aborted`. Each request is removed the first time the file is read after it expires, 15 minutes after it was made, whatever its status |
 
 See [AI agents](/docs/agents) for what these tokens allow.
@@ -178,7 +176,6 @@ These go in the system temp folder: `$TMPDIR` on macOS, `/tmp` (or `$TMPDIR`) on
 |---|---|
 | `pm_session_global.json` | The shared session, encrypted with `session.key`. Removed by `pm lock`, by locking the desktop app, or the next time `pm` finds it expired |
 | `pm_session_<id>.json` | A [per-shell session](/docs/cli/sessions#per-shell-sessions) for `APM_SESSION_ID=<id>` |
-| `apm-cloud-upload-*.dat` | An encrypted, `.apmignore`-filtered copy of the vault during a cloud upload. Removed when the upload ends |
 | A document's or media item's own file name | Written when you open a document, photo, audio or video item from `pm get`. Removed about 5 seconds after the viewer starts |
 | `apm_mcp_*.enc` | An item an AI agent requested, encrypted with a one-time key. Removed once the agent decrypts it, or after 5 minutes |
 | `apm-touchid-*/` | A helper for the Touch ID prompt on macOS, removed after use |
@@ -194,7 +191,6 @@ Two files can also live in your own project folders:
 | File | Where `pm` looks |
 |---|---|
 | `.apminject` | The current folder, then each parent folder up to the root. See [.apminject](/docs/reference/apminject) |
-| `.apmignore` | The current folder, before the vault's folder. See [.apmignore](/docs/reference/apmignore) |
 
 ## Alerts
 
@@ -219,21 +215,10 @@ The app keeps a few files of its own, separate from `pm`'s:
 | `vault.dat` | Only if you put it there, for a portable setup. `pm` then uses it before `~/.apm/vault.dat` |
 | `pm.old` (`pm.exe.old`) | The previous binary, left by `pm update`. Safe to delete |
 | `apm.new` | The download in progress during `pm update` |
-| `credentials.json`, `token.json` | Optional. Override the built-in Google Drive client credentials and token when syncing in `APM_PUBLIC` mode |
 
 ## macOS Keychain
 
 `pm auth touchid setup` stores the master password in your login Keychain as a generic password with the service **APM Vault** and the account **master-password**. `pm auth touchid remove` deletes it, and `pm auth change` updates it. Keychain Access shows it under that name.
-
-## In the cloud
-
-| Provider | Where the copy lives |
-|---|---|
-| Google Drive | A file named `v_<random>.bin`, in APM's shared folder (`APM_PUBLIC`) or the root of your own Drive (self-hosted) |
-| Dropbox | `/v_<hash>.bin`, where the hash comes from your retrieval key, or a random name when there is no key |
-| GitHub | `vault.dat` at the top of the repository you chose |
-
-Every copy is encrypted with your master password before it leaves your computer, with one exception caused by a bug: when `pm cloud init github` or `pm setup` sets up GitHub sync while an `.apmignore` with any rules is in effect, that first copy is encrypted with your GitHub token instead. Run `pm cloud sync github` afterwards to replace it. The tokens and IDs for these copies are stored inside `vault.dat`. See [Cloud sync](/docs/cli/cloud-sync).
 
 ## Team edition
 
@@ -245,7 +230,7 @@ Every copy is encrypted with your master password before it leaves your computer
 
 ### Back up the vault
 
-Copy `vault.dat` somewhere safe, or use [`pm export`](/docs/cli/import-export#export) or [cloud sync](/docs/cli/cloud-sync). The vault holds every item and setting; nothing else is needed to open it on another computer.
+Copy `vault.dat` somewhere safe, or use [`pm export`](/docs/cli/import-export#export). The vault is a single encrypted file stored only on this computer. It holds every item and setting; nothing else is needed to open it on another computer.
 
 ### Copy it to the new computer
 
@@ -262,5 +247,5 @@ History, the audit log, MCP tokens, the pairing token and browser links belong t
 To remove APM completely, delete the `pm` binary, the vault folder (`~/.apm` by default), the APM config folder, and `.apm_lock` and `apm_audit.log` if they sit outside the vault folder: in `APM_STATE_DIR`, or next to the `pm` binary from an older version. Run `pm extension unlink` and `pm auth touchid remove` first so no browser manifest or Keychain item is left behind.
 
 <Callout type="danger" title="This can't be undone">
-Without `vault.dat`, a backup or a cloud copy, your items are gone. There is no server copy and no way to recover them.
+Without `vault.dat` or a backup, your items are gone. There is no server copy and no way to recover them.
 </Callout>
