@@ -245,7 +245,7 @@ Sessions, state and logs:
 | Session file | `$TMPDIR/pm_session_global.json`, or `pm_session_<APM_SESSION_ID with non-alphanumerics stripped>.json`. Holds the **master password encrypted** with `session.key` from the config folder | `CLI/src/session.go:17,54-70` | CHANGED. Old docs said "hashed master password" |
 | Ephemeral sessions | `ephemeral_sessions.json` in the config folder | `CLI/src/ephemeral_session.go:35-42` | CHANGED. Old docs said `$TEMP/.apm_ephemeral_sessions.json` |
 | Audit log | `audit.json` plus `audit_signing.key` in the config folder. The `user` field is the home-folder name | `CLI/src/audit.go:26-37,55-57` | CHANGED. Path and signing |
-| Access log and failure counter | `apm_audit.log` and `.apm_lock` in the state folder (`$APM_STATE_DIR`, else next to the binary; the app sets it to the vault's folder) | `CLI/src/anomaly.go:33`, `CLI/src/utils.go:245-275`, `CLI/desktop.go:184-185` | |
+| Failure counter | `.apm_lock` next to the vault (`$APM_STATE_DIR` overrides; the app and pm use the vault's folder). `apm_audit.log` was removed on 2026-10-07 | `CLI/src/unlock_guard.go` apmStateDir, `CLI/desktop.go` newDesktopServer |
 | Alerts | `email.log` in the current working directory | `CLI/src/security.go:78` | |
 | History (lgit) | `lgit.jsonl`, `lgit_snapshots/`, `lgit_signing.key` and `lgit_notes.json` in the config folder | `CLI/src/lgit.go:30,35,43`, `CLI/src/desktop_support.go:71` | |
 | MCP | `mcp_auth.json` (tokens stored **in plaintext**) and `mcp_transactions.json` in the config folder | `CLI/src/mcp.go:170-176,206-236`, `CLI/src/mcp_transactions.go:38` | CHANGED. Old docs said a hashed token inside the vault |
@@ -450,8 +450,8 @@ Most of this is already reused in the new docs. Listed so nobody re-derives it.
 | **Profile parameter table** (old `concepts/security-profiles.md`): standard 64 MiB/3/2/salt 16/nonce 12, hardened 256/5/4/32/12, paranoid 512/6/4/32/24, legacy PBKDF2 600000/1/16/12, all AES-GCM by default | CURRENT (`CLI/src/utils.go:40-88`) | `security/profiles` |
 | **Hardware recommendation flow**: ≥16 GB and ≥8 cores → paranoid, ≥8 GB and ≥4 cores → hardened, else standard | CURRENT, plus a fallback when RAM can't be read: ≥8 cores → hardened (`CLI/src/system_profile.go:36-51`) | Check `security/profiles` includes the fallback |
 | **96-byte Argon2id split table** (encryption, auth and validator keys) and the **V4 byte layout list** | CURRENT (`CLI/src/vault.go`) | `security/encryption`, `security/vault-format` |
-| **Trust score penalty table and risk bands** (≥80 low, ≥55 medium, ≥35 high, else critical) | CURRENT (`CLI/src/trust.go:116-177`), except "admin −12" is wrong: it is −15 | `cli/health-and-audit` |
-| **Health score factors** | CURRENT (`CLI/src/health.go:16-69`). The +20 for hardened or paranoid is display-only | `cli/health-and-audit` |
+| **Trust score penalty table and risk bands** (≥80 low, ≥55 medium, ≥35 high, else critical) | CURRENT (`CLI/src/watchtower.go` trustFor, trustLevel), admin −15 | `cli/watchtower` (was `cli/health-and-audit`) |
+| **Health score factors** | GONE on 2026-10-07: `pm health` was replaced by `pm watchtower` (`CLI/src/watchtower.go` scoreFindings) | `cli/watchtower` |
 | **Ephemeral binding table** (host = SHA-256 of lowercased `hostname\|user`, PID, agent) | CURRENT except the agent source (`APM_EPHEMERAL_AGENT`) | `security/sessions-and-locking` |
 | **Ephemeral sequence diagram** (issue → hand over `eps_…` → `APM_EPHEMERAL_ID=… pm get` → "ephemeral session expired") | CURRENT | Could become an ASCII diagram (S-1) |
 | **`pm session issue --label "CI Build" --scope read --ttl 15m --bind-host --agent github-actions`** | Valid. `--bind-pid` takes no value now | |
@@ -472,7 +472,7 @@ Most of this is already reused in the new docs. Listed so nobody re-derives it.
 | `getting-started/first-steps` | CHANGED (vault path, autofill) | `getting-started/quickstart`, `cli/vault-basics` |
 | `getting-started/features` | CHANGED (plugins, autofill) | `getting-started/index`, `choose-your-surface` |
 | `getting-started/help` | CHANGED (GS-4) | partly in `cli/index` and `security/reporting` |
-| `guides/vault-management` | CHANGED (keys, clipboard, spaces, audit) | `cli/items`, `cli/spaces`, `cli/generator`, `cli/health-and-audit` |
+| `guides/vault-management` | CHANGED (keys, clipboard, spaces, audit) | `cli/items`, `cli/spaces`, `cli/generator`, `cli/watchtower` |
 | `autofill_windows` (live only) | REMOVED | none |
 | `guides/inject` | CURRENT | `cli/inject`, `desktop/terminal` (R-4 open) |
 | `guides/totp` | CHANGED (keys, link) | `cli/totp`, `desktop/authenticator` |
