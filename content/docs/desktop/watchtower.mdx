@@ -1,86 +1,151 @@
 ---
 title: Watchtower
-description: Vault health, weak, reused, old, exposed and expiring secrets, trust scores and the clean-up tool.
+description: Your vault's score and what to fix first, the vault's setup, the opt-in breach check, unusual activity, trust scores and the clean-up tool.
 order: 11
 group: Keep it safe
 ---
 
-Watchtower checks your vault for problems and gives it a health score. The checks run locally against the decrypted vault every time it changes. Nothing is sent anywhere, and APM does not look your passwords up in breach databases.
+Watchtower checks every item in your vault and the vault's own setup, gives the vault a score from 0 to 100, and lists what to fix first. The checks run on your computer, against the decrypted vault, again whenever the vault changes. Only the breach check, which is off until you turn it on, goes online. `pm watchtower` runs the same checks in the terminal. See [Watchtower and audit](/docs/cli/watchtower).
 
-Open it with **Watchtower** in the sidebar or <Kbd>⌥</Kbd><Kbd>⌘</Kbd><Kbd>3</Kbd> (<Kbd>Ctrl</Kbd><Kbd>Alt</Kbd><Kbd>3</Kbd> on Windows and Linux). The sidebar entry shows how many issues are open: in red when any of them is a short password, an exposed secret or an expired item, and in amber otherwise.
+Open it with **Watchtower** in the sidebar or <Kbd>⌥</Kbd><Kbd>⌘</Kbd><Kbd>3</Kbd> (<Kbd>Ctrl</Kbd><Kbd>Alt</Kbd><Kbd>3</Kbd> on Windows and Linux). The sidebar entry shows the same number as the **Fix these first** tab: how many items need fixing. The number is red when one of them has a critical problem, and amber otherwise. Activity you haven't reviewed doesn't add to it. It shows as a dot next to the name instead, red when one of those events is critical.
 
-## Vault health
+**Rescan** (or <Kbd>R</Kbd>, when you aren't typing and no panel or dialog is open) checks again straight away, and says "Rescanned" with the number of items checked. **Clean up** opens the [clean-up tool](#clean-up).
 
-The ring at the top scores the vault from 0 to 100, with a verdict: **In good shape** (80 or more), **Needs attention** (50 to 79) or **At risk** (below 50). Next to it, each line shows what added or took away points:
+## The summary line
 
-| Line | Points |
+One line under the page title sums up the vault:
+
+- The score, such as **72** of 100.
+- The letter grade, such as **Grade C**. Its icon is a green check from 80, amber from 50 and a red warning below that.
+- The change since an earlier day, such as "+6 since Oct 1", "−3 since Oct 1" or "No change since Oct 1", next to a small chart of the daily scores. It appears once there is a score from an earlier day.
+- How many items need attention, such as "3 of 9 items need attention", or "Nothing needs attention", and when Watchtower last checked.
+
+The change is the one `pm watchtower` prints too, worked out by the same engine: since the newest daily score that is at least a week old, or, while the history is younger than a week, since its first day. Today's own score never counts as the starting point. APM keeps one score per day for the last 180 days. The scores are for the whole vault, so with one space picked in the sidebar there is no change to show.
+
+How the score is worked out is described in [How the score works](/docs/cli/watchtower#how-the-score-works). In short: each kind of problem can take off a fixed number of points, how many depends on the share of items it affects, and failed setup checks take off a few points each. Dismissed problems don't count.
+
+The page has four tabs: **Fix these first**, **Setup**, **Activity** and **Trust**.
+
+## Fix these first
+
+The **Fix these first** tab lists one row per item, biggest gain first. Its count is the number of items. Each row shows the item's logo or icon, its name, its space when the sidebar shows **All spaces** and you have spaces, and a chip for each kind of problem the item has, such as **Weak** or **Reused**. A chip's color follows the most serious problem of that kind: red for critical, amber for high and medium. On the right, `+6` is how many points the score gains when you fix everything on that item.
+
+Above the list is one row of filters:
+
+- **All**, then a pill for each kind of problem the vault has, each with how many problems of that kind are open, such as **Reused 2**. Click a pill to list only the items with that kind of problem. Click it again, or **All**, to list everything. The pills use the same words as the chips on the rows.
+- When the sidebar shows **All spaces** and you have spaces, a menu to list one space: **All spaces**, **Default** or any of yours. Otherwise Watchtower checks only the sidebar's space.
+- **Show dismissed (2)**, when you have dismissed problems. Items whose problems are all dismissed then appear at the end of the list, marked **Dismissed**.
+
+| Filter and chip | Problems in the item's panel | What APM looks for |
+|---|---|---|
+| **Weak** | **Common password**, **Short password**, **Easy to guess**, **Could be stronger** | A weak login or Wi-Fi password, from an estimate of how many guesses it takes |
+| **Reused** | **Reused password**, **Similar password** | The same or a nearly identical password on another login or Wi-Fi network |
+| **Breached** | **Found in a data breach** | A password in known breaches. Only with the [breach check](#breach-check) on |
+| **Exposed** | **Marked as exposed** | An item you flagged as exposed |
+| **Old** | **Not changed in 7 months** | A login or Wi-Fi password unchanged for more than 180 days |
+| **Expiring** | **Expires in 12 days**, **Expires today**, **Expired** | A date less than 30 days away or past, on cards, IDs, certificates, documents, licenses and other items. Passports and other IDs show 180 days ahead |
+| **Insecure websites** | **Site doesn't use HTTPS** | A login whose website starts with `http://`, unless it is a local address |
+| **Two-factor available**, **Passkey available** | **Two-factor available**, **Passkey available** | A login for a site that supports authenticator codes or passkeys, with none saved |
+| **SSH keys**, **Certificates** | **Weak SSH key**, **SSH key without a passphrase**, **Weak certificate** | Short or outdated keys and signatures |
+| **Wi-Fi** | **Uses WEP**, **Open network** | A Wi-Fi network with weak or no security |
+| **Recovery codes** | **All recovery codes used**, **Only 2 recovery codes left** | A recovery-codes item running out |
+| **API keys** | **Secret in notes**, **Secret in a note**, **Key not rotated in over a year** | A live API key or token pasted into notes, or a key older than a year |
+
+Every check, with its exact limits and severity, is listed in [What Watchtower checks](/docs/cli/watchtower#what-watchtower-checks).
+
+With nothing to fix, the tab says **Nothing to fix**, "Every item passed. Watchtower checks again whenever the vault changes.", followed by how many setup suggestions there are. With a filter that matches nothing, it says **Nothing here** with **Show everything**.
+
+### The item's panel
+
+Click a row to open a panel for the item on the right. Its head shows the item's logo, its name and a line with its type, space and website, such as "Login · Default · github.com". The arrow button, **Open item**, opens the item in your vault. **Close**, or <Kbd>Esc</Kbd>, closes the panel.
+
+Under the head, one line sums up the item, such as "5 problems, 3 fixes", and on the right how many points fixing them brings back, such as "Fixing all of them: +11". With one problem, it says "Fixing it: +4".
+
+The rest of the panel is a numbered list of fixes, the one that wins back the most points first. Problems that one fix clears share a step, so a password that is easy to guess, found in a breach and reused is one **Change the password** step, not three. Each step has:
+
+- A title that names the job, such as **Change the password**, **Turn on two-factor** or **Renew it**, and the points it brings back, such as `+8`.
+- For most fixes, one sentence on why it matters.
+- The problems it clears. Each one shows its severity as a word (**Critical**, **High**, **Medium** or **Low**), its name, such as **Easy to guess**, and a short explanation. A step with a single problem shows the whole explanation.
+- The buttons that start the fix.
+
+Only step 1's first button is the main, filled one. The panel has no buttons along the bottom: each action sits with the step it fixes.
+
+| Button | What it does |
 |---|---|
-| **Profile**: hardened or paranoid | 0, noted as memory-hard |
-| **Profile: standard** or **custom** | 0 |
-| **Legacy profile** | −20 |
-| **Security alerts on** / **off** | +10 / −10 |
-| **Short passwords** (under 8 characters) | −5 each |
-| **High-risk secrets** (trust below 55) | −2 each |
-| **Critical secrets** (trust below 35) | −3 each |
-| **App checks** | −3 per easy-to-guess password, −2 per reused one, −2 per old one, −10 per exposed secret, −1 per expiring item |
+| **Change password** | Opens the login in the editor at the password, with a new password generated |
+| **Open change page** | Opens the site's change-password page (`/.well-known/change-password`) in your browser |
+| **Rotate**, **Replace key** | Opens the item in the editor at its secret |
+| **Clear exposed flag** | Removes the exposed flag. The toast says "Cleared the exposed flag" |
+| **Add 2FA** | Opens the login in the editor at **Two-factor code** |
+| **Add a passkey** | Opens the login at its passkeys |
+| **Renew** | Opens the item in the editor at its date |
+| **Edit item** | Opens the item in the editor, for problems such as an `http://` address or a key in a note |
+| **Open github.com** | Opens the login's website. It appears once, on the first step without **Open change page** |
 
-Each line shows its count and points, for example "Short passwords: 1" with −5, or "App checks: 1 easy to guess, 2 reused" with −7. A secret with a critical trust score is also high-risk, so it costs 5 points in all. The score never goes below 0 or above 100.
+A button that opens the editor closes the panel. In a read-only session, the buttons that open the editor or change the vault are disabled, and so are **Dismiss** and **Restore**. **Open change page** and the website button still work.
 
-The first lines match `pm health`. The app checks are extra. **Security alerts** is the switch in [Settings → Alerts](/docs/desktop/settings#alerts).
+For a reused or similar password, the explanation names the other items, such as "Also used by Figma and GitLab.". Each name is a link: click it to switch the panel to that item.
 
-## Issues
+### Dismiss a problem
 
-Below the score, five tiles count each kind of issue: **Weak**, **Reused**, **Old**, **Exposed** and **Expiring**. Click a tile, or a tab, to show only that kind. Click the same tile again to go back to **All issues**, which shows everything.
+Each problem in the panel has a **⋯** menu with **Dismiss**. It opens a short form under the problem: pick a **Reason** (**Shared account**, **Can't change it**, **Not important**, or **Other** with **Your reason**) and how long to **Hide it for**: **30 days**, **90 days** or **Until I restore it**. Choose **Dismiss**. The toast says, for example, "Dismissed", "Reused password · for 30 days".
 
-| Issue | What APM looks for | What the issue says |
+A dismissed problem no longer counts against the score. The panel lists dismissed problems at the end, under **Dismissed (2)**: click it to show them. When every problem on the item is dismissed, they are listed straight away. Each one shows its reason and until when, such as "Shared account · until Nov 6, 2026" or "Not important · until you restore it". To count one again, choose **Restore** in its **⋯** menu. The toast says "Restored".
+
+## Setup
+
+The **Setup** tab checks the settings that protect the whole vault. Its count is how many need attention. Each row shows **Done** or a button that takes you to where you fix it:
+
+| Check | Passes when | Button |
 |---|---|---|
-| **Short password** | A login or Wi-Fi password under 8 characters | "Only 7 characters. APM counts anything under 8 as weak." |
-| **Easy to guess** | A password of 8 or more characters with an estimated strength under 40 bits | "About 36 bits. Cracked in 3 seconds offline." |
-| **Reused password** | The same password on more than one login or Wi-Fi network | "Also used by Home-5G." |
-| **Not rotated in N months** | A login or Wi-Fi password unchanged for more than 180 days | "Last changed Mar 30, 2026." |
-| **Marked as exposed** | An item you flagged as exposed | "Rotate this secret and clear the flag." |
-| **Expires in N days** / **Expired N days ago** | An item whose **Expires** date is less than 30 days away or past | "Government ID expires on 2026-10-17." |
+| Encryption profile | The vault doesn't use the legacy profile | **Change profile** |
+| Security alerts | Alerts are on and have an address | **Turn on alerts** |
+| Account recovery | You have unused recovery codes, a recovery key, a recovery passkey or trustees | **Set up recovery** |
+| Auto-lock | The vault locks after some idle time or a maximum session | **Set auto-lock** |
+| Touch ID | Touch ID unlocks APM, or this computer has none | **Set up Touch ID** |
+| Audit log | Every entry of the signed audit log checks out | **Open history**, which opens [History](/docs/desktop/history) |
+| AI assistant access | No assistant changes items without asking you, and no more than three can change items | **Review MCP** |
+| Breach check | The breach check is on | **Turn on breach check** |
 
-Each issue has buttons to act on it:
+Touch ID and the breach check are suggestions and cost no points. The others are listed with their points in [Setup checks](/docs/cli/watchtower#setup-checks). Failed setup checks don't count toward the **Fix these first** tab or the sidebar number.
 
-- **Change password** opens the login or Wi-Fi network in the editor (weak, reused and old passwords).
-- **Clear flag** removes the exposed flag.
-- **Open item** (the arrow) shows the item in the vault.
+### Breach check
 
-The same issues appear as notices at the top of the item itself, and as a dot on its row in the list.
+The **Breach check** card, on the **Setup** tab, compares your passwords with Have I Been Pwned's list of leaked passwords. It is off until you switch on **Check passwords against known breaches**. Then choose **Check now**.
 
-When a tab has nothing in it, you see **Nothing to fix** (or, for one kind, **No reused items** and so on) and "Watchtower rechecks every time the vault changes." The **Reused** tab says "Every password in this vault is unique."
+Only the first 5 characters of a hash of each password leave your computer, and the answers are padded so their size gives nothing away. Results are kept in the vault, so an unchanged password isn't asked about again for a week. The app checks only when you choose **Check now**. `pm watchtower` also checks by itself once a week while it is on.
 
-### How strength is estimated
+The card's footer says "Off. Nothing leaves this computer." while the check is off, and "On. Not checked yet." before the first check. After that it says when it last checked and how many passwords it checked and found. When the check finds some, the toast says, for example, "2 passwords found in breaches", "They're at the top of Fix these first.", with **Show**. Otherwise it says "No breached passwords found". Turning the check off forgets the results.
 
-The estimate counts which kinds of characters the password uses (lowercase, uppercase, digits, other symbols) and its length, then takes points off for common passwords such as `password` or `qwerty` inside it, a character repeated three times, a year such as `2024`, and the pattern of a capitalised word followed by digits. Passwords made of three or more words joined by hyphens are scored by word instead. The crack time assumes an attacker who makes 10 billion guesses a second.
+## Activity
 
-| Password | Estimate | Watchtower says |
-|---|---|---|
-| `hunter2` | 36 bits | **Short password** |
-| `Summer2024!` | 36 bits, cracked in 3 seconds | **Easy to guess** |
-| `password123` | 20 bits, cracked instantly | **Easy to guess** |
-| `Tr0ub4dor&3` | 71 bits, cracked in 3 thousand years | Nothing |
+The **Activity** tab lists events worth a second look, newest first: wrong passwords before an unlock, an unlock on a new device or at an unusual hour, many secrets shown at once, exports, AI assistants refused or reading a lot, a changed audit log, the vault file changed outside APM, and security settings turned down. Each one has its severity, when it happened and where it came from: **CLI**, **App**, **Browser extension**, **APM**, or the assistant's name. Every event and when it is recorded is listed in [Unusual activity](/docs/cli/watchtower#unusual-activity).
 
-### Which items can expire
+Choose **This was me** on an event you recognise, or **Acknowledge all**. It stays in the list as **Acknowledged** and no longer counts on the tab or in the sidebar's dot. Acknowledging an unlock at an unusual hour also teaches APM that hour. The bar says how many events there are to review, or "Nothing to review", and the list refreshes every minute.
 
-Watchtower reads the **Expires** date of Government IDs, certificates, documents, software licenses, cloud credentials and Kubernetes items. A card's **Expires** is typed as MM/YY, so Watchtower never flags cards.
+APM records these events in the vault whether or not **Unusual activity** is on in [Settings → Alerts](/docs/desktop/settings#alerts). That switch decides whether the serious ones, high and critical, also raise a security alert. When it is off, the tab shows **Alerts for unusual activity are off**, "Everything here is still recorded.", with **Turn on**.
 
-## Trust scores
+In this version a security alert is written as a line to `email.log`, not emailed. See [Alerts](/docs/desktop/settings#alerts).
 
-The **Trust scores** tab lists every item from the lowest score up, with its score, risk level and the reasons. Click a row to open the item.
+## Trust
 
-Every item starts at 100 and loses points for:
+The **Trust** tab lists every item's trust score, from the lowest up, with its risk level and the reasons. Click a row to open the item.
+
+Every item starts at 100 and loses points for its open findings and for what APM knows about its use. Each kind of finding on the item, such as a breached or reused password, counts once, with the title of its most severe finding as the reason. Dismissed findings don't count.
 
 | Factor | Reason shown | Points |
 |---|---|---|
-| Marked as exposed | "Marked as exposed" | −45 |
-| Not rotated in over a year / 6 months / 90 days | "Not rotated in over a year", "Not rotated in 6 months", "Not rotated in 90 days" | −35 / −20 / −10 |
-| Accessed more than 200 / 75 times | "Accessed 212 times" | −20 / −10 |
+| A critical finding, such as a breached or exposed password | The finding's title, such as "Found in a data breach" | −70 |
+| A high finding, such as a reused password | "Reused password" | −50 |
+| A medium finding | "Similar password" | −25 |
+| A low finding | "Passkey available" | −10 |
+| Marked as exposed, when that finding is dismissed | "Marked as exposed" | −45 |
+| Not rotated in over a year / 6 months / 90 days, which replaces an "old password" finding | "Not rotated in over a year", "Not rotated in 6 months", "Not rotated in 90 days" | −35 / −20 / −10 |
+| Used more than 200 / 75 times | "212 uses" | −20 / −10 |
 | Privilege **Critical**, **Root** or **Admin** | "Privilege: admin" | −15 |
 | Privilege **Elevated** | "Privilege: elevated" | −8 |
 
-An item with none of these shows "No risk factors". In the app, copying an item's main secret with <Kbd>⇧</Kbd><Kbd>⌘</Kbd><Kbd>C</Kbd>, from the item's menu or from the command menu, or copying a code on the Authenticator page, counts as an access.
+An item with none of these shows "No risk factors". In the app, copying an item's main secret with <Kbd>⇧</Kbd><Kbd>⌘</Kbd><Kbd>C</Kbd>, from the item's menu or from the command menu, or copying a code on the Authenticator page, counts as a use.
 
 | Score | Risk level |
 |---|---|
@@ -89,9 +154,15 @@ An item with none of these shows "No risk factors". In the app, copying an item'
 | 35 to 54 | **High risk** |
 | 0 to 34 | **Critical** |
 
-"Rotated" means the last time the secret changed, or when the item was created. Set an item's privilege and exposed flag in its **Details and activity** view. See [Items](/docs/desktop/items#details-and-activity).
+So one critical finding alone makes an item **Critical**, and one high finding **High risk**: a breached password can't show as low risk.
 
-`pm trust` shows the same scores in the terminal.
+"Rotated" means the last time the secret changed, or when the item was created. Set an item's privilege and exposed flag in its **Details and activity** view. See [Items](/docs/desktop/items#details-and-activity). Items marked **Admin**, **Root** or **Critical** also have their Watchtower findings raised one severity level.
+
+## In the rest of the app
+
+- **Items.** An item with a problem shows up to two notices under its header, each with its main fix. With more, a link such as **1 more finding in Watchtower** opens the item's panel there. In the item list, its row has a warning mark, red for a critical problem. Low-severity problems show no mark.
+- **Command menu.** **Watchtower**, **Watchtower activity**, **Trust scores**, **Rescan with Watchtower** and **Check passwords against breaches** jump straight there. **Trust scores** opens the **Trust** tab.
+- **After an unlock.** When wrong passwords were typed since the last unlock, a toast says how many, when and from where, with **Review activity**. See [Failed attempts](/docs/desktop/lock-and-unlock#failed-attempts).
 
 ## Clean up
 
@@ -107,7 +178,6 @@ Can be fixed automatically:
 | "TOTP entry 'GitHub' has an empty secret" | The item is removed |
 | "Entry 'GitHub' references unknown space 'Old'", or the same for a TOTP entry | Moved to **Default** |
 | "Spaces list contains only an empty entry" | The list is reset |
-| "Stale failed attempts counter (2) — can be reset" | The counter is reset |
 
 Reported for you to decide:
 

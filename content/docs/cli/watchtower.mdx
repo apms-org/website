@@ -1,0 +1,443 @@
+---
+title: Watchtower and audit
+description: Score the vault's security, fix or dismiss what Watchtower finds, review unusual activity, clean up broken entries, and know what pm records about its own activity.
+order: 15
+sidebarTitle: Watchtower and audit
+group: Guides
+---
+
+`pm watchtower` checks every item in the vault and the vault's own setup, scores the result from 0 to 100, and lists what to fix first. Its subcommands dismiss findings, show per-item trust scores, run the opt-in breach check and review unusual activity. `pm cleanup` fixes structural problems, and the last sections cover the logs `pm` keeps and security alerts. [History and undo](/docs/cli/history) covers `pm logs` and vault snapshots in detail.
+
+The desktop app's [Watchtower](/docs/desktop/watchtower) page runs the same checks and shows the same score.
+
+## Run a scan
+
+```sh title="Terminal"
+pm watchtower
+```
+
+```text
+  Watchtower
+  ==========
+  Score 67/100  grade C  9 items checked
+
+  Weak 1   Reused 2   Expiring 1   Insecure websites 1   Two-factor available 2   Passkey available 2   API keys 1
+
+  Setup
+  ✔ Encryption profile   Standard key derivation
+  ✘ Security alerts      You won't hear about failed unlocks or unusual activity  (pm auth alerts --enable)
+  ✘ Account recovery     No recovery codes, recovery key or recovery passkey  (pm auth codes generate)
+  ✔ Auto-lock            Locks after 15 min idle, 60 min at most
+  ✔ Touch ID             Not available on this device
+  ✔ Audit log            13 signed entries verified
+  ✔ AI assistant access  No assistant can change items without your approval
+  ✘ Breach check         Off. Turn it on to check passwords against known breaches without sending them  (pm watchtower breach on)
+
+  Findings
+  HIGH     Easy to guess              Forum                    +6
+           It uses a common word and a date or year. About 20 bits, guessed instantly offline.
+           https://forum.example.net/.well-known/change-password
+           id weak:3e1965c76131bfcf
+  HIGH     Reused password            Notion                   +2
+           Also used by Figma.
+           https://www.notion.so/.well-known/change-password
+           id reused:9a012666a8a9f874
+  HIGH     Reused password            Figma                    +2
+           Also used by Notion.
+           https://figma.com/.well-known/change-password
+           id reused:d29b2b5424c10aeb
+  LOW      Expires in 127 days        Passport                 +2
+           This passport expires on Feb 12, 2027.
+           id expiring:ab865904604b0f1e
+  MEDIUM   Secret in a note           Deploy notes             +1
+           A GitHub token is saved in this note. Save it as its own API key item so its use is tracked.
+           id api_key:3c37e4c544edbde6
+  MEDIUM   Site doesn't use HTTPS     Old blog                 +1
+           The saved address starts with http://, so the password could be sent unencrypted. Change it to https:// if the site supports it.
+           id insecure_url:c916613c84697883
+  MEDIUM   Two-factor available       Notion                   +1
+           notion.so supports authenticator codes. Turn on two-factor there and save the setup key in this login.
+           id no_2fa:9a012666a8a9f874
+  MEDIUM   Two-factor available       Figma                    +1
+           figma.com supports authenticator codes. Turn on two-factor there and save the setup key in this login.
+           id no_2fa:d29b2b5424c10aeb
+  LOW      Passkey available          GitHub                   +1
+           github.com supports passkeys, which can't be phished or reused.
+           id passkey_available:46f3c8450fd2444a
+  LOW      Passkey available          Notion                   +1
+           notion.so supports passkeys, which can't be phished or reused.
+           id passkey_available:9a012666a8a9f874
+```
+
+Reading the report:
+
+- **Score** and **grade**. Once there is a score from an earlier day, the line also shows the trend, such as `(up 6 since Oct 1)`, `(down 3 since Oct 1)` or `(unchanged since Oct 1)`. It compares with the newest daily score that is at least a week old, or, while the history is younger than a week, with its first day. The desktop app shows the same trend. `pm` keeps one score per day in the vault, for the last 180 days. The scores are for the whole vault, so `--space` shows no trend.
+- **The counts** say how many open findings there are of each kind. A kind's color follows its most serious finding.
+- **Setup** lists the vault-wide checks. A failed one shows the command that fixes it, where `pm` has one.
+- **Findings** come biggest gain first. Each has a severity (`CRITICAL`, `HIGH`, `MEDIUM` or `LOW`), a title, the item, and the points the score gains when you fix it, such as `+6`. Below that are the details, the site's change-password page when the login has a site, and the finding's ID, which `pm watchtower ignore` takes.
+
+Without `--all` or `--kind`, `pm` lists the 10 biggest findings and ends with `Showing 10 of 17. Use --all to list every finding.` With nothing to report it says `No problems found in your items.`
+
+| Flag | Meaning |
+|---|---|
+| `--all` | List every finding, not only the top 10 |
+| `--kind <kind>` | Only findings of one kind, all of them. The setup checks are left out. An unknown kind lists the valid ones and exits with status 1 |
+| `--space <name>` | Only items in this space. `default` is the default space. Reuse is still found across every space |
+| `--show-dismissed` | Also list dismissed findings, marked `Dismissed:` with the reason |
+| `--json` | Print the whole report as JSON, the same report the desktop app reads |
+| `--fail-under <n>` | Exit with status 1 when the score is below `n` |
+
+A scan also reads the audit log and vault history for [unusual activity](#unusual-activity), and runs the [breach check](#breach-check) when it is on and a week has passed. In a full-access session, `pm watchtower` saves what changed, such as the day's score, to the vault. In a read-only session it reports and saves nothing.
+
+Each scan adds a `WATCHTOWER_SCAN` line with the score to the audit log.
+
+## What Watchtower checks
+
+All checks run on your computer, against the decrypted vault. Only the breach check, which is off until you turn it on, goes online. Whether a site supports two-factor codes or passkeys comes from a copy of [2fa.directory](https://2fa.directory) and [passkeys.directory](https://passkeys.directory) built into `pm`.
+
+| `--kind` | Shown as | What Watchtower flags |
+|---|---|---|
+| `weak` | Weak | A login or Wi-Fi password that is one of about 10,000 common passwords (**Common password**, critical), under 8 characters and under 40 bits (**Short password**, high), under 28 bits (**Easy to guess**, high), or under 36 bits (**Could be stronger**, medium) |
+| `reused` | Reused | The same password on another login or Wi-Fi network (**Reused password**, high), or a nearly identical one (**Similar password**, medium): the same apart from trailing digits and symbols, such as `Summer2023!` and `Summer2024!`, or, for passwords of 8 characters or more, up to two characters different |
+| `breached` | Breached | A password found in known data breaches, with how many times (**Found in a data breach**, critical). Only with the [breach check](#breach-check) on |
+| `exposed` | Exposed | Any item you [marked as exposed](#mark-an-item) (**Marked as exposed**, critical) |
+| `old` | Old | A login or Wi-Fi password not changed in over 180 days (low) or over a year (medium), such as **Not changed in 7 months** |
+| `expiring` | Expiring | A date less than 30 days away (**Expires in 12 days**, **Expires today**, medium) or past (**Expired**, high). Government IDs and passports are flagged 180 days ahead, as low until the last 30 days |
+| `insecure_url` | Insecure websites | A login whose website starts with `http://` (**Site doesn't use HTTPS**, medium). Local addresses such as `localhost`, `192.168.1.1`, `nas.local` or a bare host name are left alone |
+| `no_2fa` | Two-factor available | A login for a site that offers authenticator codes, with no code saved in the login, in an Authenticator item of the same name or linked to the site (**Two-factor available**, medium) |
+| `passkey_available` | Passkey available | A login for a site that supports passkeys, with no passkey saved (**Passkey available**, low) |
+| `ssh_key` | SSH keys | An SSH key, or an SSH host's private key, that has no passphrase (low), is a DSA key or an RSA key under 2048 bits (high), or an RSA key under 3072 bits (medium) |
+| `certificate` | Certificates | A certificate signed with MD5 (high) or SHA-1 (medium), or with an RSA key under 2048 bits (high), an EC key under 256 bits or a DSA key (medium): **Weak certificate** |
+| `wifi` | Wi-Fi | A network that uses WEP (**Uses WEP**, high), or no security at all (**Open network**, medium) |
+| `recovery_codes` | Recovery codes | A recovery-codes item with every code used (**All recovery codes used**, high) or three quarters used (**Only 2 recovery codes left**, medium) |
+| `api_key` | API keys | A live key or token, such as a GitHub, Stripe, AWS, Slack, OpenAI or Anthropic key or a private key block, in a login's notes or custom fields or in a note (**Secret in notes**, **Secret in a note**, medium). Also an API key, token or cloud credential not rotated in over a year (low) |
+
+Findings on an item you marked with the admin, root or critical [privilege](#mark-an-item) are raised one severity level.
+
+### How strength is estimated
+
+The estimate splits the password into the cheapest patterns an attacker would try: common passwords and words, letter-for-symbol swaps such as `p@$$w0rd`, keyboard runs such as `qwerty`, sequences such as `abc` or `123`, repeated characters, years and dates, and the login's own username, title and site name. Whatever no pattern covers counts at full strength for its character type. The description names the patterns it found, as in "It uses a common word and a date or year." The time to guess assumes an attacker who makes 10 billion guesses a second.
+
+| Password | Watchtower says |
+|---|---|
+| `password` | **Common password** |
+| `hunter2` | **Short password**, about 8 bits |
+| `password123` | **Easy to guess**, about 7 bits |
+| `Summer2024!` | **Easy to guess**, about 20 bits |
+| `alex1990`, for the user `alex` | **Easy to guess**, about 12 bits |
+| `xK9#mQ2v` | **Could be stronger**, about 35 bits |
+| `Tr0ub4dor&3`, `correct-horse-battery-staple` | Nothing |
+
+### Which items have a date
+
+| Item | Date checked |
+|---|---|
+| Logins | A custom field whose label contains "expir", "expires" or "valid until" |
+| Cards and bank accounts | **Expiry** |
+| Government IDs | **Expiry**, 180 days ahead |
+| Certificates | The end date inside the certificate, or **Expiry** |
+| Documents | **Expiry** |
+| Cloud credentials, Kubernetes secrets, software licenses | **Expiration** |
+
+Dates can be written like `2027-02-12`, `02/27`, `02/2027`, `Feb 2027` or `Feb 12, 2027`. A month on its own, as on a card, counts to the last day of that month.
+
+### Setup checks
+
+| Check | Fails when | Points |
+|---|---|---|
+| Encryption profile | The vault uses the `legacy` profile | 10 |
+| Security alerts | Alerts are off, or on without an alert address | 3 |
+| Account recovery | There are no unused recovery codes, recovery key, recovery passkey or trustee shares | 8 |
+| Auto-lock | Neither an idle limit nor a maximum session is set | 4 |
+| Touch ID | This Mac has Touch ID and APM doesn't use it | 0 |
+| Audit log | An entry in the signed audit log doesn't match its signature or chain | 8 |
+| AI assistant access | An assistant you connected changes items without asking you, or more than three assistants and tokens can change items | 4 |
+| Breach check | The breach check is off | 0 |
+
+Touch ID and the breach check are suggestions: they show as failed but cost nothing. `pm` can't set an alert address. Set it in the desktop app under [Settings → Alerts](/docs/desktop/settings#alerts).
+
+## How the score works
+
+The score starts at 100. Setup checks take off the points in the table above. Every other kind can take off up to a fixed number of points:
+
+| Kind | At most |
+|---|---|
+| Weak, Breached | 20 |
+| Reused, Exposed | 15 |
+| Old, Expiring, Two-factor available, API keys | 6 |
+| SSH keys, Certificates | 5 |
+| Insecure websites, Recovery codes | 4 |
+| Wi-Fi | 3 |
+| Passkey available | 2 |
+
+How much of that a kind takes depends on the share of items it applies to that have the problem. Each finding counts by severity, critical as 1, high as 0.7, medium as 0.4 and low as 0.15. Their sum is divided by the number of items the check applies to, and the kind takes the square root of that share of its points. In the sample above, one high finding among seven passwords costs 20 × √(0.7 ÷ 7), about 6 points. The first problems in a kind cost the most, and a few problems in a big vault don't sink the score.
+
+| Score | Grade |
+|---|---|
+| 90 to 100 | A |
+| 80 to 89 | B |
+| 65 to 79 | C |
+| 50 to 64 | D |
+| Below 50 | F |
+
+The `+N` next to a finding is what the score gains if you fix just that one. Dismissed findings don't count.
+
+## Dismiss a finding
+
+When a finding doesn't apply, for example a shared account whose password you can't change, dismiss it with its ID:
+
+```sh title="Terminal"
+pm watchtower ignore reused:9a012666a8a9f874 --reason "Shared account"
+pm watchtower ignore old:9a012666a8a9f874 --days 30
+pm watchtower restore reused:9a012666a8a9f874
+```
+
+```text
+Dismissed reused:9a012666a8a9f874. Bring it back with 'pm watchtower restore reused:9a012666a8a9f874'.
+Dismissed old:9a012666a8a9f874 for 30 days.
+Restored reused:9a012666a8a9f874.
+```
+
+A dismissed finding stays out of the score and the list until you restore it, or until `--days` runs out. `pm watchtower --show-dismissed` lists it with its reason. Setup checks can be dismissed too, by IDs such as `setup:breach`. A finding's ID is its kind and the item's ID, so it stays the same from one scan to the next.
+
+`pm` doesn't check that the ID belongs to a current finding: anything with a colon in it is accepted. An ID without one stops with `that isn't a Watchtower finding id`, a negative `--days` with `--days can't be negative.`, and restoring one that isn't dismissed with `reused:… isn't dismissed.` All three exit with status 1. Both commands need a full-access session.
+
+## Breach check
+
+The breach check asks [Have I Been Pwned's Pwned Passwords](https://haveibeenpwned.com/Passwords) whether your login and Wi-Fi passwords appear in known data breaches. It is off until you turn it on.
+
+```sh title="Terminal"
+pm watchtower breach on      # turn it on and check now
+pm watchtower breach check   # check again now
+pm watchtower breach off     # turn it off and forget the results
+```
+
+```text
+Breach check on.
+Checking passwords against known breaches...
+7 checked now, 0 from the last week.
+1 password found in known breaches. Run 'pm watchtower --kind breached'.
+```
+
+How it protects your passwords:
+
+- Only the first 5 characters of each password's SHA-1 hash leave your computer. The service answers with every breached hash that starts with them, and APM looks for a match itself.
+- APM asks for padded answers, so their size doesn't give away how many matches there were.
+- Each answer is kept inside the encrypted vault with the password's full hash, so an unchanged password is not asked about again for a week. A changed password is checked on the next run.
+- Once it is on, `pm watchtower` runs the check by itself when a week has passed, and prints `Checking passwords against known breaches...` first. The desktop app checks only when you choose **Check now**.
+
+`breach check` with the check off stops with `The breach check is off. Turn it on with 'pm watchtower breach on'.` If some passwords can't be checked, the summary ends with `2 couldn't be checked.`; if none can, the command stops with `could not reach the breach service` and the reason. `breach off` prints `Breach check off. Saved results were removed.` These commands need a full-access session.
+
+## Trust scores
+
+Every item has a trust score from 0 to 100, based on its open Watchtower findings, how long since its secret changed, how often it is used, whether you marked it exposed and how privileged it is.
+
+```sh title="Terminal"
+pm watchtower trust
+pm watchtower trust --json
+```
+
+```text
+  Trust scores
+  ============
+  CRITICAL  30  Notion                       password     default
+                Marked as exposed (-70)
+  HIGH      50  Bitbucket                    password     default
+                Reused password (-50)
+  HIGH      50  GitLab                       password     default
+                Reused password (-50)
+  LOW       85  GitHub                       password     default
+                Privilege: admin (-15)
+  LOW      100  Figma                        password     default
+```
+
+Each score starts at 100. Every kind of open finding on the item counts once, with the title of its most severe finding as the reason, listed first. Dismissed findings don't count.
+
+| Factor | Reason shown | Points |
+|---|---|---|
+| A critical finding: breached, exposed, a common password | The finding's title, such as `Found in a data breach` or `Marked as exposed` | −70 |
+| A high finding, such as a reused password | `Reused password` | −50 |
+| A medium finding | `Similar password` | −25 |
+| A low finding | `Passkey available` | −10 |
+| Marked as exposed, while that finding is dismissed | `Marked as exposed` | −45 |
+| Not rotated in over a year / 6 months / 90 days. An "old password" finding isn't counted again | `Not rotated in over a year`, `Not rotated in 6 months`, `Not rotated in 90 days` | −35 / −20 / −10 |
+| Used more than 200 / 75 times | `212 uses` | −20 / −10 |
+| Privilege `critical`, `root` or `admin` | `Privilege: admin` | −15 |
+| Privilege `elevated` | `Privilege: elevated` | −8 |
+
+| Score | Risk |
+|---|---|
+| 80 and above | low |
+| 55 to 79 | medium |
+| 35 to 54 | high |
+| below 35 | critical |
+
+One critical finding alone makes an item critical risk and one high finding high risk, so a breached password is never low risk. Items marked `admin`, `root` or `critical` have their findings raised one severity first.
+
+"Rotated" counts from the last time the secret changed, or from when the item was created. Items with no open findings and no record yet score 100. The **i** key in `pm get` shows one item's score and factors, such as `Trust Score:          85 (low risk)`. Accesses made by AI agents over MCP count as uses and are recorded with the actor `AI`.
+
+### Mark an item
+
+```sh title="Terminal"
+pm watchtower mark notion --exposed
+pm watchtower mark notion --not-exposed
+pm watchtower mark "AWS root" --privilege root
+```
+
+```text
+Marked Notion as exposed.
+```
+
+`--exposed` flags a secret that may have leaked. Watchtower lists it until you change the secret and clear the flag with `--not-exposed`: changing the secret alone leaves the flag on. `--privilege` takes `standard`, `elevated`, `admin`, `root` or `critical`. Admin, root and critical raise the severity of the item's findings and record [activity](#unusual-activity) the first time an AI assistant reads the item.
+
+The item is found by ID or name, an exact name first, ignoring case, then a unique partial match. Several matches stop with a list and `Use the id.` The command needs a full-access session.
+
+## Unusual activity
+
+APM keeps a record of events worth a second look inside the vault, the last 500 of them. They come from the wrong-password counter, the signed audit log, the vault's history and the vault's own settings. Each unlock, each scan and the desktop app's Activity tab bring the record up to date. The first time, it looks back 24 hours.
+
+```sh title="Terminal"
+pm watchtower activity
+```
+
+```text
+  Activity
+  ========
+  HIGH     Unlocked after 5 wrong passwords  today 20:15
+           If this wasn't you guessing, someone may know or be close to your master password. Change it.
+           id evt_e90cf27ac42373bb
+  MEDIUM   5 wrong passwords before this unlock  today 20:12
+           Last attempt today 20:12 from the CLI.
+           id evt_1705f1b59416a9de
+
+  2 unreviewed. If they were you, run 'pm watchtower activity ack --all'.
+```
+
+| Event | Severity | When |
+|---|---|---|
+| **4 wrong passwords before this unlock** | low, medium from 4, high from 8 | An unlock followed wrong passwords. The body says when the last one was and from where: the CLI, the desktop app or the browser extension |
+| **Unlocked after 4 wrong passwords** | high | An unlock followed 4 or more wrong passwords |
+| **Wrong-password counter was reset** | high | The [counter file](/docs/security/sessions-and-locking#failed-attempts) on this device was deleted or rolled back between unlocks |
+| **Unlocked on a new device** | high | A computer and user that never opened this vault before. The first one doesn't count |
+| **Unlocked at an unusual time** | medium | An unlock at an hour you rarely use. APM learns your hours first: it flags nothing until it has seen 20 unlocks over at least 14 days, and then only hours that, with the hour on each side, hold under 2% of your unlocks |
+| **System clock moved back** | medium | The computer's clock is more than 10 minutes behind the latest time APM has seen |
+| **12 secrets revealed in 2 minutes** | high | 10 or more different secrets opened or copied within 2 minutes |
+| **Vault exported**, **Vault exported without encryption** | medium, high | An export |
+| **Claude was refused 3 times** | low, medium for a bad token | An AI assistant was blocked, denied or asked outside its permissions |
+| **Claude read 16 secrets in 5 minutes** | high | An assistant read 15 or more secrets within 5 minutes |
+| **Claude read a privileged secret for the first time** | high | An assistant read an item marked admin, root or critical for the first time |
+| **Audit log was changed** | critical | An audit log entry doesn't match its signature or chain, so entries may have been edited or removed |
+| **Vault changed outside APM** | medium | The desktop app saw the vault file change while unlocked, with no APM save to explain it |
+| **Security alerts turned off**, **Encryption profile weakened**, **Password policy removed**, **Touch ID turned on** | medium | A security setting changed for the worse since APM last looked |
+| **Account recovery changed** | high | Recovery codes, the recovery key, passkey or email changed |
+
+After an unlock, `pm` says when there were wrong passwords and how many events wait for review:
+
+```text
+4 wrong passwords since your last unlock (last: today 20:04, cli).
+2 new security events. Run 'pm watchtower activity' to review.
+```
+
+Mark events you recognise as yours:
+
+```sh title="Terminal"
+pm watchtower activity ack evt_e90cf27ac42373bb
+pm watchtower activity ack --all
+pm watchtower activity --all     # include events marked as yours
+pm watchtower activity --json
+```
+
+`ack --all` prints, for example, `Marked 2 events as you.` Acknowledging an **Unlocked at an unusual time** event also teaches APM that hour. With nothing left to review, `pm watchtower activity` prints `No new activity.` An unknown ID stops with `No event evt_…. Run 'pm watchtower activity --all' to see them.`, and `ack` without an ID or `--all` with `Give an event id or --all.`, both with status 1. Acknowledging needs a full-access session.
+
+High and critical events also raise a [security alert](#security-alerts), all of one unlock or scan in a single `UNUSUAL ACTIVITY` line, when alerts are on, an alert address is set and **Unusual activity** is on in the desktop app's [Settings → Alerts](/docs/desktop/settings#alerts). `pm` has no command for that switch.
+
+## Use it in scripts
+
+```sh title="Terminal"
+pm watchtower --fail-under 80     # status 1 when the score is under 80
+pm watchtower --json | jq '.score, .grade'
+```
+
+With `--fail-under`, a low score ends the report with `Score 67 is below 80.` and exit status 1. `pm watchtower` also exits with 1 when the vault can't be unlocked or `--kind` is unknown.
+
+Standard output holds only the JSON. When `pm` has to ask for the master password, the prompt goes to the terminal (standard error when standard output is piped), and the `Vault unlocked` line and the notes after it go to standard error, so `pm watchtower --json | jq` works with or without a session. `--json` prints the report without the breach-check progress line, in this shape:
+
+| Key | What it holds |
+|---|---|
+| `score`, `grade` | The score and its letter |
+| `generated`, `itemsChecked` | When the scan ran, in milliseconds since 1970, and how many items it checked |
+| `categories` | Every kind with its `label`, open `count` and highest `severity` |
+| `findings` | Every finding, dismissed ones and failed setup checks included: `id`, `kind`, `severity`, `title`, `body`, `why`, `itemId`, `itemType`, `itemTitle`, `space`, `group` (shared by reused passwords), `url`, `changeUrl`, `fixes`, `impact` and `dismissed` |
+| `setup` | The setup checks with `ok` and `detail` |
+| `trust` | Every item's trust score and reasons, lowest first |
+| `history` | The daily scores |
+| `trend` | `delta`, the score now minus the score on the comparison day, and `since`, that day in milliseconds; `null` when there is no earlier day or with `--space`. The same trend the report line shows |
+| `breach` | Whether the breach check is on, when it last ran, and how many passwords were checked and found |
+
+## Clean up
+
+```sh title="Terminal"
+pm cleanup --dry-run     # report only
+pm cleanup               # report, then ask before fixing
+pm cleanup -y            # fix without asking
+```
+
+```text
+  Vault Cleanup Report
+  ====================
+
+  [entries] Password entry #7 has an empty account name
+  [totp_entries] TOTP entry 'Old VPN' has an empty secret
+  [config] Autocomplete window protection is not enabled (recommended)
+
+  Found 3 issue(s), 2 auto-fixable
+```
+
+| Check | Fixed automatically |
+|---|---|
+| Logins, authenticator codes, notes, tokens or API keys with an empty name | Yes, removed |
+| Authenticator codes with an empty secret | Yes, removed |
+| Logins and authenticator codes in a space that no longer exists | Yes, moved to `default` |
+| A spaces list that holds only an empty name | Yes |
+| Logins with neither a username nor a password | No, you decide |
+| Authenticator codes with an unusually short secret | No |
+| Two authenticator codes with the same name in one space | No, reported only |
+
+Most vaults also show `Autocomplete window protection is not enabled (recommended)`. It refers to a setting from older versions of APM and needs no action.
+
+A read-only session can't run `pm cleanup`. Fixes are one save, so `pm lgit undo` reverts them.
+
+## What pm records
+
+`pm` keeps these records of its own activity. None of them holds item values.
+
+| Record | File | What's in it |
+|---|---|---|
+| Audit log | `audit.json` in your APM config folder | One line per action (`VAULT_UNLOCKED`, `UNLOCK_FAILED`, `DATA_IMPORTED`, `TOTP_COPIED`, `WATCHTOWER_SCAN`…), with details, your user name and host, hash-chained and signed with `audit_signing.key` |
+| Wrong-password counter | `.apm_lock` next to the vault | How many wrong passwords in a row, when and from where, and when the next try is allowed. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts) |
+| Vault history | Inside the vault | Item events with type and name |
+| Watchtower state | Inside the vault | Dismissed findings, daily scores, breach-check results, activity events, the devices that unlocked the vault and your usual unlock hours |
+
+Read the audit log and vault history with `pm logs`. See [File locations](/docs/reference/file-locations#history-and-audit) for where these files are, and `APM_STATE_DIR` in [Environment variables](/docs/reference/environment-variables#state-folder) to move the counter.
+
+## Security alerts
+
+```sh title="Terminal"
+pm auth alerts             # on or off?
+pm auth alerts --enable
+pm auth alerts --disable
+pm auth level              # current level
+pm auth level 3
+```
+
+With alerts on and an alert address set (in the desktop app under **Settings → Alerts**), `pm` records an alert for events at or below your level:
+
+| Level | Alerts on |
+|---|---|
+| 1 | Critical events: failed unlocks, unusual activity, successful recovery |
+| 2 | Also settings changes: master password, alert settings, security level, recovery reset, `pm auth lockout` |
+| 3 | Also item changes: adds, edits (removing a passkey with `pm get` counts as one), deletes, exports |
+
+A run of wrong passwords raises one `FAILED UNLOCK` alert: another comes only after 15 minutes without a wrong password. Unusual activity raises one `UNUSUAL ACTIVITY` alert per unlock or scan, as described under [Unusual activity](#unusual-activity).
+
+`pm` writes these alerts as lines in a file named `email.log` in the folder you run it from (the desktop app writes them next to the vault). They are not sent by email in this version. Having alerts off costs 3 points in Watchtower. See also [Settings → Alerts](/docs/desktop/settings#alerts).

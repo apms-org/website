@@ -1,12 +1,12 @@
 ---
 title: "Commands: security, history and maintenance"
-description: Reference for pm auth, policy, loaded, health, trust, cleanup, logs and lgit.
+description: Reference for pm auth, policy, loaded, watchtower, cleanup, logs and lgit.
 order: 22
 sidebarTitle: Security and history
 group: Command reference
 ---
 
-Commands for the master password and recovery, password policies, security reports, the logs and the vault's snapshot history. Every command also takes the [global flags](/docs/cli/commands#global-flags). Guides: [Recovery](/docs/cli/recovery), [Policies](/docs/cli/policies), [Health and maintenance](/docs/cli/health-and-audit), [History and undo](/docs/cli/history).
+Commands for the master password and recovery, password policies, security reports, the logs and the vault's snapshot history. Every command also takes the [global flags](/docs/cli/commands#global-flags). Guides: [Recovery](/docs/cli/recovery), [Policies](/docs/cli/policies), [Watchtower and audit](/docs/cli/watchtower), [History and undo](/docs/cli/history).
 
 Commands marked **Needs write access** refuse to run in a read-only session. Some others that change the vault don't check yet, including `pm auth change`, `pm auth email`, `pm auth reset`, `pm auth alerts`, `pm auth level`, `pm policy load` and `pm policy clear`. See [Known limitations](/docs/security/threat-model#known-limitations).
 
@@ -19,6 +19,16 @@ pm auth change
 ```
 
 Unlocks with the current password or session, asks for the new password twice and re-encrypts the vault. Updates the Touch ID Keychain item if Touch ID is set up. It doesn't check the new password against the rules `pm setup` uses.
+
+</Command>
+
+<Command name="pm auth lockout" summary="Require recovery after wrong passwords">
+
+```sh
+pm auth lockout [N|off]
+```
+
+Without an argument, prints the setting: `Lockout is off. Wrong passwords only add a wait before the next try.` or `The vault needs recovery after 10 wrong passwords.` With `N` from 5 to 100, the vault stops accepting the master password after `N` wrong ones in a row and opens only with recovery. `off` or `0` turns it off. Turning it on needs a recovery key (from `pm auth email`) or trustee shares, because only those open the vault once the limit is reached; recovery codes and a recovery passkey alone don't count. Needs write access. See [Require recovery after wrong passwords](/docs/security/sessions-and-locking#require-recovery-after-wrong-passwords).
 
 </Command>
 
@@ -46,7 +56,7 @@ pm auth recover
 
 Doesn't need the master password. Asks for the recovery email, emails a 6-digit code, then asks for the recovery key (3 tries), the email code (5 tries), a recovery code or recovery passkey if either is set up, and a new master password. The recovery key and the email code must both be entered within 15 minutes of the email. Resets the failed-attempt counter.
 
-It only works while the file's header still holds the masked copy of the key, which is dropped the next time the vault is saved after a fresh unlock. After that it stops with `Recovery record found but key is missing. Manual recovery required.` Recover in the desktop app, or with `pm auth quorum-recover` if you set up trustee shares.
+It works on a vault in any state, including one that [requires recovery](/docs/security/sessions-and-locking#require-recovery-after-wrong-passwords) after too many wrong passwords. Without a recovery key it stops with `Recovery record found but key is missing. Manual recovery required.`
 
 </Command>
 
@@ -56,7 +66,7 @@ It only works while the file's header still holds the masked copy of the key, wh
 pm auth reset
 ```
 
-Removes the recovery email, recovery key, trustee shares, recovery codes and recovery passkey from the vault. Doesn't ask for confirmation.
+Removes the recovery email, recovery key, trustee shares, recovery codes and recovery passkey from the vault. Doesn't ask for confirmation. If [`pm auth lockout`](#pm-auth-lockout) was on, it turns it off too, because nothing could open the vault after the limit, and prints `Lockout off: without recovery, nothing could open the vault after 10 wrong passwords. Wrong passwords only add a wait before the next try.`
 
 </Command>
 
@@ -192,7 +202,7 @@ pm auth touchid remove
 pm auth alerts [--enable | --disable]
 ```
 
-Without flags, prints whether alerts are on. Alerts are only recorded once an alert address is set, and `pm` can't set one: use **Settings → Alerts** in the desktop app. Even then, each alert is a line in `email.log` in the current folder, and no email is sent. See [Security alerts](/docs/cli/health-and-audit#security-alerts).
+Without flags, prints whether alerts are on. Alerts are only recorded once an alert address is set, and `pm` can't set one: use **Settings → Alerts** in the desktop app. Even then, each alert is a line in `email.log` in the current folder, and no email is sent. See [Security alerts](/docs/cli/watchtower#security-alerts).
 
 | Flag | Meaning |
 |---|---|
@@ -253,25 +263,89 @@ Lists the policy names in the vault's `policies` folder, or `(none)` with the fo
 
 ## Reports and maintenance
 
-<Command name="pm health" summary="Score the vault's security">
+<Command name="pm watchtower" summary="Check the vault and score it">
 
 ```sh
-pm health [--detailed]
+pm watchtower [--all] [--kind <kind>] [--space <name>] [--show-dismissed] [--json] [--fail-under <n>]
 ```
+
+Scores the vault from 0 to 100 with a letter grade, and lists the vault's setup checks and the 10 findings that gain the most points when fixed. Also reads the logs for unusual activity, and runs the breach check when it is on and a week has passed. Saves the day's score to the vault, except in a read-only session. Exits with `1` when the vault can't be unlocked, `--kind` is unknown, or the score is under `--fail-under`. See [Watchtower and audit](/docs/cli/watchtower).
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--detailed` | `false` | Also list the 10 secrets with the lowest trust scores |
+| `--all` | `false` | List every finding |
+| `--kind` | none | Only findings of one kind: `weak`, `reused`, `breached`, `exposed`, `old`, `expiring`, `insecure_url`, `no_2fa`, `passkey_available`, `ssh_key`, `certificate`, `wifi`, `recovery_codes`, `api_key` |
+| `--space` | all spaces | Only items in this space. `default` is the default space |
+| `--show-dismissed` | `false` | Also list dismissed findings |
+| `--json` | `false` | Print the whole report as JSON |
+| `--fail-under` | none | Exit with `1` when the score is below this |
 
 </Command>
 
-<Command name="pm trust" summary="List trust scores for the secrets APM tracks">
+<Command name="pm watchtower ignore" summary="Dismiss a finding">
 
 ```sh
-pm trust
+pm watchtower ignore <finding-id> [--reason <text>] [--days <n>]
 ```
 
-Lowest score first, with its risk (`LOW`, `MEDIUM`, `HIGH` or `CRITICAL`) and the reasons. A secret gets a score once you add, change or open it, so new vaults list few or none.
+The finding no longer counts against the score. Without `--days`, it stays dismissed until you restore it. Needs write access.
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--reason` | none | Why you accept it |
+| `--days` | `0` | Dismiss for this many days. `0` means until restored |
+
+</Command>
+
+<Command name="pm watchtower restore" summary="Bring back a dismissed finding">
+
+```sh
+pm watchtower restore <finding-id>
+```
+
+Needs write access.
+
+</Command>
+
+<Command name="pm watchtower trust" summary="List every item's trust score">
+
+```sh
+pm watchtower trust [--json]
+```
+
+Lowest score first, with its risk (`LOW`, `MEDIUM`, `HIGH` or `CRITICAL`), type, space and the reasons with their points.
+
+</Command>
+
+<Command name="pm watchtower mark" summary="Mark an item as exposed or set its privilege">
+
+```sh
+pm watchtower mark <item> [--exposed | --not-exposed] [--privilege <level>]
+```
+
+Finds the item by ID or name. `--privilege` takes `standard`, `elevated`, `admin`, `root` or `critical`. Needs write access.
+
+</Command>
+
+<Command name="pm watchtower breach" summary="Turn the breach check on or off, or run it">
+
+```sh
+pm watchtower breach on|off|check
+```
+
+`on` turns the opt-in [breach check](/docs/cli/watchtower#breach-check) on and checks straight away. `check` checks again. `off` turns it off and removes the saved results. Needs write access.
+
+</Command>
+
+<Command name="pm watchtower activity" summary="Review unusual activity">
+
+```sh
+pm watchtower activity [--all] [--json]
+pm watchtower activity ack <event-id>
+pm watchtower activity ack --all
+```
+
+Lists events you haven't marked as yours, newest first. `--all` includes the ones you have. `ack` marks one event, or with `--all` every event, as yours, and needs write access. See [Unusual activity](/docs/cli/watchtower#unusual-activity).
 
 </Command>
 

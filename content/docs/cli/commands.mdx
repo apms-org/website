@@ -68,6 +68,7 @@ This is the complete list of `pm` 12.0.0 commands, checked against the source. E
 | Command | What it does |
 |---|---|
 | [`pm auth change`](/docs/cli/commands-security#pm-auth-change) | Change the master password |
+| [`pm auth lockout`](/docs/cli/commands-security#pm-auth-lockout) | Require recovery after wrong passwords |
 | [`pm auth email`](/docs/cli/commands-security#pm-auth-email) | Set the recovery email and key |
 | [`pm auth recover`](/docs/cli/commands-security#pm-auth-recover) | Recover with the recovery key |
 | [`pm auth reset`](/docs/cli/commands-security#pm-auth-reset) | Remove all recovery data |
@@ -88,8 +89,13 @@ This is the complete list of `pm` 12.0.0 commands, checked against the source. E
 | [`pm policy show`](/docs/cli/commands-security#pm-policy-show) | Show the active policy |
 | [`pm policy clear`](/docs/cli/commands-security#pm-policy-clear) | Stop enforcing |
 | [`pm loaded`](/docs/cli/commands-security#pm-loaded) | Show available policies |
-| [`pm health`](/docs/cli/commands-security#pm-health) | Security score |
-| [`pm trust`](/docs/cli/commands-security#pm-trust) | Per-secret trust scores |
+| [`pm watchtower`](/docs/cli/commands-security#pm-watchtower) | Score the vault and list what to fix |
+| [`pm watchtower ignore`](/docs/cli/commands-security#pm-watchtower-ignore) | Dismiss a finding |
+| [`pm watchtower restore`](/docs/cli/commands-security#pm-watchtower-restore) | Bring a dismissed finding back |
+| [`pm watchtower trust`](/docs/cli/commands-security#pm-watchtower-trust) | Per-item trust scores |
+| [`pm watchtower mark`](/docs/cli/commands-security#pm-watchtower-mark) | Mark an item exposed or privileged |
+| [`pm watchtower breach`](/docs/cli/commands-security#pm-watchtower-breach) | The opt-in breach check |
+| [`pm watchtower activity`](/docs/cli/commands-security#pm-watchtower-activity) | Review unusual activity |
 | [`pm cleanup`](/docs/cli/commands-security#pm-cleanup) | Find and fix broken entries |
 | [`pm logs`](/docs/cli/commands-security#pm-logs) | Vault history, audit log and lgit commits |
 | [`pm lgit tree`](/docs/cli/commands-security#pm-lgit-tree) | List history commits (`pm lgit log` is the same) |
