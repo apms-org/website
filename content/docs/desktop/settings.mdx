@@ -28,7 +28,9 @@ Most settings are stored inside the encrypted vault, so they follow it to `pm` a
 | Auto-lock rules and **Clear clipboard** | **Density**, **Show sidebar**, **Show pm commands**, **Commit receipts** |
 | Encryption profile, cipher and the active password policy | **Sounds** |
 | **Show website icons** | The page you were on, the selected space and the sort order |
-| Alerts, the alert address and level, **Anomaly detection** | |
+| Alerts, the alert address and level, **Unusual activity** | |
+| **Require recovery after wrong passwords** | |
+| Watchtower's breach check, dismissed findings, daily scores and activity | |
 | Recovery methods | |
 
 The app keeps its own settings in its data folder: `~/Library/Application Support/APM Desktop` on macOS, `%AppData%\APM Desktop` on Windows and `~/.config/APM Desktop` on Linux. The Touch ID copy of your password is in the macOS Keychain. The `policies` folder and `email.log` sit next to `vault.dat`.
@@ -77,9 +79,10 @@ In APM 12.0.0, **Copy on click** and **Confirm before deleting** are saved with 
 |---|---|
 | **Master password** → **Change master password** | See [Change the master password](#change-the-master-password). The footer says "Last changed 3 days ago", or "Not changed since the vault was created" and the date. |
 | **Unlock with Touch ID** (macOS) | Turning it on asks for your master password, then stores it in your login keychain. APM asks for your fingerprint before reading it (see [Touch ID](/docs/desktop/lock-and-unlock#touch-id)). Turning it off deletes the Keychain entry, after you confirm. `pm` uses the same entry. Disabled when Touch ID is not available. |
+| **Require recovery after wrong passwords** | **Off** (default), **After 5**, **After 10** or **After 20** wrong passwords in a row. After that many, the vault opens only with recovery. Disabled, with "Set up a recovery key or trustee shares first. Until then, wrong passwords only make you wait.", until the vault has a recovery key or trustee shares: one-time codes and a recovery passkey don't count, because they can't open the vault on their own. `pm auth lockout` follows the same rule. **Remove all recovery data** turns it off. If the setting is on without either, for example from an earlier version, the row says so and asks you to turn it off. See [Require recovery after wrong passwords](/docs/desktop/lock-and-unlock#require-recovery-after-wrong-passwords). |
 | **Auto-lock** → **Change** | A summary such as "Locks after 15 minutes idle, 1 hour after unlocking or when the Mac sleeps". Shows **Only on sleep** or **Never locks** as a warning. **Change** opens [Sessions](#sessions). |
 | **Clipboard** → **Clear clipboard** | **After 10 seconds**, **After 30 seconds** (default), **After 90 seconds** or **Never**. Only clears the clipboard if it still holds what APM copied. |
-| **Encryption profile** | **Standard**, **Hardened** (marked **Recommended**) or **Paranoid**, with each one's parameters and unlock time. A custom profile shows as its own entry. A **Legacy** vault (set from the CLI) shows **Costs 20 health**. **Custom profile…** opens the custom dialog. |
+| **Encryption profile** | **Standard**, **Hardened** (marked **Recommended**) or **Paranoid**, with each one's parameters and unlock time. A custom profile shows as its own entry. A **Legacy** vault (set from the CLI) shows **Lowers Watchtower score**: Watchtower takes 10 points off for it. **Custom profile…** opens the custom dialog. |
 | **Cipher** | **AES-256-GCM** or **XChaCha20-Poly1305**. The one in use is marked **In use**. The footer shows the full parameters, nonce and salt size, such as "Argon2id · t=3 · 64 MiB · p=2 · AES-256-GCM · 12-byte nonce · 16-byte salt". |
 | **Password policy** | Lists the policy files found in the `policies` folder next to your vault file. (The card's description says "next to pm", but the app reads the folder beside the vault.) Expand one to see its rules. **Use** enforces it, **Clear policy** stops. |
 
@@ -290,17 +293,15 @@ Lists **Default** ("cannot be removed") and each space with its item count and c
 
 ## Alerts
 
-Alerts are meant to be emails about important events. In APM 12.0.0 no email is actually sent: each alert is written as a line to a file named `email.log`, and only while the app or `pm` is running. The app writes it in the vault's folder, next to `vault.dat`, for example `~/.apm/email.log`. `pm` writes it in the folder it was started from.
+Alerts are meant to be emails about important events. In this version no email is actually sent: each alert is written as a line to a file named `email.log`, and only while the app or `pm` is running. The app writes it in the vault's folder, next to `vault.dat`, for example `~/.apm/email.log`. `pm` writes it in the folder it was started from.
 
 | Card or row | What it does |
 |---|---|
-| **Security alerts** | Turns alerts on. Needs an email address first: without one, APM says **Add an email below first**. If no address is saved yet but you typed one in **Email**, turning alerts on saves it too. Adds 10 points to vault health when on, and takes 10 away when off. |
-| **Anomaly detection** | Flags an unlock between 2:00 and 5:59 in the morning. It only raises an alert when **Security alerts** is on too. |
+| **Security alerts** | Turns alerts on. Needs an email address first: without one, APM says **Add an email below first**. If no address is saved yet but you typed one in **Email**, turning alerts on saves it too. The row says "On. Watchtower counts this toward your vault health." or "Off. Watchtower suggests turning this on." Off, it costs 3 points in [Watchtower](/docs/desktop/watchtower#setup). |
+| **Unusual activity** | With **Security alerts** on, the serious events in Watchtower's [Activity](/docs/desktop/watchtower#activity), high and critical ones such as an unlock after 4 or more wrong passwords or an unlock on a new device, also raise an alert. The row says the events "are always recorded in Activity" and that "serious ones also raise a security alert when alerts are on". **Open Activity** goes there. |
 | **Where alerts go** → **Email** | The address to send to. Choose **Save**. It is enabled once the address looks like `name@example.com`, and APM confirms "Alerts will go to" the address. Logs show it masked, as the first letter and the domain (`y****@example.com`). The full address is also stored unencrypted at the start of `vault.dat`, so anyone with a copy of the file, including a backup, can read it. |
 | **What to send** | **Critical only** (Level 1, the default), **Security changes** (Level 2) or **Everything** (Level 3). Needs alerts on. |
 | **Recent alertable events** | The last eight events at your level, marked **Emailed** when alerts are on and **Logged** when they are off. **Emailed** only means alerts were on, not that an email went out. With none, it says "Nothing at this level yet." |
-
-Whatever the **Anomaly detection** switch says, the app records an **ANOMALY** event in the [audit log](/docs/desktop/history#audit-log) for an unlock between 2:00 and 5:59.
 
 The **What to send** card lists these events for each level:
 
@@ -310,14 +311,14 @@ The **What to send** card lists these events for each level:
 | Master password changed, encryption profile changed, security settings changed, AI token created | 2 and up |
 | Every unlock, exports | 3 |
 
-Not all of them raise an alert in APM 12.0.0. Destroying the vault, changing the encryption profile, creating an AI token and unlocking write nothing to `email.log`. From `pm`, adding, editing or deleting an entry raises a level 3 alert.
+Not all of them raise an alert in this version. Destroying the vault, changing the encryption profile, creating an AI token and unlocking write nothing to `email.log`. From `pm`, adding, editing or deleting an entry raises a level 3 alert, and `pm auth lockout` a level 2 one.
 
 ### What the app writes to email.log
 
 | When | Line | Level |
 |---|---|---|
-| A wrong master password on the lock screen | **BREACH ATTEMPT** | 1 |
-| An unlock between 2:00 and 5:59, with **Anomaly detection** on | **ANOMALY** | 1 |
+| The first wrong master password of a run, typed in the app, `pm` or the browser. The next one only after 15 minutes without a wrong password | **FAILED UNLOCK** | 1 |
+| High or critical events in Watchtower's Activity, with **Unusual activity** on. One line lists every such event of one unlock or check | **UNUSUAL ACTIVITY** | 1 |
 | A master password reset with recovery | **RECOVERY SUCCESS** | 1 |
 | Turning **Security alerts** on | **ALERT SETTINGS** | 2 |
 | Changing the level | **SECURITY LEVEL** | 2 |
@@ -325,12 +326,14 @@ Not all of them raise an alert in APM 12.0.0. Destroying the vault, changing the
 | **Remove all recovery data** | **RECOVERY RESET** | 2 |
 | An export | **DATA EXPORT** | 3 |
 
-A line is written only when **Security alerts** is on, an address is saved, and your level is at least the event's level. Turning alerts off writes nothing, and at the default Level 1, neither does turning them on. Each line has the time, the level, the event, the details and the masked address:
+A line is written only when **Security alerts** is on, an address is saved, and your level is at least the event's level. Turning alerts off writes nothing, and at the default Level 1, neither does turning them on. **FAILED UNLOCK** reads the alert settings from the start of `vault.dat`, so it works while the vault is locked. Each line has the time, the level, the event, the details and the masked address:
 
 ```text title="email.log"
 [2026-10-05T21:25:18+05:30] ALERT (Level 2 - SECURITY LEVEL): Security paranoia level updated to 2. - Sent to y****@example.com
 [2026-10-05T21:25:19+05:30] ALERT (Level 2 - ALERT SETTINGS): Global security alerts turned ON. - Sent to y****@example.com
 [2026-10-05T21:25:19+05:30] ALERT (Level 2 - PASSWORD CHANGE): Master password has been successfully rotated. - Sent to y****@example.com
+[2026-10-07T20:28:16+05:30] ALERT (Level 1 - UNUSUAL ACTIVITY): Unlocked after 4 wrong passwords. Review it in Watchtower. - Sent to y****@example.com
+[2026-10-07T20:39:32+05:30] ALERT (Level 1 - FAILED UNLOCK): A wrong master password was entered (cli). Further failed attempts in the next 15 minutes will not send another email. - Sent to y****@example.com
 ```
 
 ## Browser extension

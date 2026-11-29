@@ -53,7 +53,7 @@ The exact byte layout is in [Vault format](/docs/security/vault-format).
 | The vault | The `--vault` flag if you pass one. Otherwise `APM_VAULT_PATH` (a relative path is taken from the folder `pm` is in), then `vault.dat` next to `pm` if one exists there, then `~/.apm/vault.dat` |
 | Session file | Your temp folder: `pm_session_global.json`, or `pm_session_<id>.json` when `APM_SESSION_ID` is set |
 | Session key, ephemeral sessions, MCP tokens and requests, audit log, lgit history, the extension's pairing token | The `apm` folder in your user config directory: `~/Library/Application Support/apm` on macOS, `~/.config/apm` (or `$XDG_CONFIG_HOME/apm`) on Linux, `%AppData%\apm` on Windows |
-| Failed-attempt counter and access log | `.apm_lock` and `apm_audit.log` in `~/.apm`, or in the folder of `APM_VAULT_PATH` if you set it. `APM_STATE_DIR` overrides both. The desktop app and `pm` use the same files. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts). |
+| Wrong-password counter | `.apm_lock`, next to the vault, unless `APM_STATE_DIR` says otherwise. The desktop app and `pm` use the same file for the same vault. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts). |
 | Security alert log | `email.log` in the folder you ran `pm` from. The desktop app writes it next to the vault. |
 | Touch ID copy of your master password | The macOS login keychain, item **APM Vault** |
 

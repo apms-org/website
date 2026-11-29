@@ -137,7 +137,7 @@ The extension sends JSON bodies of at most 1 MiB, the token in an `x-apm-token` 
 | `GET /api/passkeys`, `POST /api/passkeys/create`, `/assert`, `/rename`, `/remove` | Yes | List, create, sign with, rename or remove passkeys |
 | `POST /api/icons` | Yes | Website logos for up to 300 sites at a time |
 
-The item, fill, code, passkey and logo endpoints need an unlocked vault, and changes need a vault you can write to. Errors come back as `{"ok": false, "code": …, "error": …}`:
+The item, fill, code, passkey and logo endpoints need an unlocked vault, and changes need a vault you can write to. Errors come back as `{"ok": false, "code": …, "error": …}`, some with a `data` object, such as the `wait` in seconds and the number of `failures` for `wrong_password` and `cooldown`:
 
 | HTTP status | Codes |
 |-------------|-------|
@@ -147,7 +147,7 @@ The item, fill, code, passkey and logo endpoints need an unlocked vault, and cha
 | 404 | `not_found`, `no_vault` |
 | 409 | `exists` |
 | 410 | `pair_expired` |
-| 423 | `locked`, `readonly`, `vault_newer`, `breach_lock` |
+| 423 | `locked`, `readonly`, `vault_newer`, `recovery_required` |
 | 429 | `cooldown` |
 | 500 | `internal` |
 

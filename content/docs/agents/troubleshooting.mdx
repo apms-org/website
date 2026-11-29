@@ -61,9 +61,9 @@ There's no regular session, and the `APM_EPHEMERAL_ID` in the client's `env` can
 
 The vault was last saved by a newer version of APM. Reads still work; writes are refused so nothing the newer version stored is lost. Update `pm`.
 
-### The agent sees items you don't have
+### `Vault Error: the pm session is read-only, so this change was not saved`
 
-The current session is read-only, from `pm mode readonly`. In that case the server shows the agent a generated placeholder vault, not yours. Run `pm lock`, then `pm unlock`.
+The current session is read-only, from `pm mode readonly` or a `read` ephemeral session, so `manage_spaces` and `manage_profiles` can't save. Reading still works. Run `pm lock`, then `pm unlock`. See [Read-only sessions](/docs/agents/scopes-and-approval#read-only-sessions).
 
 ### The client logs an invalid message after a vault error
 

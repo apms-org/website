@@ -42,7 +42,7 @@ Never attach a real `vault.dat`, a session file, `ephemeral_sessions.json`, an M
 - The vault's settings from `pm cinfo`. It reads only the header and prints the format, profile, key derivation settings and cipher, so it is safe to share.
 - Your operating system and how you installed APM.
 - Which surface is affected: `pm`, the desktop app, the browser extension or the MCP server.
-- Steps to reproduce, starting from a new vault. Keep the test away from your real one: point `pm` at a throwaway file with an absolute `APM_VAULT_PATH`, which moves the failed-attempt counter and access log to that file's folder. `--vault` leaves them in `~/.apm`, where test failures would add to your real count, so set `APM_STATE_DIR` to a throwaway folder as well.
+- Steps to reproduce, starting from a new vault. Keep the test away from your real one: point `pm` at a throwaway file with an absolute `APM_VAULT_PATH` or `--vault` path. The wrong-password counter then lives in that file's folder, apart from your real one. A relative `--vault` path counts in `~/.apm`, where test failures would add to your real count.
 - What an attacker needs (a copy of the file, local access, a malicious web page, a malicious MCP client) and what they gain.
 - A proof of concept, if you have one.
 

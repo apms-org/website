@@ -1,6 +1,6 @@
 ---
 title: Sessions and locking
-description: How an unlock is remembered, when the vault locks itself, how Touch ID works, and what happens after failed attempts.
+description: How an unlock is remembered, when the vault locks itself, how Touch ID works, and what happens after wrong passwords.
 order: 3
 group: Model
 sidebarTitle: Sessions and locking
@@ -225,7 +225,7 @@ If the ID has expired, was revoked or fails a binding, `pm` ignores it and falls
 
 <Callout type="danger" title="Know what an ephemeral session holds">
 - Ephemeral sessions are stored in `ephemeral_sessions.json` in your APM config folder. Each one includes your master password **in plain text**. The file is readable only by your user, but any program running as you can read it while a session exists. A revoked session stays in the file, password included, until its time to live runs out.
-- Scope is checked by each `pm` command, not enforced by encryption, and not every command checks it. A `read` session can, for example, run `pm session issue --scope write` or `pm auth change`, and the MCP server ignores the scope altogether. Give a `read` session only to code you would also trust with write access.
+- Scope is checked by each `pm` command, not enforced by encryption, and not every command checks it. A `read` session can, for example, run `pm session issue --scope write` or `pm auth change`. The MCP server does apply it: in a `read` session it saves nothing. Give a `read` session only to code you would also trust with write access.
 - `--bind-pid` compares against the process ID of the `pm` command that issued the session, which exits right away. In practice no other process can use a PID-bound session.
 </Callout>
 
@@ -267,55 +267,102 @@ Touch ID is macOS only. APM has no Windows Hello or Linux fingerprint support.
 
 ## Failed attempts
 
-APM counts wrong master passwords in a small file, `.apm_lock`, that holds just the number. Where it is depends on who is counting:
+Wrong master passwords never lock you out for good, and the right password always opens your real vault. Each wrong one only adds a wait before the next try, longer as they add up:
 
-| Who counts | Where `.apm_lock` is |
+| Wrong passwords in a row | Wait before the next try |
 |---|---|
-| `pm` in a terminal | `~/.apm`, or the folder of `APM_VAULT_PATH` if you set it to an absolute path |
-| The desktop app, `pm extension serve`, and the `pm` the browser starts | The folder of the vault they open |
+| 1 to 3 | None |
+| 4th | 30 seconds |
+| 5th | 1 minute |
+| 6th | 5 minutes |
+| 7th | 15 minutes |
+| 8th and after | 1 hour |
 
-`APM_STATE_DIR` overrides both. With the default vault, or one you point `APM_VAULT_PATH` at, that is the same folder, so wrong passwords typed in the app and in a terminal add up to one count. They count in different folders when a terminal `pm` opens its vault with `--vault`, through a relative `APM_VAULT_PATH`, or from a `vault.dat` next to `pm`: it still counts in `~/.apm`, while the app counts in that vault's folder. Set `APM_STATE_DIR` to put both in one folder.
-
-Older versions of `pm` kept the counter next to the `pm` executable. If `APM_STATE_DIR` isn't set, `pm` in a terminal still reads that file as well and uses the higher of the two numbers, so updating doesn't hand out fresh attempts. New failures are written to the state folder, never to the old file.
-
-A successful unlock or a completed recovery clears the count, and deletes the old file too. Next to the counter, APM also appends a line to `apm_audit.log` for every attempt: the time, a hash of the computer and user name, and `ATTEMPT`, `FAIL` or `UNLOCK`. That log is neither encrypted nor signed.
-
-| Failures | `pm` | Desktop app and browser extension |
-|---|---|---|
-| Every 3rd in a row | The command stops after 3 attempts | 30-second wait |
-| 6 or more | `pm` no longer checks the password. It opens a decoy vault, read-only, filled with made-up entries. | Refuses to unlock: **This vault is locked after repeated failed attempts. Use recovery to regain access.** |
-| 9 or more | Refuses: `vault permanently locked due to suspected breach` | Same as above |
+There is one count for `pm`, the desktop app and the browser extension, as long as they open the same vault file. The password check `pm` runs before loosening AI assistant settings counts too. While a wait runs, every unlock is refused, Touch ID included. A successful unlock, or a completed recovery, resets the count. Cancelling the prompt with <Kbd>Esc</Kbd> or <Kbd>Ctrl</Kbd> <Kbd>C</Kbd> doesn't count.
 
 Three wrong passwords in one `pm` command look like this. The command still exits with status 0:
 
 ```text title="Output"
 Master Password (attempt 1/3):
-Error: incorrect password
+Wrong password.
 Master Password (attempt 2/3):
-Error: incorrect password
+Wrong password.
 Master Password (attempt 3/3):
-Error: incorrect password
+Wrong password.
 too many failed attempts
 ```
 
-From the sixth failure, `pm` accepts whatever you type and prints the usual unlocked lines. What opens is the decoy, and every such unlock counts as one more failure. From the ninth, it stops before asking:
+The fourth starts the first wait, and trying during a wait stops before the prompt:
 
 ```text title="Output"
-[SECURITY BREACH NOTIFICATION]
-Multiple failed unlock attempts detected. This system has been locked for your protection.
-Please contact security administrator or use your physical recovery key.
-vault permanently locked due to suspected breach
+Master Password (attempt 1/3):
+Wrong password. Try again in 30 seconds.
 ```
 
-The app shows "Incorrect password. 5 attempts left before a wait." after the first wrong password, then 4, and "Too many attempts. Try again in 30 seconds." on the third. The number counts down to the lockout at six, not to the next wait. The browser extension words it as "Incorrect password. 4 attempts left before recovery is required."
+```text title="Output"
+Too many wrong passwords. Try again in 30 seconds.
+```
+
+`Wrong password.`, the `Vault unlocked` line and the notes after it go to standard error, and so does the prompt when standard output isn't a terminal, so none of them end up in piped output such as `pm watchtower --json`. The reason a command stops is printed once, by the command.
+
+The app's lock screen says "That password isn't right." and, during a wait, disables the field and counts down, **Try again in 30s**. See [Lock and unlock](/docs/desktop/lock-and-unlock#failed-attempts) and, for the browser, [The popup](/docs/extension/popup#unlock-your-vault).
+
+### After the next unlock
+
+The next unlock tells you about the wrong passwords since the last one, wherever they were typed. `pm` prints:
+
+```text title="Output"
+4 wrong passwords since your last unlock (last: today 20:04, cli).
+2 new security events. Run 'pm watchtower activity' to review.
+```
+
+The desktop app shows the same in a toast, with **Review activity**. Both record it in Watchtower's [Activity](/docs/cli/watchtower#unusual-activity), with a second, high-severity event from 4 wrong passwords on. With security alerts on, the first wrong password of a run also raises a `FAILED UNLOCK` alert, and the next one only after 15 minutes without a wrong password. See [Security alerts](/docs/cli/watchtower#security-alerts).
+
+### Where the count is kept
+
+APM keeps the count in a small file, `.apm_lock`, next to the vault:
+
+| Who counts | Where `.apm_lock` is |
+|---|---|
+| `pm` in a terminal | The folder of the vault it opens: `~/.apm` by default, or the folder of `APM_VAULT_PATH` or `--vault`. With a relative `--vault` path, it counts in `~/.apm` |
+| The desktop app, `pm extension serve`, and the `pm` the browser starts | The folder of the vault they open |
+
+`APM_STATE_DIR` overrides both. The file holds the number of wrong passwords in a row, when and from where the last 50 were typed, when the next try is allowed, the last successful unlock, and a random ID with a running total. The ID and total let the vault notice when the file was deleted or rolled back: the next unlock records **Wrong-password counter was reset** in Watchtower.
+
+Older versions of `pm` kept a plain number next to the `pm` executable. If `APM_STATE_DIR` isn't set, `pm` in a terminal still reads that file and uses the higher of the two numbers, so updating doesn't hand out fresh attempts. It deletes the old file the next time it updates the count.
+
+Every wrong password also adds an `UNLOCK_FAILED` line to the signed audit log, `audit.json` in your APM config folder, with where it was typed, such as `Incorrect master password (CLI)`. Every unlock adds `VAULT_UNLOCKED`.
 
 Edge cases:
 
-- **Anything that stops the vault from opening counts.** A changed or damaged file, or one with an unknown format version, fails like a wrong password: `pm` prints `Error: vault file has been tampered with or corrupted` or `Error: unsupported vault version: 9` for each try, and the app reports it as an incorrect password.
-- **A state folder that can't be written counts nothing.** If `pm` can't write `.apm_lock` and `apm_audit.log` to the state folder, for example on a read-only volume, it skips them without a message. The limits then never apply, and nothing is logged.
-- **Odd-hour warning.** If no session is open and you unlock between 2:00 and 5:59, `pm` first prints `ΓÜá SECURITY WARNING: Unusual activity detected!` and a line such as `  - Unusual activity time (03:00)`. The first characters are a garbled warning sign. The unlock goes ahead as normal.
+- **Anything that stops the vault from opening counts.** A changed or damaged file fails exactly like a wrong password: `pm` prints `Wrong password.` and the app says the password isn't right.
+- **A folder that can't be written counts nothing.** If `.apm_lock` can't be written, for example on a read-only volume, APM skips it without a message, and no wait ever applies.
 
-The counter is a plain number in a plain file, so it only slows down guessing at this computer: anyone who can write to that folder can reset it. Someone with a copy of `vault.dat` can guess offline at whatever speed your [profile](/docs/security/profiles) allows. To get back in after a lockout, use [Recovery](/docs/security/recovery).
+The count is kept in a plain file, so it only slows down guessing at this computer: anyone who can write to that folder can reset it. Someone with a copy of `vault.dat` can guess offline at whatever speed your [profile](/docs/security/profiles) allows.
+
+### Require recovery after wrong passwords
+
+You can also make the vault stop accepting the master password after a number of wrong ones in a row, from 5 to 100. It is off by default. Turn it on with `pm auth lockout` or in the desktop app under **Settings → Security → Require recovery after wrong passwords** (**After 5**, **After 10** or **After 20**).
+
+```sh title="Terminal"
+pm auth lockout        # show the setting
+pm auth lockout 10
+pm auth lockout off
+```
+
+```text
+The vault now needs recovery after 10 wrong passwords in a row.
+```
+
+The waits above still apply until the limit. After it, neither the password nor Touch ID opens the vault, and only recovery does. `pm` stops with `10 wrong passwords. This vault now needs recovery to open: run 'pm auth recover'.`, or, with trustee shares set up too, `… run 'pm auth recover' (recovery key) or 'pm auth quorum-recover' (trustee shares).` The app shows **Recovery needed** with **Recover vault**. Completing recovery resets the count and keeps the setting. The setting is kept in the vault's [recovery block](/docs/security/vault-format#recovery-block), which can be read before the vault is unlocked.
+
+<Callout type="danger" title="Needs a recovery key or trustees">
+After the limit, the vault opens only through [recovery](/docs/security/recovery): your recovery key, with the code sent to your recovery email, or your trustees' shares. Recovery codes and a recovery passkey are extra checks during recovery, not a way in by themselves. So `pm` and the app turn the setting on only when the vault has a recovery key (set up with `pm auth email`) or trustee shares. Otherwise `pm auth lockout` stops with `Set up a recovery key first ('pm auth email <address>') or trustee shares ('pm auth quorum-setup'). Recovery codes and a recovery passkey can't open the vault on their own, so this lockout would lock you out for good.`, and the app keeps the setting disabled.
+
+Removing your recovery setup, with `pm auth reset` or **Remove all recovery data**, turns the setting off too. A vault that got the setting without a recovery key, from an earlier version, keeps it: `pm auth lockout` then warns `But it has no recovery key or trustee shares, so once the lockout trips nothing can open it. …`. Turn it off with `pm auth lockout off`.
+</Callout>
+
+Values outside 5 to 100 stop with `the lockout must be off (0) or between 5 and 100 wrong passwords`. Turning it on raises a level 2 `LOCKOUT` alert from `pm`. Like the waits, the limit is counted in `.apm_lock`, so it protects against guessing at this computer, not against a copy of the file.
 
 ## Clipboard
 

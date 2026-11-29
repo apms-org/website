@@ -76,7 +76,7 @@ Password (leave blank to generate):
 Error: password too short (min 14)
 ```
 
-The checks are: at least `min_length` characters, counted in bytes (an accented letter or an emoji counts as 2 to 4); at least one uppercase letter; at least one digit; at least one punctuation or symbol character. `pm add password` and logins added over MCP are checked only when `min_length` is greater than 0, while the desktop app checks whenever a policy is active, so give every policy a `min_length`. Existing passwords are not re-checked when you load a policy; use [`pm health`](/docs/cli/health-and-audit) and the desktop app's Watchtower to find weak ones.
+The checks are: at least `min_length` characters, counted in bytes (an accented letter or an emoji counts as 2 to 4); at least one uppercase letter; at least one digit; at least one punctuation or symbol character. `pm add password` and logins added over MCP are checked only when `min_length` is greater than 0, while the desktop app checks whenever a policy is active, so give every policy a `min_length`. Existing passwords are not re-checked when you load a policy; use [`pm watchtower`](/docs/cli/watchtower) or the desktop app's Watchtower to find weak ones.
 
 <Callout type="note" title="Rotation and classification are not enforced yet">
 `rotation_policy` and `classification` are read and saved with the policy, and the desktop app shows the rotation period, but neither `pm` nor the app acts on them today. Keys `pm` doesn't know, such as `naming_convention`, are ignored.

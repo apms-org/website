@@ -135,17 +135,17 @@ If creating a passkey fails with "APM already has a passkey for" your account, t
 
 | Message | Meaning |
 |---------|---------|
-| "Incorrect password. N attempts left before recovery is required." | Check the password and keyboard layout |
-| "Too many attempts. Try again in N seconds." | Wait, then try again |
-| "This vault is locked after repeated failed attempts. Use recovery in the APM app." | Recover the vault in the desktop app |
+| "That password isn't right." | Check the password and keyboard layout. From the fourth wrong one in a row, the message adds how long to wait |
+| "Too many wrong passwords. Try again in 5 minutes." | Wait, then try again |
+| "Too many wrong passwords. Recover the vault in the APM app." | Recover the vault in the desktop app |
 | "This APM session is read-only." | Shown when you save or update from the browser while the vault is unlocked read-only, for example after `pm mode readonly`. Lock, then unlock with full access |
 | "This vault was updated by a newer pm. Update APM to edit it." | The vault was written by a newer `pm`. Update the app and `pm` |
 | "Touch ID was cancelled or did not match." | You closed the Touch ID prompt, or the fingerprint did not match. Try again, or type your password |
 | "Touch ID is not set up for APM." | Touch ID was turned off for APM after the popup or sheet opened. Set it up again in the desktop app, or with `pm auth touchid setup`, or type your password |
 | "Touch ID is not available on this Mac." | APM cannot use Touch ID on this Mac. Type your password |
-| "Incorrect password." right after **Unlock with Touch ID** in the popup, or "Touch ID has an outdated master password. Unlock with your password, then set Touch ID up again." in a passkey sheet | The master password kept for Touch ID no longer opens the vault, for example because it was changed on another computer. Unlock with your password, then set Touch ID up again |
+| "That password isn't right." right after **Unlock with Touch ID** in the popup, or "Touch ID has an outdated master password. Unlock with your password, then set Touch ID up again." in a passkey sheet | The master password kept for Touch ID no longer opens the vault, for example because it was changed on another computer. Unlock with your password, then set Touch ID up again |
 
-Wrong passwords typed in the app or the browser count toward one limit until the next successful unlock. Every third wrong password in a row brings a 30-second pause. After six, the app and the browser refuse to unlock until you recover the vault. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts) and [Recovery](/docs/security/recovery).
+Wrong passwords typed in the browser, the app or `pm` count together until the next successful unlock. The first three in a row cost nothing. From the fourth, each one makes you wait before the next try, from 30 seconds up to an hour, and the right password works again once the wait is over. Only if you turned on **Require recovery after wrong passwords** does the vault need recovery after a set number. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts) and [Recovery](/docs/security/recovery).
 
 ## Copying fails
 

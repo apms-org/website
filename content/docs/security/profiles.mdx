@@ -40,7 +40,7 @@ Available profiles
 The Paranoid cipher depends on where you set it. `pm profile set paranoid` uses AES-256-GCM with a 24-byte nonce, and `pm setup` offers AES-256-GCM as the default when it asks for a cipher. The desktop app pairs Paranoid with XChaCha20-Poly1305. Both are authenticated ciphers with 256-bit keys. `pm cinfo` shows which one your vault uses.
 
 <Callout type="warning" title="Don't use the legacy profile">
-`pm profile list` also shows `legacy`. It exists for compatibility. Its header says PBKDF2 with 600,000 iterations, but the engine always derives keys with Argon2id, so a legacy vault actually runs Argon2id with 600,000 passes over almost no memory. That is far weaker against GPUs than any other profile. The desktop app refuses to switch to it, and `pm health` takes 20 points off for it.
+`pm profile list` also shows `legacy`. It exists for compatibility. Its header says PBKDF2 with 600,000 iterations, but the engine always derives keys with Argon2id, so a legacy vault actually runs Argon2id with 600,000 passes over almost no memory. That is far weaker against GPUs than any other profile. The desktop app refuses to switch to it, and [Watchtower](/docs/cli/watchtower#setup-checks) takes 10 points off for it.
 </Callout>
 
 ## Which profile to pick

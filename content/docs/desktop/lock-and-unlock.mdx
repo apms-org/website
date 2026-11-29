@@ -1,6 +1,6 @@
 ---
 title: Lock and unlock
-description: The lock screen, Touch ID, failed attempts, read-only unlocks, auto-lock and how the app shares its session with pm.
+description: The lock screen, Touch ID, wrong passwords, read-only unlocks, auto-lock and how the app shares its session with pm.
 order: 3
 group: Get started
 ---
@@ -76,27 +76,34 @@ Changing your master password in the app updates the Keychain entry, so Touch ID
 
 ## Failed attempts
 
-APM slows down guessing. Starting from a clean count, the lock screen shows:
+A wrong password never locks you out for good, and the right one always opens your vault once any wait is over. A wrong password shakes the field and says **That password isn't right.** The first three in a row cost nothing. From the fourth, each one makes you wait before the next try:
 
-| Wrong password | Message |
+| Wrong passwords in a row | Wait |
 |---|---|
-| 1st | **Incorrect password. 5 attempts left before a wait.** |
-| 2nd | **Incorrect password. 4 attempts left before a wait.** |
-| 3rd | **Too many attempts. Try again in 30 seconds.** The field is disabled and the status line counts down **Try again in 30s** |
-| 4th | **Incorrect password. 2 attempts left before a wait.** |
-| 5th | **Incorrect password. 1 attempt left before a wait.** |
-| 6th | **This vault is locked after repeated failed attempts. Use recovery to regain access.** |
+| 1st to 3rd | None |
+| 4th | 30 seconds |
+| 5th | 1 minute |
+| 6th | 5 minutes |
+| 7th | 15 minutes |
+| 8th and after | 1 hour |
 
-Despite the wording, the number counts down to the lockout at six, not to the next wait. After the sixth, the vault refuses password and Touch ID unlocks. Use **More options → Forgot master password**. During a 30-second wait, **Unlock with Touch ID** is refused too.
+During a wait, the password field and **Unlock with Touch ID** are disabled, and the status line counts down, **Try again in 30s** or **Try again in 4:59**. If a wait is already running when the lock screen opens, from `pm` or from before the app restarted, it says **Too many wrong passwords in a row.** and counts down too. From the third wrong password, a line under the form says "Each wait gets longer after more wrong passwords." with **Forgot your password?**, which starts recovery.
 
 How the count works:
 
-- It is kept in a small file, `.apm_lock`, in the vault's folder (or in `APM_STATE_DIR`, if you set it), so quitting the app does not reset it. The 30-second pauses restart their count of three when the app restarts.
-- Wrong passwords typed in the browser extension count toward the same limit, whether the app or `pm` answers the browser.
+- It is kept in a small file, `.apm_lock`, in the vault's folder (or in `APM_STATE_DIR`, if you set it), so quitting the app does not reset it.
+- Wrong passwords typed in `pm` and in the browser extension count toward the same waits, when they open the same vault.
 - A successful unlock, or a reset with recovery, clears it.
-- `pm` in a terminal adds to the same count when it opens the same vault, by default or through `APM_VAULT_PATH`. See [Failed attempts in pm](/docs/security/sessions-and-locking#failed-attempts).
 
-When security alerts are on, each failed attempt raises an alert. In APM 12.0.0 alerts are written to a local log file, not emailed. See [Settings → Alerts](/docs/desktop/settings#alerts).
+After you unlock, a toast says how many wrong passwords there were since the last unlock, when the last one was and where it was typed, for example **4 wrong passwords since your last unlock**, "Last: today 8:04 PM from the CLI.", with **Review activity**. Watchtower records them in [Activity](/docs/desktop/watchtower#activity).
+
+When security alerts are on, the first wrong password of a run raises an alert, and the next one only after 15 minutes without a wrong password. In this version alerts are written to a local log file, not emailed. See [Settings → Alerts](/docs/desktop/settings#alerts).
+
+### Require recovery after wrong passwords
+
+In **Settings → Security**, **Require recovery after wrong passwords** can make the vault stop accepting the master password after a number of wrong ones in a row: **After 5**, **After 10** or **After 20**. It is **Off** by default, and can be turned on only once the vault has a recovery key or trustee shares, the only things that open it after the limit. One-time codes and a recovery passkey are extra checks during recovery and don't count. Picking a number asks you to confirm, for example **Require recovery after 10 wrong passwords?**. **Remove all recovery data** in **Settings → Recovery** turns it off again.
+
+When the limit is reached, the lock screen shows **Recovery needed**, "There have been 10 wrong passwords. This vault now needs recovery to open.", with **Recover vault**. Neither the password nor Touch ID opens the vault until you recover it. See [Forgot your master password](#forgot-your-master-password) and [Failed attempts](/docs/security/sessions-and-locking#failed-attempts).
 
 ## Lock the vault
 
@@ -174,7 +181,7 @@ The app and `pm` share one encrypted session file:
 
 ## Unlocked from the browser
 
-If you unlock from the browser extension while the app is open and locked, the app unlocks too, with the message **Unlocked from the browser**. Locking from the extension locks the app, and the lock screen says **Locked from the browser**. See [Browser extension](/docs/desktop/browser-extension).
+If you unlock from the browser extension while the app is open and locked, the app unlocks too, with the message **Unlocked from the browser**. If wrong passwords were typed since the last unlock, the app shows the [wrong-password toast](#failed-attempts) instead. Locking from the extension locks the app, and the lock screen says **Locked from the browser**. See [Browser extension](/docs/desktop/browser-extension).
 
 ## Forgot your master password
 

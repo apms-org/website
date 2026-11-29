@@ -124,7 +124,7 @@ Choose **Open an existing vault** on the Welcome screen, or **Open another vault
 If you came from another vault's lock screen, the app returns to the Welcome screen after the switch. Choose **Back to** and the vault's name to reach its lock screen.
 
 <Callout type="warning" title="Pick a real vault file">
-APM does not check what is inside the file you pick. If you choose the wrong file, the lock screen still appears, and every unlock attempt counts as a wrong password toward the [failed-attempts limit](/docs/desktop/lock-and-unlock#failed-attempts). Open the right file before you try your password.
+APM does not check what is inside the file you pick. If you choose the wrong file, the lock screen still appears, and every unlock attempt counts as a wrong password, and from the fourth they make you [wait](/docs/desktop/lock-and-unlock#failed-attempts) before the next try. Open the right file before you try your password.
 </Callout>
 
 APM works on one `vault.dat` at a time. To point `pm` at the same file, set `APM_VAULT_PATH` or pass `--vault`. **Settings → Developer** can copy the `export` line for your shell. See [The app and pm](/docs/desktop/terminal).

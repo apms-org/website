@@ -20,7 +20,7 @@ Vault unlocked. It locks after 15 minutes idle, 1 hour at most and on sleep.
 
 When there was no session yet, the `Vault unlocked` line appears twice. You get three tries per run. <Kbd>Esc</Kbd> at the prompt cancels the command (`Cancelled.`, exit status 1) and <Kbd>Ctrl</Kbd> <Kbd>C</Kbd> stops it (exit status 130); neither counts as a [failed attempt](#failed-attempts). The password is never shown as you type; see [Keys at prompts](/docs/cli#keys-at-prompts). Any command that needs the vault unlocks it the same way when there is no session, so `pm unlock` is only a way to do it up front.
 
-Some commands never open the vault, so they work with no session and never ask for the password: `pm info`, `pm cinfo`, `pm gen`, `pm lgit log`, `pm loaded`, `pm session list`, `pm extension status`, `pm extension token`, `pm mcp list`, `pm mcp config` and `pm mcp token`. Commands that read or change items, such as `pm get`, `pm totp`, `pm space list`, `pm logs`, `pm health`, `pm trust`, `pm profile list` and `pm autolock`, ask for the master password when there is no session. With stdin closed (`< /dev/null`), that prompt fails with `EOF or empty input`.
+Some commands never open the vault, so they work with no session and never ask for the password: `pm info`, `pm cinfo`, `pm gen`, `pm lgit log`, `pm loaded`, `pm session list`, `pm extension status`, `pm extension token`, `pm mcp list`, `pm mcp config` and `pm mcp token`. Commands that read or change items, such as `pm get`, `pm totp`, `pm space list`, `pm logs`, `pm watchtower`, `pm profile list` and `pm autolock`, ask for the master password when there is no session. With stdin closed (`< /dev/null`), that prompt fails with `EOF or empty input`.
 
 Override the policy for this one session:
 
@@ -193,9 +193,22 @@ The session record stores your master password in plain text in `ephemeral_sessi
 
 ## Failed attempts
 
-Each wrong master password is counted, but cancelling with <Kbd>Esc</Kbd> or <Kbd>Ctrl</Kbd> <Kbd>C</Kbd> is not. The count is kept in a file named `.apm_lock` in pm's state folder: `~/.apm`, the folder of `APM_VAULT_PATH` if you set it to an absolute path, or [`APM_STATE_DIR`](/docs/reference/environment-variables#state-folder) if you set that. `--vault` doesn't change it. The desktop app counts in the folder of the vault it opens, so with the default vault the app and `pm` share one count. If `pm` can't write to the state folder, attempts go uncounted without any warning. Older versions kept the file next to the `pm` executable; unless `APM_STATE_DIR` is set, `pm` still reads it and uses the higher count, so updating doesn't hand out fresh attempts. A correct password resets the count. After six failed attempts in total, the vault no longer opens with the password: `pm` opens a read-only decoy vault instead, and the desktop app shows **This vault is locked after repeated failed attempts. Use recovery to regain access.** After nine, `pm` refuses outright. Recovering the vault with `pm auth recover` or `pm auth quorum-recover` resets the count. See [Recovery](/docs/cli/recovery).
+Wrong master passwords never lock you out for good, and the right password always opens your real vault. The first three wrong ones in a row cost nothing. From the fourth, each one adds a wait before the next try: 30 seconds, then 1, 5 and 15 minutes, then an hour. During a wait, `pm` stops before asking:
 
-Before asking for the password, `pm` also warns about unusual activity. The only pattern it checks is an unlock between 2:00 and 5:59 in the morning.
+```text
+Too many wrong passwords. Try again in 30 seconds.
+```
+
+Cancelling with <Kbd>Esc</Kbd> or <Kbd>Ctrl</Kbd> <Kbd>C</Kbd> doesn't count. The count is kept in a file named `.apm_lock` next to the vault `pm` opens: in `~/.apm` for the default vault, or in the folder of `APM_VAULT_PATH` or `--vault` (with a relative `--vault` path, in `~/.apm`). [`APM_STATE_DIR`](/docs/reference/environment-variables#state-folder) overrides it. The desktop app and the browser extension count in the same file when they open the same vault. A correct password, or recovery with `pm auth recover` or `pm auth quorum-recover`, resets the count.
+
+The next unlock tells you about wrong passwords since the last one, wherever they were typed:
+
+```text
+4 wrong passwords since your last unlock (last: today 20:04, cli).
+2 new security events. Run 'pm watchtower activity' to review.
+```
+
+You can also make the vault require recovery after a number of wrong passwords with `pm auth lockout`, once it has a recovery key or trustee shares. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts) for every message, where the count lives and the lockout, and [Unusual activity](/docs/cli/watchtower#unusual-activity) for the events.
 
 ## Where sessions are stored
 

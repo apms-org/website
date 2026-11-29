@@ -18,11 +18,11 @@ Older documentation said the vault was `vault.dat` in the current folder. That i
 
 ### I forgot my master password. Can I get back in?
 
-Only if you set up recovery beforehand: a recovery email and key (`pm auth email`), optionally with recovery codes, a recovery passkey or trustee shares. Then the desktop app's **Forgot master password**, `pm auth quorum-recover` or `pm auth recover` sets a new master password. `pm auth recover` usually stops with "Recovery record found but key is missing": it needs a copy of the key that `pm` drops the next time it saves the vault after an unlock. Without recovery, nobody can open the vault, including the APM developers. See [Recovery](/docs/cli/recovery).
+Only if you set up recovery beforehand: a recovery email and key (`pm auth email`), optionally with recovery codes, a recovery passkey or trustee shares. Then the desktop app's **Forgot master password**, `pm auth quorum-recover` or `pm auth recover` sets a new master password. Without recovery, nobody can open the vault, including the APM developers. See [Recovery](/docs/cli/recovery).
 
-### Why does the vault open read-only, or show no items, after failed attempts?
+### What happens after wrong master passwords?
 
-After six wrong passwords in a row, the password no longer opens the vault: `pm` shows a read-only decoy and the app asks you to use recovery. After nine, `pm` refuses. Recovering the vault resets the count. See [Failed attempts](/docs/cli/sessions#failed-attempts).
+The first three in a row cost nothing. From the fourth, each one adds a wait before the next try, from 30 seconds up to an hour, and the right password always opens your vault once the wait is over. The vault only needs recovery if you turned on `pm auth lockout` or **Require recovery after wrong passwords**. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts).
 
 ### What does "This vault was updated by a newer version of pm" mean?
 

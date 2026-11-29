@@ -101,11 +101,12 @@ What this means in practice:
 
 ### Read-only sessions
 
-If the current session is read-only (started with `pm mode readonly <minutes>`), the server does not open your vault. It gives the agent a generated placeholder vault with random items instead. Lock and unlock normally if the agent sees items you don't recognize.
+If the current session is read-only, started with `pm mode readonly <minutes>` or from a `read` [ephemeral session](#ephemeral-sessions), the server reads your real vault but saves nothing to it:
 
-<Callout type="danger" title="Don't let an agent write during a read-only session">
-The server doesn't block the tools that write directly in this state. A `manage_spaces` or `manage_profiles` change is made to the placeholder vault, and the placeholder is then saved over your vault file with your master password. Add, edit and delete requests are only queued, and the desktop app refuses to approve them while the session is read-only.
-</Callout>
+- The tools that change the vault straight away refuse: `manage_spaces` and `manage_profiles` answer `Vault Error: the pm session is read-only, so this change was not saved. Unlock with 'pm unlock' to allow changes`.
+- Add, edit and delete requests still wait for your approval. Once you approve one, the agent is told `Approved. APM will make the change when you unlock the vault.`, and the desktop app makes the change the next time it is unlocked with full access.
+
+To let an agent change things, run `pm lock`, then `pm unlock`.
 
 ### Ephemeral sessions
 
@@ -118,7 +119,7 @@ Instead of sharing your own session, you can give a client a short-lived one wit
 }
 ```
 
-The server uses it only when there is no regular session, so `pm lock` first. The session ends at its `--ttl` or when you run `pm session revoke <id>`. Its `--scope` (`read` or `write`) is not applied to MCP calls: the token's permissions decide. Don't use `--bind-pid`; it binds the session to the `pm session issue` process itself, which has already exited when the server starts. Step-by-step in [Recipes](/docs/agents/recipes#give-an-agent-a-short-lived-session).
+The server uses it only when there is no regular session, so `pm lock` first. The session ends at its `--ttl` or when you run `pm session revoke <id>`. With `--scope read`, the server treats the vault as in a [read-only session](#read-only-sessions). Which tools the agent may call is still up to its permissions. Don't use `--bind-pid`; it binds the session to the `pm session issue` process itself, which has already exited when the server starts. Step-by-step in [Recipes](/docs/agents/recipes#give-an-agent-a-short-lived-session).
 
 ## Writes: you approve in the app
 

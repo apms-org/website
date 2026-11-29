@@ -144,7 +144,7 @@ Select an item to see it in the detail pane. With nothing selected, it says **No
 - A chip with the matching `pm get` command. Click it to copy the command. **Show pm commands** in **Settings → Appearance** hides these chips.
 - Buttons for the star, **Version history**, **Details and activity**, **Edit** and **More actions** (`…`).
 
-When [Watchtower](/docs/desktop/watchtower) has found a problem, up to two notices appear under the header, for example **Reused password** with a **Change password** button, or **Marked as exposed** with **Clear flag**.
+When [Watchtower](/docs/desktop/watchtower) has found problems, the two worth the most points appear as notices under the header, each with its main fix, for example **Reused password** with **Change password**, or **Weak certificate** with **Renew**. With more, a link such as **1 more finding in Watchtower** opens the item's panel in Watchtower, with every fix.
 
 ### Fields
 
@@ -284,9 +284,9 @@ For whole-vault history, see [History and undo](/docs/desktop/history).
 
 Click **Details and activity** in the header to see:
 
-- **Trust score**: 0 to 100 with a risk level and the reasons behind it, such as "Not rotated in 90 days" with `-10`. See [Watchtower](/docs/desktop/watchtower#trust-scores).
-- **Privilege**: **Normal**, **Elevated**, **Admin**, **Root** or **Critical**. How much damage the secret could do. Elevated lowers the trust score by 8 points, and admin, root and critical by 15.
-- **Exposed**: mark a secret you know has leaked. The switch's description says it "drops 45 trust points until you rotate it". In fact the 45 points come back only when you turn the switch off, or choose **Clear flag**; changing the secret alone does not clear it.
+- **Trust score**: 0 to 100 with a risk level and the reasons behind it, such as an open Watchtower finding ("Found in a data breach" with `-70`) or "Not rotated in 90 days" with `-10`, or "No risk factors". See [Watchtower](/docs/desktop/watchtower#trust).
+- **Privilege**: **Normal**, **Elevated**, **Admin**, **Root** or **Critical**. How much damage the secret could do. Elevated lowers the trust score by 8 points, and admin, root and critical by 15. Admin, root and critical also raise the severity of the item's Watchtower findings, and Watchtower's Activity notes the first time each AI assistant reads the item.
+- **Exposed**: mark a secret you know has leaked. The switch's description says Watchtower flags it "and its trust score drops until you change it". In fact the flag stays, and with it the **Marked as exposed** finding and its 70 trust points (45 while you dismiss the finding), until you turn the switch off or choose **Clear exposed flag** in Watchtower; changing the secret alone does not clear it.
 - **Space**; **Created**, with who created it, such as "Oct 5, 2026, 9:41 AM by you" (or "by an AI client"); **Last used** and how many times, such as "2 hours ago · 14 times"; **Last rotated**, with the age in days; **Category key** (`type|Name|space`, such as `password|GitHub|default`); and **Item ID**.
 - **Activity**: up to 12 recent entries from the vault's signed history for this item, such as **Added**, **Edited**, **Viewed or copied**, **Deleted** and **Merged**.
 

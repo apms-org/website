@@ -171,9 +171,7 @@ From the terminal:
 | `Share verification failed: …` | A share is mistyped, or belongs to an older recovery key |
 | `Passwords do not match.` | Type the new password the same way twice |
 
-<Callout type="note" title="If pm auth recover says the key is missing">
-`pm auth recover` currently stops with `Recovery record found but key is missing. Manual recovery required.` once the vault has been saved again after a fresh unlock, which is almost always. Use **Forgot master password** in the desktop app instead. It checks the same email, code, recovery key and second factor, and does not depend on the missing field. `pm auth quorum-recover` is not affected.
-</Callout>
+`pm auth recover` checks the same email, code, recovery key and second factor as the desktop app. It stops with `Recovery record found but key is missing. Manual recovery required.` only when the header has a recovery email but no recovery key.
 
 ## After you create a recovery key
 
@@ -222,7 +220,7 @@ The data key never changes for the life of a vault, and the recovery key opens i
 
 ## Remove recovery
 
-`pm auth reset` removes the recovery email, recovery key, one-time codes, recovery passkey and trustee shares, and prints `Recovery email and records removed successfully.` In the desktop app, use **Settings → Recovery → Remove all recovery data**. After that, a forgotten master password cannot be recovered. Old copies of the vault still carry the recovery slot they had, and the recovery key still opens them.
+`pm auth reset` removes the recovery email, recovery key, one-time codes, recovery passkey and trustee shares, and prints `Recovery email and records removed successfully.` In the desktop app, use **Settings → Recovery → Remove all recovery data**. Both also turn off [Require recovery after wrong passwords](/docs/security/sessions-and-locking#require-recovery-after-wrong-passwords), since nothing could open the vault once it tripped. After that, a forgotten master password cannot be recovered. Old copies of the vault still carry the recovery slot they had, and the recovery key still opens them.
 
 ## What leaves your computer
 

@@ -42,7 +42,7 @@ The terms used across APM's app, `pm`, the browser extension and these docs, gro
 | **Read-only session** | A session that can read items but not change the vault. Set with `pm mode readonly`. |
 | **Ephemeral session** | A short-lived, separately revocable session for a script, CI job or agent, identified by an `eps_…` ID. See [Ephemeral sessions](/docs/cli/sessions#ephemeral-sessions). |
 | **Binding** | A restriction on an ephemeral session: to this computer and user, to a process, or to an agent label. |
-| **Decoy vault** | A read-only vault of made-up logins that `pm` shows instead of yours after too many failed unlock attempts. |
+| **Wrong-password wait** | The pause APM adds before the next unlock try after 4 or more wrong master passwords in a row, from 30 seconds up to an hour. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts). |
 
 ## Recovery
 
@@ -63,9 +63,11 @@ The terms used across APM's app, `pm`, the browser extension and these docs, gro
 | **Snapshot** | The full encrypted copy of the vault stored with a commit. |
 | **Audit log** | The signed record of what `pm` and the app did, such as unlocks, imports and settings changes, without item secrets. Shown by `pm logs`. |
 | **Telemetry** | Per-item usage records stored in the vault: who created, changed and last used an item, and when. Nothing is sent anywhere. |
-| **Health score** | A 0 to 100 score for the whole vault from `pm health`. See [Health and audit](/docs/cli/health-and-audit). |
-| **Trust score** | A 0 to 100 score for one secret, based on whether it was exposed, how long ago it was rotated, how often it is used and how privileged it is. Shown by `pm trust`. |
-| **Watchtower** | The desktop app's view of weak, reused, old and exposed passwords, and of items that expire soon. |
+| **Watchtower score** | A 0 to 100 score with a letter grade for the whole vault, from the share of items with each kind of problem and the vault's setup. See [Watchtower and audit](/docs/cli/watchtower#how-the-score-works). |
+| **Trust score** | A 0 to 100 score for one secret, based on its open Watchtower findings, whether it was exposed, how long ago it was rotated, how often it is used and how privileged it is. Shown by `pm watchtower trust`. |
+| **Watchtower** | APM's security check of every item and the vault's setup: weak, reused, breached and old passwords, items about to expire, missing two-factor and more. In the desktop app and in `pm watchtower`. |
+| **Finding** | One problem Watchtower found, such as a reused password, with an ID you can dismiss it by. |
+| **Activity** | Watchtower's record of unusual events, such as wrong passwords before an unlock or an unlock on a new device. |
 | **Security alert** | A note written to `email.log` when a watched event happens. Set with `pm auth alerts` and `pm auth level`. |
 
 ## Configuration files
@@ -76,7 +78,7 @@ The terms used across APM's app, `pm`, the browser extension and these docs, gro
 | **.apminject** | A project file that lists which items `pm inject` puts into which environment variables. See [.apminject](/docs/reference/apminject). |
 | **Inject session** | The set of environment variables one `pm inject` put into your shell, removed together by `pm inject kill`. |
 | **APM config folder** | The per-user folder for the session key, history, logs and tokens. See [File locations](/docs/reference/file-locations#the-apm-config-folder). |
-| **State folder** | The folder that holds the failed-attempt counter and access log. |
+| **State folder** | The folder that holds the wrong-password counter: the vault's folder unless `APM_STATE_DIR` says otherwise. |
 
 ## Browser extension
 

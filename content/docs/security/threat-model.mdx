@@ -28,7 +28,7 @@ A password manager is only as useful as your understanding of where it stops. Th
 | A storage provider reading your vault | APM never uploads the vault. A copy you store with a provider yourself is the encrypted file. See [What leaves your computer](#what-leaves-your-computer). |
 | Other users on the computer | The vault, session files and APM's config folder are created readable by your user only. |
 | An unattended, unlocked computer | Auto-lock after 15 minutes idle, 1 hour at most, and on sleep, by default. See [Sessions and locking](/docs/security/sessions-and-locking). |
-| Guessing at your keyboard | In the app and the browser extension, a 30-second wait after every third wrong password and a lockout after six. In `pm`, three tries per command, a decoy vault from the sixth failure and a refusal from the ninth. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts). |
+| Guessing at your keyboard | Wrong passwords typed in `pm`, the app and the browser extension share one count. From the fourth in a row, each adds a longer wait before the next try, from 30 seconds up to an hour. You can also require recovery after a set number. The next unlock reports them, and Watchtower records them. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts). |
 | Web pages | The browser bridge answers only on `127.0.0.1`, only to browser-extension origins, and only with a token from a pairing you approved. See [Browser extension](/docs/extension). |
 | Agents overreaching | Each MCP client gets its own token limited to the tools you grant, and adds, edits and deletes wait as requests that only you can approve, in the desktop app's **Settings → AI access**. See [Scopes and approval](/docs/agents/scopes-and-approval). |
 
@@ -68,9 +68,10 @@ Some information is readable without your password:
 - The profile and cipher.
 - A hint of your recovery email (first letter and domain) and its unsalted SHA-256 hash, so a guessed address can be confirmed.
 - The alert email address, in full, if you set one.
+- Whether the vault requires recovery after wrong passwords, and after how many.
 - The hashes of your one-time recovery codes. Each code has 40 bits of randomness and is hashed without a salt, so someone with the file can recover the codes offline. That does not open the vault, because the recovery key is still needed.
 - The audit log (`audit.json`) and lgit index in your config folder: what happened and when, including the names of items an MCP client opened.
-- `apm_audit.log`, in `~/.apm` or the folder of `APM_VAULT_PATH`: the time of every unlock attempt and whether it failed, with a hash of the computer and user name.
+- `.apm_lock`, next to the vault: how many wrong passwords were typed in a row, and when and from where (`cli`, `desktop` or `extension`).
 - The size of the vault and when it changes.
 
 ### Tamper-evident history is local
@@ -84,11 +85,10 @@ These are weaknesses in the current version. Each one is described where it matt
 | Limitation | Effect | What to do |
 |---|---|---|
 | Masked recovery key in the header | Right after a recovery key is created, the next save writes it into the header, masked with a public constant. Any copy from that window opens without your password. | Follow [After you create a recovery key](/docs/security/recovery#after-you-create-a-recovery-key). |
-| `pm auth recover` | Stops with `Recovery record found but key is missing.` once the vault has been saved again after a fresh unlock | Recover from the desktop app. |
 | Session and ephemeral session files | Readable by any program running as you while active. Ephemeral sessions store the master password in plain text. | Keep idle limits short. Revoke ephemeral sessions when done. |
-| Read-only scope | Enforced by each `pm` command, and not every command checks it. `pm auth change`, `pm auth email`, `pm session issue` and `pm space create` all work from a read-only session, and the MCP server ignores an ephemeral session's scope. | Treat a read session as able to write. |
+| Read-only scope | Enforced by each `pm` command, and not every command checks it. `pm auth change`, `pm auth email`, `pm session issue` and `pm space create` all work from a read-only session. | Treat a read session as able to write. |
 | Touch ID | The keychain item is not tied to biometrics. Setting it up, or updating it after a password change, passes your master password to the `security` command on its command line, where other processes of yours can briefly see it. | Leave Touch ID off on machines where you run untrusted software. |
-| Failed-attempt counter | A plain number in `.apm_lock` in `~/.apm`, or in the folder of `APM_VAULT_PATH`. The app and `pm` share it. Anyone who can write to that folder can reset it, so it slows guessing at the keyboard only. | Rely on a strong master password and profile. |
+| Wrong-password counter | Kept in `.apm_lock`, a plain file next to the vault, which the app and `pm` share. The waits and the opt-in recovery requirement both come from it. Anyone who can write to that folder can delete it, so it slows guessing at the keyboard only. Watchtower records a deleted or rolled-back file at the next unlock. | Rely on a strong master password and profile. |
 | Closed app window on macOS | Closing the window leaves APM running with the vault unlocked, and the browser extension keeps working. The idle limit, the maximum session and lock on sleep still apply, but each extension request counts as activity. | Keep an idle limit and maximum session set, lock before you close the window, or quit APM. See [Sessions and locking](/docs/security/sessions-and-locking#what-unlocked-means). |
 | Security alerts | Alerts you turn on with `pm auth alerts` and `pm auth level` are only written to an `email.log` file in the current folder. No email is sent. | Don't rely on alerts for notification. |
 | Clipboard in `pm` | `pm` never clears the clipboard. On Windows, a copied secret is passed to PowerShell on its command line. | Copy from the desktop app, which clears the clipboard. |
@@ -108,7 +108,8 @@ These are weaknesses in the current version. Each one is described where it matt
 | Reads are not audited | `list_vault`, `search_vault`, `get_totp` and `decrypt_entry` leave no audit entry. |
 | Agents keep the session alive | Each MCP call counts as activity, so a busy agent holds the vault unlocked until the maximum session or sleep. |
 | The app's switch doesn't stop the server | Turning **MCP server** off in the app's **AI access** settings only disables **New token** and **Set up**. Its description says "the app stops showing approval requests", but `pm mcp serve` keeps answering with existing tokens, and requests still show. |
-| A read-only session swaps in the decoy vault | While your `pm` session is read-only, for example after `pm mode readonly`, the MCP server reads the decoy vault filled with made-up entries instead of yours. The tools that save at once then write that decoy over your real vault, encrypted with your real password. Restore the earlier version from a backup or an lgit snapshot if that happens. |
+
+Grant only the tools a client needs, set an expiry, and run `pm lock` to cut every agent off at once. See [Scopes and approval](/docs/agents/scopes-and-approval) and [Troubleshooting](/docs/agents/troubleshooting).
 
 ## What leaves your computer
 
@@ -127,8 +128,6 @@ These stay on your computer:
 - Your master password, session files, ephemeral sessions, the audit log and lgit history.
 
 Neither `pm` nor the desktop app sends analytics or telemetry.
-
-Grant only the tools a client needs, set an expiry, and run `pm lock` to cut every agent off at once. See [Scopes and approval](/docs/agents/scopes-and-approval) and [Troubleshooting](/docs/agents/troubleshooting).
 
 ## Good practice
 

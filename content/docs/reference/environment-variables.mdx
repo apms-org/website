@@ -17,7 +17,7 @@ group: Configuration
 | [`APM_EPHEMERAL_AGENT`](#ephemeral-session-agent) | unset | The agent label an ephemeral session is bound to |
 | [`APM_BRIDGE_PORT`](#bridge-port) | `41417` | Port of the browser extension bridge (app too) |
 | [`APM_ICONS_OFFLINE`](#no-website-logos) | unset | Stops all website logo downloads (app too) |
-| [`APM_STATE_DIR`](#state-folder) | `~/.apm`, or the folder of `APM_VAULT_PATH` | Where the failed-attempt counter and access log are kept |
+| [`APM_STATE_DIR`](#state-folder) | the vault's folder | Where the wrong-password counter is kept |
 | [`APM_DATA_DIR`](#inject-session-folder) | the APM config folder | Where `pm inject` keeps its session record |
 | [`APM_DESKTOP_NO_TOUCHID`](#turn-off-touch-id) | unset | Turns Touch ID off for `pm` and the app's engine |
 | [`APM_ACTOR`](#actor-name) | `User` | The name recorded in item telemetry |
@@ -92,11 +92,11 @@ APM_ICONS_OFFLINE=1 pm extension serve
 
 ### State folder
 
-`APM_STATE_DIR` sets the folder for two files: `.apm_lock`, the failed unlock counter, and `apm_audit.log`, the access log. Without it, `pm` uses `~/.apm`, or the folder of `APM_VAULT_PATH` when that is an absolute path. `--vault` doesn't change it. The desktop app, `pm extension serve` and the native host set it to the folder of the vault they open when it isn't set, so with the default vault they share one counter with `pm` in a terminal.
+`APM_STATE_DIR` sets the folder for `.apm_lock`, the wrong-password counter. Without it, every part of APM keeps the counter next to the vault it opens: `pm` in the folder of the default vault, `APM_VAULT_PATH` or `--vault` (with a relative `--vault` path, in `~/.apm`), and the desktop app, `pm extension serve` and the native host in the folder of their vault. So `pm` and the app share one counter whenever they open the same vault.
 
 Without `APM_STATE_DIR`, `pm` also reads a `.apm_lock` that an older version left next to the `pm` executable, and uses the higher count. When it is set, that file is ignored.
 
-Set it to keep the counter and log apart from your real ones, for example when you test with a throwaway vault opened with `--vault`:
+Set it to keep the counter in a folder of your choice, for example one shared by several vault copies:
 
 ```sh title="Terminal"
 export APM_STATE_DIR="$HOME/apm-test-state"
@@ -160,4 +160,4 @@ The desktop app sets these for its engine. Don't set them yourself.
 | `TMPDIR` (macOS, Linux), `TMP` or `TEMP` (Windows) | Where session files and temporary copies go |
 | `XDG_CONFIG_HOME` (Linux), `APPDATA` (Windows) | The APM config folder |
 | `LOCALAPPDATA` (Windows) | Finding browsers for `pm extension link` |
-| `USER`, `USERNAME` | Binding ephemeral sessions to this user and machine, and the device hash in `apm_audit.log` |
+| `USER`, `USERNAME` | Binding ephemeral sessions to this user and machine, and the device ID Watchtower uses to notice an unlock on a new device |

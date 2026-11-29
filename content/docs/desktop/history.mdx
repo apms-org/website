@@ -96,14 +96,15 @@ All vaults on this computer share one history file. The list shows only this vau
 
 ## Audit log
 
-The **Audit log** tab shows security events from the audit log that the app and `pm` share: unlocks, failed attempts, saves, exports, AI requests, recovery changes and so on. Each entry has its time, action, details, who did it and whether its signature is valid. Failures and anomalies are highlighted.
+The **Audit log** tab shows security events from the audit log that the app and `pm` share: unlocks, wrong passwords, saves, exports, AI requests, recovery changes and so on. Each entry has its time, action, details, who did it and whether its signature is valid. Failures and refusals are highlighted: actions with FAILED, DENIED, BLOCKED, ANOMALY or DESTROYED in their name. Wrong passwords (`UNLOCK_FAILED`) and refused AI requests (`MCP_AUTH_FAILED`, `MCP_ASSISTANT_BLOCKED`, `MCP_ASSISTANT_DENIED`, `MCP_SCOPE_DENIED`), which also show up in Watchtower's [Activity](/docs/desktop/watchtower#activity), have a **Review in Activity** link. So do `ANOMALY` entries written by older versions.
 
 Filter with the chips, or type in **Filter events**, which searches the action, the details and who:
 
 | Chip | Actions it shows |
 |---|---|
 | **All** | Everything |
-| **Unlocks** | Actions with UNLOCK, LOCK, ANOMALY, READONLY, SESSION or EPHEMERAL in their name |
+| **Unlocks** | Actions with UNLOCK, LOCK, ANOMALY, READONLY, SESSION or EPHEMERAL in their name, wrong passwords (`UNLOCK_FAILED`) included |
+| **Watchtower** | WATCHTOWER, ACTIVITY, BREACH_CHECK, ITEM_MARKED, TRUST_VIEWED or ANOMALY: scans, dismissed and restored findings, acknowledged activity, breach checks and marked items |
 | **Changes** | SAVED, LGIT, PROFILE, SETTINGS, IMPORT, EXPORT, CLEANUP, PASSWORD, POLICY or INJECT |
 | **AI** | MCP |
 | **Recovery** | RECOVERY, TOUCHID, MASTER, PASSKEY or BRIDGE |

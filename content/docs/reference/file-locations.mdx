@@ -11,7 +11,7 @@ APM keeps everything on your computer. The vault is one encrypted file; everythi
 |---|---|
 | [The vault folder](#the-vault-folder) | `vault.dat` and the `policies` folder |
 | [The APM config folder](#the-apm-config-folder) | Session key, history, audit log, pairing token, extension links, MCP tokens, logo cache |
-| [The state folder](#the-state-folder) | The failed-unlock counter and the access log |
+| [The state folder](#the-state-folder) | The wrong-password counter, next to the vault by default |
 | [The temp folder](#temporary-files) | Encrypted session files and short-lived copies |
 | [The desktop app's folder](#the-desktop-app) | The app's own settings, such as which vault it opens |
 
@@ -154,19 +154,30 @@ See [AI agents](/docs/agents) for what these tokens allow.
 
 ## The state folder
 
-Two small files record unlock attempts. They live in `~/.apm`, or in the folder of [`APM_VAULT_PATH`](/docs/reference/environment-variables#vault-file) if you set it to an absolute path, unless [`APM_STATE_DIR`](/docs/reference/environment-variables#state-folder) says otherwise. `--vault` doesn't move them. The desktop app, `pm extension serve` and the native host use the folder of the vault they open, so with the default vault they share these files with `pm` in a terminal.
+One small file records wrong master passwords: `.apm_lock`, next to the vault. For `pm`, that is the folder of the default vault, of [`APM_VAULT_PATH`](/docs/reference/environment-variables#vault-file) or of `--vault` (with a relative `--vault` path, `~/.apm`). The desktop app, `pm extension serve` and the native host use the folder of the vault they open, so `pm` and the app share it for the same vault. [`APM_STATE_DIR`](/docs/reference/environment-variables#state-folder) overrides both.
 
 | File | Contents |
 |---|---|
-| `.apm_lock` | The number of failed unlock attempts in a row. See [Failed attempts](/docs/cli/sessions#failed-attempts) |
-| `apm_audit.log` | One line each time `pm` asks for the master password, and one per successful unlock and per wrong password: Unix time, a hash of host and user name, and the event, used to spot unusual activity |
+| `.apm_lock` | JSON: the number of wrong passwords in a row, when and from where the last ones were typed, when the next try is allowed, the last successful unlock, and a random ID with a running total. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts) |
 
-```text title="apm_audit.log"
-1791209719|9096ad63872edccd9e91a18a6999b6af641dcb60e96827f0f1cee0a0d3224010|ATTEMPT
-1791209719|9096ad63872edccd9e91a18a6999b6af641dcb60e96827f0f1cee0a0d3224010|UNLOCK
+```json title=".apm_lock"
+{
+  "failures": 1,
+  "attempts": [
+    {
+      "at": "2026-10-07T20:30:39.740102+05:30",
+      "source": "cli"
+    }
+  ],
+  "next_allowed": "2026-10-07T20:30:39.740102+05:30",
+  "last_failure": "2026-10-07T20:30:39.740102+05:30",
+  "last_success": "2026-10-07T20:30:39.52055+05:30",
+  "epoch": "3417237e4e4a1507",
+  "total": 1
+}
 ```
 
-If `pm` can't write to the state folder, failed attempts go uncounted without any message. A `.apm_lock` that an older `pm` left next to the executable still counts: unless `APM_STATE_DIR` is set, `pm` in a terminal reads it and uses the higher number.
+If APM can't write the file, wrong passwords go uncounted without any message. A plain-number `.apm_lock` that an older `pm` left next to the executable still counts: unless `APM_STATE_DIR` is set, `pm` in a terminal reads it, uses the higher number and then deletes it. Unlocks and wrong passwords are also recorded in the signed audit log, `audit.json`, as `VAULT_UNLOCKED` and `UNLOCK_FAILED`.
 
 ## Temporary files
 
@@ -186,7 +197,7 @@ Apart from the history snapshots, nothing in the config folder is encrypted. The
 
 ## Project folders
 
-Two files can also live in your own project folders:
+One file can also live in your own project folders:
 
 | File | Where `pm` looks |
 |---|---|
@@ -194,7 +205,7 @@ Two files can also live in your own project folders:
 
 ## Alerts
 
-`email.log` is written in the **current folder** of whichever process raises a [security alert](/docs/cli/health-and-audit#security-alerts): one line per alert with the time, level, event and the masked alert address. For the desktop app, that is the vault's folder: its engine switches to it when it starts. Alerts are not emailed.
+`email.log` is written in the **current folder** of whichever process raises a [security alert](/docs/cli/watchtower#security-alerts): one line per alert with the time, level, event and the masked alert address. For the desktop app, that is the vault's folder: its engine switches to it when it starts. Alerts are not emailed.
 
 ## The desktop app
 
@@ -244,7 +255,7 @@ History, the audit log, MCP tokens, the pairing token and browser links belong t
 
 ## Remove everything
 
-To remove APM completely, delete the `pm` binary, the vault folder (`~/.apm` by default), the APM config folder, and `.apm_lock` and `apm_audit.log` if they sit outside the vault folder: in `APM_STATE_DIR`, or next to the `pm` binary from an older version. Run `pm extension unlink` and `pm auth touchid remove` first so no browser manifest or Keychain item is left behind.
+To remove APM completely, delete the `pm` binary, the vault folder (`~/.apm` by default), the APM config folder, and `.apm_lock` if it sits outside the vault folder: in `APM_STATE_DIR`, or next to the `pm` binary from an older version. Older versions also left an `apm_audit.log` beside it, which you can delete. Run `pm extension unlink` and `pm auth touchid remove` first so no browser manifest or Keychain item is left behind.
 
 <Callout type="danger" title="This can't be undone">
 Without `vault.dat` or a backup, your items are gone. There is no server copy and no way to recover them.

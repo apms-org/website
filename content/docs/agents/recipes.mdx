@@ -162,7 +162,7 @@ pm session revoke eps_8c41d0f2a9b7e3c5d1f60a4b
 </Steps>
 
 <Callout type="warning">
-- `--scope read` limits what `pm` commands can do with the session, but not MCP: the token's tools decide. Give the token only the tools the task needs.
+- `--scope read` also keeps MCP from saving: tools that change the vault straight away refuse, and approved requests wait for the desktop app. Which tools the agent may call is still up to the token, so give it only the tools the task needs.
 - The session's record in `ephemeral_sessions.json`, in your APM config folder, holds your master password in plain text, readable by your user account. Revoking marks it unusable; the record is deleted once its expiry has passed. Keep `--ttl` short.
 - Leave out `--bind-pid`. It binds the session to the `pm session issue` process, which has exited by the time the server starts.
 </Callout>

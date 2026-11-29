@@ -110,10 +110,10 @@ Click the item name in a row to open that item in the vault. See [Passkeys](/doc
 
 ## The extension and your session
 
-- Unlocking from the extension unlocks the app too, and APM shows **Unlocked from the browser**, with "With Touch ID" when you used Touch ID.
+- Unlocking from the extension unlocks the app too, and APM shows **Unlocked from the browser**, with "With Touch ID" when you used Touch ID. After wrong passwords, it shows how many there were instead.
 - Locking from the extension locks the app. The lock screen then says **Locked from the browser**.
 - A Touch ID unlock that the extension asks for shows the macOS Touch ID dialog for APM, with the reason "unlock your vault for the browser extension".
-- Wrong passwords typed in the extension count toward the same limits as the lock screen: a 30-second pause after every third, and no more attempts after six until you recover the vault. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts).
+- Wrong passwords typed in the extension count toward the same waits as the lock screen: none for the first three in a row, then 30 seconds growing to an hour. See [Failed attempts](/docs/desktop/lock-and-unlock#failed-attempts).
 - When the vault is locked, the extension can only show that it is locked and offer to unlock.
 
 ## Install from the app

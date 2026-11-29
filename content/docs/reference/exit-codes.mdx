@@ -22,6 +22,10 @@ group: Configuration
 | `pm export compare` | The vault can't be unlocked, or the file can't be read, recognised or decrypted |
 | `pm totp link`, `pm totp unlink` | The vault can't be unlocked, the session is read-only, no authenticator entry matches the name (or several do), the site isn't a valid name (`link`), or the vault can't be saved. `pm totp unlink` for a site that isn't linked exits with `0` |
 | `pm autolock` | The vault can't be unlocked, a value is invalid, you try to change it in a read-only session, or the vault can't be saved |
+| `pm watchtower` | The vault can't be unlocked, `--kind` is unknown, or the score is below `--fail-under` |
+| `pm watchtower trust`, `pm watchtower activity` | The vault can't be unlocked |
+| `pm watchtower ignore`, `restore`, `mark`, `breach`, `activity ack` | The vault can't be unlocked, the session is read-only, an argument is invalid (an ID without a colon, a negative `--days`, a finding that isn't dismissed, an item no name matches, an unknown privilege or event), the breach check is off or can't reach the service, or the vault can't be saved |
+| `pm auth lockout` | The vault can't be unlocked, the number isn't off or 5 to 100, the session is read-only, the vault has no recovery key or trustee shares, or the vault can't be saved |
 | `pm extension serve` | There is no vault, the bridge can't start (usually because the port is in use), or the vault can't be unlocked |
 | `pm extension status` | Nothing is listening and no browser is linked, something other than APM is listening, the pairing token doesn't match, or the status request fails |
 | `pm extension token` | The token can't be read or created |
@@ -44,7 +48,7 @@ Everything not listed above, including:
 
 - `pm unlock` with a wrong password, and every other command whose unlock fails
 - `pm get` with no match, `pm add` when the item exists or breaks a policy
-- `pm lgit`, `pm auth`, `pm policy`, `pm session`, `pm space`, `pm mcp token` and `pm inject` errors
+- `pm lgit`, `pm auth` (except `pm auth lockout`), `pm policy`, `pm session`, `pm space`, `pm mcp token` and `pm inject` errors
 - `pm extension unlink`, which always exits `0`
 - unknown commands and flags: `Error: unknown command "…" for "pm"` is printed and the status is `0`
 

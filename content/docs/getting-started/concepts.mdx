@@ -112,7 +112,7 @@ Applies to the desktop app, pm sessions and the browser extension.
 
 One platform difference: on Windows, a session started with `pm unlock` cannot tell that the computer slept, so it ends only on the idle and maximum limits. The desktop app and the bridge do lock on sleep there. See [Lock on sleep](/docs/security/sessions-and-locking#lock-on-sleep).
 
-Wrong master passwords are counted until the next successful unlock. In the desktop app and the browser, every third wrong password in a row brings a 30-second pause, and after six they refuse to unlock until you recover. `pm` handles a run of failures differently; see [Failed attempts](/docs/security/sessions-and-locking#failed-attempts).
+Wrong master passwords are counted until the next successful unlock, together for the desktop app, the browser and `pm`. The first three in a row cost nothing. From the fourth, each one adds a wait before the next try, from 30 seconds up to an hour. Unless you choose to require recovery after a number of them, wrong passwords never lock you out for good. The next unlock tells you how many there were. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts).
 
 For scripts and AI tools, `pm session issue` creates a short-lived, scoped session bound to a host, process or agent name. See [Sessions](/docs/cli/sessions#ephemeral-sessions) and [AI agents](/docs/agents/setup).
 

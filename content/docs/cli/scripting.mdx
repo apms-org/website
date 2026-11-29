@@ -26,6 +26,8 @@ group: Guides
 
 Colors are turned off automatically when output isn't a terminal, and when `NO_COLOR` is set.
 
+Prompts go to standard output on a terminal and to standard error when standard output is piped or redirected, so they never end up in what a script reads. When a command has to unlock the vault first, the lines about that unlock, such as `Wrong password.` and `Vault unlocked …`, go to standard error.
+
 To force the non-terminal behaviour in an interactive shell, redirect stdin:
 
 ```sh title="Terminal"
@@ -118,6 +120,9 @@ These commands print machine-readable JSON with `--json`:
 | `pm export --json` | The summary, output file and size |
 | `pm export --dry-run --json` | The summary and the output file it would write |
 | `pm export compare <file> --json` | The plan and the items only in the vault |
+| `pm watchtower --json` | The whole Watchtower report: score, trend, findings, setup checks, trust scores. See [Watchtower](/docs/cli/watchtower#use-it-in-scripts) |
+| `pm watchtower trust --json` | Every item's trust score and reasons |
+| `pm watchtower activity --json` | Unreviewed activity events and how many there are |
 
 ## Detect failures
 

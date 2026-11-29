@@ -13,7 +13,7 @@ The app is built with Electron. When it starts, it runs its own copy of `pm` in 
   <Card title="First run" href="/docs/desktop/first-run" icon="sparkles">Create a vault or open one you have.</Card>
   <Card title="Lock and unlock" href="/docs/desktop/lock-and-unlock" icon="lock">Touch ID, auto-lock, read-only sessions and recovery.</Card>
   <Card title="Items" href="/docs/desktop/items" icon="layers">All 25 item types, editing, versions and Trash.</Card>
-  <Card title="Watchtower" href="/docs/desktop/watchtower" icon="radar">Vault health, weak and reused passwords, trust scores.</Card>
+  <Card title="Watchtower" href="/docs/desktop/watchtower" icon="radar">Your vault's score, what to fix first, unusual activity and trust scores.</Card>
   <Card title="Browser extension" href="/docs/desktop/browser-extension" icon="puzzle">Approve a browser and fill from your vault.</Card>
   <Card title="Settings" href="/docs/desktop/settings" icon="settings">Every settings page and row.</Card>
   <Card title="Keyboard shortcuts" href="/docs/desktop/keyboard-shortcuts" icon="keyboard">Every key the app listens for.</Card>
@@ -32,7 +32,7 @@ From top to bottom:
 - **Theme button** (sun or moon) switches between light and dark. **Hide sidebar** (<Kbd>⇧</Kbd><Kbd>⌘</Kbd><Kbd>B</Kbd>) collapses the sidebar to a single button.
 - **Vault and space switcher.** Shows the vault's name and the current space with its item count. Click it to pick **All spaces**, **Default** or one of your spaces, create a **New space…** or open **Manage spaces…**. See [Spaces](/docs/desktop/spaces).
 - **Search** opens the command menu (<Kbd>⌘</Kbd><Kbd>K</Kbd>). See [Search and the command menu](/docs/desktop/search).
-- **Library:** **All items**, **Favorites**, **Authenticator**, **Watchtower** and **History**. Watchtower shows a badge with the number of open issues, colored red when one of them is serious.
+- **Library:** **All items**, **Favorites**, **Authenticator**, **Watchtower** and **History**. Watchtower shows a badge with the number of items that need fixing, red when one of them has a critical problem, and a dot for activity you haven't reviewed.
 - **Types.** One entry for each item type you use (up to nine), with a count. Click **N more types** to see all 25, and **Show fewer** to collapse the list again.
 
 The bottom of the sidebar holds:
@@ -45,7 +45,7 @@ The bottom of the sidebar holds:
 
 The list header shows the current view (for example **All items** or **Logins**) and how many items it holds. Next to it are the **Sort** button and **New**. Below is the search field (<Kbd>⌘</Kbd><Kbd>F</Kbd>).
 
-Items are grouped according to the sort order: by when you last used them (**Today**, **This week**, **This month**, **Earlier**), by first letter, by date added or by type. Each row shows the item's icon or the website's logo, its name, a short subtitle (such as the username), a star for favorites and a warning dot when Watchtower has found a problem with it.
+Items are grouped according to the sort order: by when you last used them (**Today**, **This week**, **This month**, **Earlier**), by first letter, by date added or by type. Each row shows the item's icon or the website's logo, its name, a short subtitle (such as the username), a star for favorites and a warning mark when Watchtower has found a problem with it, red for a critical one. Low-severity problems show no mark.
 
 Right-click a row for the item menu. Double-click it to edit.
 
@@ -119,9 +119,9 @@ Everything else is shared with `pm`:
 |---|---|
 | The APM config folder: `~/Library/Application Support/apm` on macOS, `%AppData%\apm` on Windows, `~/.config/apm` on Linux | History and its snapshots, the audit log, the session key, AI tokens, the browser pairing token and the website icon cache |
 | The system temp folder | The encrypted session file that the app and `pm` share |
-| The vault's folder | The failed-unlock counter (`.apm_lock`), the access log (`apm_audit.log`), alert lines (`email.log`) and the `policies` folder |
+| The vault's folder | The wrong-password counter (`.apm_lock`), alert lines (`email.log`) and the `policies` folder |
 
-The app's engine runs in the vault's folder, which is why its counter, access log and alert lines end up there. A `pm` in your terminal keeps its counter and access log in `~/.apm`, or the folder of `APM_VAULT_PATH`, so with the default vault the app and `pm` share one count. `APM_STATE_DIR` overrides it. See [File locations](/docs/reference/file-locations) for every file.
+The app's engine runs in the vault's folder, which is why its counter and alert lines end up there. A `pm` in your terminal keeps its counter next to the vault it opens too, so the app and `pm` share one count for the same vault. `APM_STATE_DIR` overrides it. See [File locations](/docs/reference/file-locations) for every file.
 
 ### Settings in the vault and on this computer
 

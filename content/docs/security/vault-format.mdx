@@ -90,6 +90,7 @@ Fields are omitted when they are not set, with one exception: `recovery_token_ex
 | `recovery_passkey_enabled`, `recovery_passkey_user_id`, `recovery_passkey_cred` | The recovery passkey's WebAuthn user ID and public credential |
 | `recovery_token_hash`, `recovery_token_expiry` | Reserved. Current versions do not set them. |
 | `alerts_enabled`, `security_level`, `alert_email` | Security alert settings. `alert_email` is the full address in plain text. |
+| `lockout_after` | The number of wrong passwords after which the vault opens only with recovery, when you [turned that on](/docs/security/sessions-and-locking#require-recovery-after-wrong-passwords). It is here so it can be checked before the vault is unlocked. |
 
 <Callout type="danger" title="obfuscated_key is not encryption">
 When you create a recovery key, the save that follows writes the key into `obfuscated_key`, masked with a fixed value that is public in APM's source code. Anyone who has a copy of that version of the file can unmask it and open the vault with it, without your master password. The field disappears from `vault.dat` the next time the vault is saved after a fresh unlock. Copies made in between keep it: lgit snapshots and backups. [Recovery](/docs/security/recovery#after-you-create-a-recovery-key) explains how to clean those up.
@@ -105,7 +106,8 @@ The body is the whole vault as JSON. Everything you store is in here:
 | History | Per-item history, Trash and favorites |
 | Organization | Spaces, the current space and the active password policy |
 | Settings | Desktop app settings, including the [auto-lock policy](/docs/security/sessions-and-locking#auto-lock) and clipboard timeout |
-| Recovery | Your full recovery email, a copy of the data key, and copies of the recovery key hash, recovery slot and salt, code, trustee and passkey fields above. `email_hint` and `obfuscated_key` are not copied here. |
+| Recovery | Your full recovery email, a copy of the data key, and copies of the recovery key hash, recovery slot and salt, code, trustee and passkey fields above, and of `lockout_after`. `email_hint` and `obfuscated_key` are not copied here. |
+| Watchtower | Dismissed findings, a score per day, breach-check results, unusual-activity events and what they are compared against |
 | Format revision | `format_revision`, the data revision the vault was last written with |
 
 ### Keys in the body
@@ -123,12 +125,13 @@ For tool authors, these are the top-level keys of the body JSON. Keys with nothi
 | `spaces`, `current_space`, `active_policy` | Spaces, the current space and the active password policy |
 | `desktop` | The desktop app's state: vault name, favorites, Trash, item versions, settings (including auto-lock), space colors and the MCP switch |
 | `history` | A hash-chained, signed log of changes to items |
-| `secret_telemetry` | Per-item trust data: when it was created, changed, last read and rotated, how often it was read, and by whom |
+| `secret_telemetry` | Per-item trust data: when it was created, changed, last read and rotated, how often it was read and by whom, its privilege, and whether it is marked exposed |
+| `watchtower` | [Watchtower's](/docs/cli/watchtower) data: dismissed findings with their reasons, up to 180 daily scores, the breach-check setting and its cached answers (each password's SHA-1 hash and breach count), the last 500 activity events, and what the activity checks compare against: the devices that unlocked the vault, unlock counts per hour, the last security settings seen, the wrong-password counter's ID, which assistants read which privileged items, and where the last scan stopped |
 | `profile`, `security_level` | The profile name and the alert level |
-| `recovery_email`, `recovery_hash`, `recovery_slot`, `recovery_salt`, `recovery_code_hashes`, `recovery_code_used`, `recovery_share_threshold`, `recovery_share_count`, `recovery_share_hashes`, `recovery_passkey_enabled`, `recovery_passkey_user_id`, `recovery_passkey_cred`, `recovery_token_hash`, `recovery_token_expiry` | Recovery settings, copied to the header on every save |
+| `recovery_email`, `recovery_hash`, `recovery_slot`, `recovery_salt`, `recovery_code_hashes`, `recovery_code_used`, `recovery_share_threshold`, `recovery_share_count`, `recovery_share_hashes`, `recovery_passkey_enabled`, `recovery_passkey_user_id`, `recovery_passkey_cred`, `recovery_token_hash`, `recovery_token_expiry`, `lockout_after` | Recovery settings, copied to the header on every save |
 | `dek` | The data key itself |
-| `alert_email`, `alerts_enabled`, `anomaly_detection_enabled` | Security alert settings |
-| `failed_attempts`, `emergency_mode`, `decoy_mode`, `decoy_session_count`, `autocomplete_window_disabled`, `salt` | Older fields kept for compatibility |
+| `alert_email`, `alerts_enabled`, `anomaly_detection_enabled` | Security alert settings. `anomaly_detection_enabled` is the desktop app's **Unusual activity** switch |
+| `autocomplete_window_disabled`, `salt` | Older fields kept for compatibility |
 | `format_revision` | The data revision, described below |
 
 A few item types write their space under `"Space"` with a capital S instead of `"space"`: travel documents, Docker registries, SSH hosts and software licenses.
@@ -136,6 +139,10 @@ A few item types write their space under `"Space"` with a capital S instead of `
 ### Format revision
 
 The header version (`4`) describes the layout. The `format_revision` inside the body describes the data. When a newer `pm` adds data an older one would drop, it raises the revision. An older `pm` then opens that vault read-only and refuses to save it, with `This vault was updated by a newer version of pm. Update pm to edit it.` Update `pm` and the desktop app together to avoid this.
+
+The current revision is `2`, which added the `watchtower` data and `lockout_after`. A `pm` that writes revision `1` opens a vault saved by this one read-only.
+
+Vaults saved by earlier versions can also hold `failed_attempts`, `emergency_mode`, `decoy_mode` and `decoy_session_count`. Current versions ignore them and leave them out on the next save.
 
 ## Older formats
 

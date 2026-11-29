@@ -34,13 +34,14 @@ See [Install](/docs/desktop/install).
 
 | You see | What it means | What to do |
 |---|---|---|
-| **Incorrect password. 5 attempts left before a wait.** (or 4, 2, 1) | The password is wrong. The number counts down to the lockout at six failed attempts, not to the next wait | Check Caps Lock and your keyboard layout, then try again |
-| **Too many attempts. Try again in 30 seconds.** | Three wrong passwords in a row | Wait for the countdown, **Try again in 30s** |
-| **This vault is locked after repeated failed attempts. Use recovery to regain access.** | Six failed attempts | Use **More options → Forgot master password**. See [Recovery](/docs/desktop/recovery). |
+| **That password isn't right.** | The password is wrong. From the fourth in a row, a wait starts | Check Caps Lock and your keyboard layout, then try again |
+| **Try again in 30s**, or a longer countdown such as **Try again in 4:59** | Four or more wrong passwords in a row. Each one makes the next wait longer, up to an hour | Wait for the countdown. The right password works once it ends |
+| **Too many wrong passwords in a row.** with a countdown | A wait was already running when the lock screen opened, from the app, `pm` or the browser | Wait for the countdown |
+| **Recovery needed** | You turned on **Require recovery after wrong passwords**, and that many wrong passwords were typed | Choose **Recover vault**. See [Recovery](/docs/desktop/recovery). |
 | **No vault found at** and a path | The vault file was moved or deleted since the app started | Use **More options → Open another vault** to find it |
-| Every password is wrong, even the right one | The app may be pointed at a file that is not your vault, or at another vault | Check the path in **More options → Open another vault**. A wrong file counts every try as a failed attempt |
+| Every password is wrong, even the right one | The app may be pointed at a file that is not your vault, or at another vault | Check the path in **More options → Open another vault**. A wrong file counts every try as a wrong password |
 
-The count of failed attempts lives in the vault's folder and survives restarts. See [Failed attempts](/docs/desktop/lock-and-unlock#failed-attempts).
+The count of wrong passwords lives in the vault's folder and survives restarts. See [Failed attempts](/docs/desktop/lock-and-unlock#failed-attempts).
 
 ## Touch ID problems
 

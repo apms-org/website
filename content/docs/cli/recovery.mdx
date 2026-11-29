@@ -147,9 +147,7 @@ Type it twice. `pm` re-encrypts the vault with it, resets the failed-attempt cou
 
 </Steps>
 
-<Callout type="warning" title="If pm auth recover says the key is missing">
-`pm auth recover` currently stops with `Recovery record found but key is missing. Manual recovery required.` once the vault has been saved again after a fresh unlock. In `pm`, every unlock with your password saves the vault, so this is the usual case. Use **Forgot master password** in the desktop app instead, or `pm auth quorum-recover` if you set up trustee shares. Neither depends on the missing field.
-</Callout>
+`pm auth recover` only stops with `Recovery record found but key is missing. Manual recovery required.` when the vault has a recovery email but no recovery key. Run `pm auth email` again while you still know the master password.
 
 ## Recover with trustee shares
 
@@ -165,12 +163,16 @@ If a recovery email is set, `pm` asks for it first. Then enter as many shares as
 pm auth reset
 ```
 
-This removes the recovery email and every recovery record: the recovery key, trustee shares, recovery codes and the recovery passkey. It doesn't ask for confirmation. Set recovery up again with `pm auth email`.
+This removes the recovery email and every recovery record: the recovery key, trustee shares, recovery codes and the recovery passkey. It also turns [`pm auth lockout`](#locked-out-after-wrong-passwords) off, since nothing could open the vault after the limit. It doesn't ask for confirmation. Set recovery up again with `pm auth email`.
 
 <Callout type="danger" title="Without recovery, the master password is the only key">
 After `pm auth reset`, a forgotten master password means the vault is lost. Run it only to replace your recovery setup, and set it up again right away.
 </Callout>
 
-## Locked out after failed attempts
+## Locked out after wrong passwords
 
-After six wrong master passwords, `pm` no longer opens the real vault with your password and opens a read-only decoy instead; after nine, it refuses outright (see [Failed attempts](/docs/cli/sessions#failed-attempts)). `pm auth recover` and `pm auth quorum-recover` reset the counter as part of recovery.
+Wrong master passwords only make you wait before the next try, up to an hour, and the right password always opens the vault once the wait is over. See [Failed attempts](/docs/cli/sessions#failed-attempts).
+
+If you turned on `pm auth lockout`, the vault stops accepting the master password after that many wrong ones in a row, and `pm` says `10 wrong passwords. This vault now needs recovery to open: run 'pm auth recover'.` With trustee shares set up, it names both commands: `… run 'pm auth recover' (recovery key) or 'pm auth quorum-recover' (trustee shares).` Recover with either. Both reset the count as part of recovery, and the lockout setting stays on.
+
+`pm auth lockout` only turns on once the vault has a recovery key or trustee shares, the two things that open the vault here. Recovery codes and a recovery passkey are extra checks in `pm auth recover`, not a way in on their own. `pm auth reset` turns the lockout off along with the rest of your recovery setup.

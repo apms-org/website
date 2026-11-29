@@ -63,28 +63,9 @@ Every failure comes back as a tool result marked as an error, with one line of t
 | `Vault Error: vault is locked and ephemeral session is invalid` | `list_vault`, `get_entry` | No session, and `APM_EPHEMERAL_ID` can't be used |
 | `Vault Error` | `search_vault`, `get_totp`, `manage_spaces`, `manage_profiles`, `get_history` | The same causes, without the detail |
 | `Vault Error: this vault was updated by a newer pm. Update pm to edit it.` | `manage_spaces`, `manage_profiles` writes | The vault was saved by a newer APM; update `pm` |
+| `Vault Error: the pm session is read-only, so this change was not saved. Unlock with 'pm unlock' to allow changes` | `manage_spaces` and `manage_profiles` | The session is read-only. Reading works as usual. See [Read-only sessions](/docs/agents/scopes-and-approval#read-only-sessions) |
 
 `generate_password`, `get_audit_logs`, `decrypt_entry`, `tx_list`, `tx_abort` and the three request tools work while the vault is locked.
-
-When the `pm` session is read-only, for example after `pm mode readonly`, the vault tools answer from a generated placeholder vault, not yours:
-
-```text title="list_vault during a read-only session"
-Vault Content Overview:
-
-[Passwords]
-- UltraOwl
-- CalmCobra
-- MagicRaven
-
-[TOTP]
-- ToughGlobe
-- KindCobra
-
-[Secure Notes]
-- KindLuna
-```
-
-The names are made up and change. See [Read-only sessions](/docs/agents/scopes-and-approval#read-only-sessions).
 
 ## Read
 
