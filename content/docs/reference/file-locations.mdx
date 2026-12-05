@@ -9,7 +9,7 @@ APM keeps everything on your computer. The vault is one encrypted file; everythi
 
 | Place | What lives there |
 |---|---|
-| [The vault folder](#the-vault-folder) | `vault.dat` and the `policies` folder |
+| [The vault folder](#the-vault-folder) | `vault.dat` |
 | [The APM config folder](#the-apm-config-folder) | Session key, history, audit log, pairing token, extension links, MCP tokens, logo cache |
 | [The state folder](#the-state-folder) | The wrong-password counter, next to the vault by default |
 | [The temp folder](#temporary-files) | Encrypted session files and short-lived copies |
@@ -21,8 +21,7 @@ The vault is `~/.apm/vault.dat` unless something else is chosen. `pm` picks the 
 
 | File | Contents |
 |---|---|
-| `vault.dat` | Every item, space, setting, recovery setting and the active policy, encrypted with your master password. The only file you need to back up |
-| `policies/` | Password policy files (`.yaml`, `.yml`). Created by `pm setup` and by the app's setup. See [Policy files](/docs/reference/policies) |
+| `vault.dat` | Every item, space, setting and recovery setting, encrypted with your master password. The only file you need to back up |
 
 `pm` writes `vault.dat` with mode `0600` and creates its folder with mode `0700`.
 

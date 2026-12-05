@@ -92,10 +92,6 @@ Removed. The background autofill daemon, its <Kbd>Ctrl</Kbd> <Kbd>Shift</Kbd> <K
 
 It is now `pm logs`, which shows the vault's item history, the signed audit log and the history commits. See [Signed logs](/docs/cli/history#signed-logs).
 
-### Why won't my old policy file load?
-
-Most likely its `classification` block uses the old format, with plain values such as `aws_root: critical`. That makes the whole file unreadable, and APM skips it without a message. Remove the block or give each label `max_access_level` and `mfa_required` keys. Also load the policy by its `name`, not by folder: `pm policy load team-standard`. See [Policy files](/docs/reference/policies).
-
 ### My old pm import json or pm export csv commands don't work.
 
 `pm import <file>` now detects the format itself, and `pm export` takes `--format apm|cxf|bitwarden|csv|txt`. `--decrypt` is now `--password`, and `--no-password` is now `--without-password`. See [Import and export](/docs/cli/import-export).

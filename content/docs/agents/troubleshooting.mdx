@@ -103,7 +103,7 @@ The vault refused the change when you approved it, and nothing was saved. For ex
 
 - `entry not found or editing not supported for this type`: `edit_entry` can only change logins (`password`), authenticator items (`totp`) and secure notes (`note`), and only in the space it is given (the default space when `space` is left out). Edit other types in the app or with `pm`.
 - `entry not found`: `delete_entry` found no login, authenticator item or secure note with that name.
-- `account already exists in this space`, or a password policy message such as `password too short (min 16)`: `add_entry` can't add the item as asked.
+- `account already exists in this space`: `add_entry` can't add the item as asked.
 
 Reject the request, and have the agent make a new one with corrected arguments.
 

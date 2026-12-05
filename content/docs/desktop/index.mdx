@@ -12,7 +12,7 @@ The app is built with Electron. When it starts, it runs its own copy of `pm` in 
   <Card title="Install" href="/docs/desktop/install" icon="download">Download a release build or build it from source.</Card>
   <Card title="First run" href="/docs/desktop/first-run" icon="sparkles">Create a vault or open one you have.</Card>
   <Card title="Lock and unlock" href="/docs/desktop/lock-and-unlock" icon="lock">Touch ID, auto-lock, read-only sessions and recovery.</Card>
-  <Card title="Items" href="/docs/desktop/items" icon="layers">All 25 item types, editing, versions and Trash.</Card>
+  <Card title="Items" href="/docs/desktop/items" icon="layers">All 26 item types, editing, versions and Trash.</Card>
   <Card title="Watchtower" href="/docs/desktop/watchtower" icon="radar">Your vault's score, what to fix first, unusual activity and trust scores.</Card>
   <Card title="Browser extension" href="/docs/desktop/browser-extension" icon="puzzle">Approve a browser and fill from your vault.</Card>
   <Card title="Settings" href="/docs/desktop/settings" icon="settings">Every settings page and row.</Card>
@@ -119,7 +119,7 @@ Everything else is shared with `pm`:
 |---|---|
 | The APM config folder: `~/Library/Application Support/apm` on macOS, `%AppData%\apm` on Windows, `~/.config/apm` on Linux | History and its snapshots, the audit log, the session key, AI tokens, the browser pairing token and the website icon cache |
 | The system temp folder | The encrypted session file that the app and `pm` share |
-| The vault's folder | The wrong-password counter (`.apm_lock`), alert lines (`email.log`) and the `policies` folder |
+| The vault's folder | The wrong-password counter (`.apm_lock`) and alert lines (`email.log`) |
 
 The app's engine runs in the vault's folder, which is why its counter and alert lines end up there. A `pm` in your terminal keeps its counter next to the vault it opens too, so the app and `pm` share one count for the same vault. `APM_STATE_DIR` overrides it. See [File locations](/docs/reference/file-locations) for every file.
 
@@ -129,7 +129,7 @@ Some settings travel with the vault, and some stay on this computer:
 
 | Stored in the vault (shared with pm and other computers) | Stored by the app on this computer |
 |---|---|
-| Vault name, auto-lock, clipboard clearing, **Open to**, website icons on or off, alerts, spaces and their colors, favorites, Trash, item versions, Authenticator order | Theme and custom themes, density, sidebar shown or hidden, sounds, sort order, selected space, **Show pm commands**, **Commit receipts**, generator options |
+| Vault name, auto-lock, clipboard clearing, **Open to**, website icons on or off, alerts, spaces and their colors, favorites, Trash, item versions, Authenticator order | Theme and custom themes, density, sidebar shown or hidden, sort order, selected space, **Show pm commands**, **Commit receipts**, generator options |
 
 See [file locations](/docs/reference/file-locations) for every path on every platform.
 

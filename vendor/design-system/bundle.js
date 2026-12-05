@@ -30,10 +30,13 @@ function Mark({size=24,tile=false,label="APM",className,style}){
   return h("span",{className:cx(tile?"apm-mark-tile":"apm-mark",className),style:Object.assign({width:size,height:size},style)},svg);
 }
 
-function Spinner({size=14}){
-  return h("svg",{className:"apm-spinner",width:size,height:size,viewBox:"0 0 16 16",fill:"none","aria-hidden":true},
+function Spinner({size=14,label,block=false,stacked=false,className}){
+  const svg=h("svg",{className:cx("apm-spinner",!label&&className),width:size,height:size,viewBox:"0 0 16 16",fill:"none","aria-hidden":true},
     h("circle",{cx:8,cy:8,r:6.25,strokeWidth:1.75}),
     h("path",{d:"M14.25 8A6.25 6.25 0 0 0 8 1.75",strokeWidth:1.75,strokeLinecap:"round"}));
+  if(label==null)return svg;
+  // With a label it is the loading line: what is loading, next to the spinner.
+  return h("span",{className:cx("apm-loading",block&&"is-block",stacked&&"is-stacked",className),role:"status"},svg,h("span",null,label));
 }
 
 function Kbd({keys,children,className}){
@@ -77,7 +80,7 @@ const IconButton=forwardRef(function IconButton({icon,label,kbd,tip=true,tipSide
 
 function Hint({tone,icon,children,className}){
   if(!children)return h("div",{className:cx("apm-hint",className),"aria-hidden":true});
-  return h("div",{className:cx("apm-hint","apm-hint-enter",tone&&"apm-hint-"+tone,className),role:tone==="danger"?"alert":undefined},icon&&h(Icon,{name:icon,size:14}),h("span",null,children));
+  return h("div",{className:cx("apm-hint","apm-hint-enter",tone&&"apm-hint-"+tone,className),role:tone==="danger"?"alert":undefined},icon&&(typeof icon==="string"?h(Icon,{name:icon,size:14}):icon),h("span",null,children));
 }
 
 const Input=forwardRef(function Input({label,hint,hintTone,icon,trailing,size="md",invalid=false,disabled=false,id,className,style,...rest},ref){
@@ -146,6 +149,11 @@ function Switch({checked,defaultChecked=false,onChange,label,disabled=false,id})
 const segOpt=(o)=>typeof o==="string"?{value:o,label:o}:o;
 const segLead=(o)=>o.media!=null?h("span",{className:"apm-seg-media","aria-hidden":true},o.media):o.icon?h(Icon,{name:o.icon,size:14}):null;
 
+// A host can draw segmented controls natively (the iPhone app does, for iOS
+// Liquid Glass). The web control then stays in place, invisible, to hold the
+// layout. adapter.mount(el, spec, onPick) returns {update(spec), unmount()}.
+let nativeSegments=null;
+function setNativeSegments(adapter){nativeSegments=adapter||null;}
 function SegmentedControl({options=[],value,defaultValue,onChange,label,className,more,moreLabel="More",moreWidth=240}){
   const norm=options.map(segOpt);
   const extra=(more||[]).map(segOpt);
@@ -178,10 +186,16 @@ function SegmentedControl({options=[],value,defaultValue,onChange,label,classNam
     const n=els[e.key==="Home"?0:e.key==="End"?els.length-1:(i+(e.key==="ArrowRight"?1:-1)+els.length)%els.length];
     n.focus();if(n!==moreRef.current)n.click();
   };
+  const nat=useRef(null);
+  const natSpec=()=>({options:norm.map(o=>({label:String(o.label),disabled:!!o.disabled})),more:extra.map(o=>({label:String(o.label)})),moreLabel,index:norm.findIndex(o=>o.value===cur),morePicked:picked?extra.indexOf(picked):-1,moreShare:moreRef.current&&box.current?moreRef.current.offsetWidth/box.current.offsetWidth:0});
+  const natPick=useRef(null);
+  natPick.current=(i,fromMore)=>{const o=(fromMore?extra:norm)[i];if(o&&!o.disabled)select(o.value);};
+  useEffect(()=>{if(!nativeSegments||!box.current)return;nat.current=nativeSegments.mount(box.current,natSpec(),(i,m)=>natPick.current(i,m));return()=>{nat.current.unmount();nat.current=null;};},[]);
+  useEffect(()=>{if(nat.current)nat.current.update(natSpec());});
   const tab=picked?null:norm.some(o=>o.value===cur)?cur:(norm[0]&&norm[0].value);
   const trigger=extra.length>0&&h("button",{ref:moreRef,type:"button",className:"apm-seg-opt apm-seg-more","aria-pressed":picked?"true":"false",tabIndex:picked||tab==null?0:-1},
     picked?segLead(picked):null,picked?picked.label:moreLabel,h(Icon,{name:"chevron-down",size:14,className:"apm-seg-chev"}));
-  return h("div",{ref:box,className:cx("apm-seg",className),role:"group","aria-label":label,onKeyDown:onKey},
+  return h("div",{ref:box,className:cx("apm-seg",nativeSegments&&"is-native",className),role:"group","aria-label":label,"aria-hidden":nativeSegments?"true":undefined,onKeyDown:onKey},
     thumb&&h("span",{className:"apm-seg-thumb",style:{width:thumb.w,transform:"translateX("+thumb.x+"px)"}}),
     norm.map(o=>h("button",{key:o.value,type:"button",className:"apm-seg-opt",ref:(n)=>{refs.current[o.value]=n;},"aria-pressed":o.value===cur?"true":"false",tabIndex:o.value===tab?0:-1,disabled:!!o.disabled,title:o.title,onClick:()=>select(o.value)},
       segLead(o),o.label)),
@@ -242,24 +256,25 @@ function NavItem({icon,label,count,badge,dot,kbd,active=false,href,onClick,class
   return h("button",{type:"button",className:cls,onClick,"aria-current":active?"page":undefined},kids);
 }
 
-function ItemRow({title,subtitle,letter,icon,src,time,favorite=false,alert,mono=false,active=false,solid=false,onClick,href,className}){
+function ItemRow({title,subtitle,letter,icon,src,time,favorite=false,alert,mono=false,active=false,selected=false,solid=false,onClick,href,className,...rest}){
   const flags=[];
   if(alert)flags.push(h("span",{key:"a",className:"is-"+(alert==="danger"?"danger":"warning"),title:alert==="danger"?"Compromised":"Needs attention"},h(Icon,{name:"triangle-alert",size:13,strokeWidth:2})));
   if(favorite)flags.push(h("span",{key:"f",title:"Favorite"},h(Icon,{name:"star",size:13,filled:true,strokeWidth:1.5})));
   const kids=[h(ItemIcon,{key:"t",name:title,letter,icon,src,solid}),
     h("span",{key:"x",className:"apm-row-text"},h("span",{className:"apm-row-title"},title),subtitle&&h("span",{className:cx("apm-row-sub",mono&&"is-mono")},subtitle)),
     h("span",{key:"m",className:"apm-row-meta"},time&&h("span",{className:"apm-row-time"},time),h("span",{className:"apm-row-flags"},flags))];
-  const cls=cx("apm-row",active&&"is-active",className);
-  if(href)return h("a",{href,className:cls,"aria-current":active?"true":undefined},kids);
-  return h("button",{type:"button",className:cls,onClick,"aria-current":active?"true":undefined},kids);
+  const cls=cx("apm-row",active&&"is-active",selected&&"is-selected",className);
+  if(href)return h("a",Object.assign({},rest,{href,className:cls,"aria-current":active?"true":undefined}),kids);
+  return h("button",Object.assign({},rest,{type:"button",className:cls,onClick,"aria-current":active?"true":undefined}),kids);
 }
 
 function FieldGroup({children,className,style}){
   return h("div",{className:cx("apm-fields",className),style},children);
 }
 
-function colorize(str){
-  return Array.from(String(str)).map((c,i)=>/[0-9]/.test(c)?h("span",{key:i,className:"d"},c):(/[^A-Za-z0-9\s]/.test(c)?h("span",{key:i,className:"s"},c):c));
+// A password or secret with digits in accent and symbols in warning, so look-alikes stand apart.
+function Colorized({value,className}){
+  return h("span",{className:cx("apm-clr",className)},Array.from(String(value)).map((c,i)=>/[0-9]/.test(c)?h("span",{key:i,className:"d"},c):(/[^A-Za-z0-9\s]/.test(c)?h("span",{key:i,className:"s"},c):c)));
 }
 
 function copyText(text){
@@ -267,23 +282,36 @@ function copyText(text){
   return Promise.resolve();
 }
 
-function SecretField({label,icon,value,copyValue,secret=false,mono=false,multiline=false,href,totp:totpSecret,reveal=false,pinned=false,copyable=true,onCopy,children,extra}){
+function SecretField({label,icon,value,copyValue,secret=false,mono=false,multiline=false,href,totp:totpSecret,reveal=false,pinned=false,copyable=true,onCopy,onReveal,copy:copyOver,length,children,extra}){
   const [shown,setShown]=useState(reveal);
   const [copied,setCopied]=useState(false);
   const [revealTick,setRevealTick]=useState(0);
+  // The value onReveal fetched, for secrets the page does not hold until asked.
+  const [fetched,setFetched]=useState(null);
+  const [busy,setBusy]=useState(false);
   const timer=useRef(null);
   const liveCode=useRef("");
   useEffect(()=>()=>clearTimeout(timer.current),[]);
-  const rawOf=()=>totpSecret?liveCode.current:(copyValue!=null?copyValue:(typeof value==="string"||typeof value==="number"?String(value):""));
+  const val=value!=null?value:fetched;
+  const rawOf=()=>totpSecret?liveCode.current:(copyValue!=null?copyValue:(typeof val==="string"||typeof val==="number"?String(val):""));
   const raw=rawOf();
-  const copy=()=>{if(!copyable)return;const v=rawOf();copyText(v);setCopied(true);onCopy&&onCopy(label,v);clearTimeout(timer.current);timer.current=setTimeout(()=>setCopied(false),1600);};
-  let display=totpSecret?h(TotpCode,{secret:totpSecret,onCode:(c)=>{liveCode.current=c;}}):value;
+  const flash=()=>{setCopied(true);clearTimeout(timer.current);timer.current=setTimeout(()=>setCopied(false),1600);};
+  const copy=async()=>{
+    if(!copyable)return;
+    if(copyOver){if(await copyOver()!==false)flash();return;}
+    const v=rawOf();copyText(v);flash();onCopy&&onCopy(label,v);
+  };
+  const toggle=async()=>{
+    if(!shown&&val==null&&onReveal){setBusy(true);const v=await onReveal();setBusy(false);if(v==null)return;setFetched(String(v));}
+    setShown(!shown);setRevealTick((t)=>t+1);
+  };
+  let display=totpSecret?h(TotpCode,{secret:totpSecret,onCode:(c)=>{liveCode.current=c;}}):val;
   let valueCls=cx("apm-sf-value",mono&&"is-mono",multiline&&"is-multiline");
-  if(secret&&!shown){display="\u2022".repeat(Math.min(Math.max(raw.length,10),18));valueCls=cx("apm-sf-value","is-masked");}
-  else if(secret&&shown){display=multiline?raw:colorize(raw);valueCls=cx("apm-sf-value","is-mono",multiline&&"is-multiline",revealTick>0&&"is-revealing");}
+  if(secret&&!shown){display="\u2022".repeat(Math.min(Math.max(raw.length||length||0,10),18));valueCls=cx("apm-sf-value","is-masked");}
+  else if(secret&&shown){display=multiline?raw:h(Colorized,{value:raw});valueCls=cx("apm-sf-value","is-mono",multiline&&"is-multiline",revealTick>0&&"is-revealing");}
   else if(href){display=h("a",{href,target:"_blank",rel:"noreferrer"},value,h(Icon,{name:"external-link",size:12}));}
   const actions=[];
-  if(secret)actions.push(h(IconButton,{key:"r",icon:shown?"eye-off":"eye",label:shown?"Hide":"Reveal",size:"sm",onClick:()=>{setShown(!shown);setRevealTick(revealTick+1);}}));
+  if(secret)actions.push(h(IconButton,{key:"r",icon:shown?"eye-off":"eye",label:shown?"Hide":"Reveal",size:"sm",disabled:busy,onClick:toggle}));
   if(copyable)actions.push(h(IconButton,{key:"c",icon:copied?"check":"copy",label:copied?"Copied":"Copy "+String(label||"").toLowerCase(),size:"sm",tone:copied?"success":undefined,onClick:copy}));
   if(extra)actions.push(h(Fragment,{key:"e"},extra));
   return h("div",{className:cx("apm-sf",pinned&&"is-pinned")},
@@ -311,19 +339,35 @@ async function totp(secret,period=30,digits=6,at=Date.now()){
   return String(n).padStart(digits,"0");
 }
 
-function TotpCode({secret,code,period=30,digits=6,size="md",className,onCode}){
+function TotpCode({secret,code,load,period:periodProp=30,digits=6,size="md",className,onCode}){
   const [now,setNow]=useState(()=>Date.now());
   const [live,setLive]=useState("");
+  // With load, codes come from a server: {code, next, step, period, now}. The
+  // offset between its clock and ours keeps the ring and the switch to next in step.
+  const [srv,setSrv]=useState(null);
+  const loadRef=useRef(load);loadRef.current=load;
+  const busy=useRef(false);
+  const pull=()=>{
+    if(busy.current||!loadRef.current)return;
+    busy.current=true;
+    Promise.resolve(loadRef.current()).then((r)=>{busy.current=false;if(r&&r.code)setSrv(Object.assign({},r,{offset:(r.now||Date.now())-Date.now()}));},()=>{busy.current=false;});
+  };
   useEffect(()=>{let t;const tick=()=>{setNow(Date.now());t=setTimeout(tick,250);};tick();return()=>clearTimeout(t);},[]);
-  const step=Math.floor(now/1000/period);
+  const period=(srv&&srv.period)||periodProp;
+  const at=now+(srv?srv.offset:0);
+  const step=Math.floor(at/1000/period);
+  useEffect(()=>{if(load)pull();},[!!load]);
+  useEffect(()=>{if(srv&&step>srv.step)pull();},[step]);
   useEffect(()=>{
     if(!secret||!(window.crypto&&window.crypto.subtle))return;
     let ok=true;totp(secret,period,digits).then(c=>{if(ok){setLive(c);onCode&&onCode(c);}}).catch(()=>{});
     return()=>{ok=false;};
   },[secret,step,period,digits]);
-  const shown=(live||code||"").padEnd(digits,"\u00b7").slice(0,digits);
+  const served=srv?(step===srv.step+1?srv.next:srv.code):"";
+  useEffect(()=>{if(served&&onCode)onCode(served);},[served]);
+  const shown=(live||served||code||"").padEnd(digits,"\u00b7").slice(0,digits);
   const half=Math.ceil(digits/2);
-  const remaining=period-((now/1000)%period);
+  const remaining=period-((at/1000)%period);
   const frac=remaining/period;
   const r=6.5,C=2*Math.PI*r;
   const low=remaining<=7;
@@ -502,12 +546,23 @@ function Tabs({items=[],value,defaultValue,onChange,className,label}){
     bar&&h("span",{className:"apm-tabs-bar",style:{width:bar.w,transform:"translateX("+bar.x+"px)"}}));
 }
 
-function Slider({value,defaultValue=16,min=0,max=100,step=1,onChange,label,id,className}){
+function Slider({value,defaultValue=16,min=0,max=100,step=1,onChange,label,title,description,readout=false,id,className}){
   const [inner,setInner]=useState(defaultValue);
+  const autoId="apm-sl-"+safeId(useId());
   const v=value!=null?value:inner;
   const pct=((v-min)/(max-min))*100;
-  return h("input",{type:"range",id,className:cx("apm-slider",className),min,max,step,value:v,"aria-label":label,style:{"--pct":pct+"%"},
+  const row=title!=null||!!readout;
+  const inputId=id||(row?autoId:undefined);
+  const input=h("input",{type:"range",id:inputId,className:cx("apm-slider",!row&&className),min,max,step,value:v,"aria-label":label,style:{"--pct":pct+"%"},
     onChange:(e)=>{const n=Number(e.target.value);if(value==null)setInner(n);onChange&&onChange(n);}});
+  if(!row)return input;
+  // The readout is as wide as its longest value, so the track never shifts while dragging.
+  const fmt=typeof readout==="function"?readout:String;
+  const ch=Math.max(String(fmt(min)).length,String(fmt(max)).length);
+  return h("div",{className:cx("apm-slider-row",title!=null&&"has-label",description&&"has-desc",className)},
+    title!=null&&h("label",{className:"apm-slider-label",htmlFor:inputId},description?[h("b",{key:"t"},title),h("span",{key:"d"},description)]:title),
+    input,
+    readout&&h("output",{className:"apm-slider-value",htmlFor:inputId,style:{minWidth:"max("+(description?72:44)+"px,"+ch+"ch)"}},fmt(v)));
 }
 
 function Progress({value=0,max=100,tone,indeterminate=false,label,className}){
@@ -676,16 +731,30 @@ function ChoiceGroup({value,onChange,label,columns,compact=false,children,classN
   return h("div",{ref,className:cx("apm-choices",compact&&"is-compact",className),role:"radiogroup","aria-label":label,onKeyDown:onKey,style:columns?{"--cols":columns}:undefined},kids);
 }
 
-function ChoiceTile({value,icon,tile,leading,title,badge,description,meta,trailing,children,selected=false,disabled=false,arrow=false,variant="tile",compact=false,onSelect,onClick,className,_group,_tab}){
-  const list=variant==="list";
+function ChoiceTile({value,icon,tile,leading,media,title,badge,description,meta,trailing,footer,children,selected=false,disabled=false,arrow=false,variant="tile",compact=false,onSelect,onClick,className,_group,_tab}){
+  const list=variant==="list",card=variant==="card",isMedia=variant==="media";
   const go=onSelect||onClick;
-  const lead=leading!=null?leading:tile?h(ItemIcon,Object.assign({size:"md"},tile)):icon&&h("span",{className:"apm-choice-icon"},h(Icon,{name:icon,size:list?18:16}));
-  return h("button",{type:"button",role:_group?"radio":undefined,"aria-checked":_group?(selected?"true":"false"):undefined,"aria-pressed":_group||arrow?undefined:(selected?"true":"false"),"aria-disabled":disabled||undefined,disabled,tabIndex:_group&&!_tab?-1:0,
-    className:cx("apm-choice",list&&"is-list",compact&&"is-compact",arrow&&"is-arrow",selected&&"is-selected",disabled&&"is-disabled",className),onClick:()=>{if(!disabled&&go)go(value);}},
-    lead,
-    h("span",{className:"apm-choice-text"},h("span",{className:cx("apm-choice-title",badge&&"has-badge")},title,badge),description&&h("span",{className:"apm-choice-desc"},description),meta&&h("span",{className:"apm-choice-meta"},meta),children),
-    trailing,
-    arrow?h(Icon,{name:"chevron-right",size:16,className:"apm-choice-arrow"}):h("span",{className:"apm-choice-mark","aria-hidden":true},selected&&h(Icon,{name:"check",size:12,strokeWidth:2.75})));
+  // With a footer the tile becomes a div with a full-size hit button, so the footer can hold its own buttons.
+  const split=footer!=null&&footer!==false;
+  const uid=safeId(useId());
+  const tid=split?"apm-ct-"+uid:undefined,did=split&&description?"apm-cd-"+uid:undefined;
+  const btn={type:"button",role:_group?"radio":undefined,"aria-checked":_group?(selected?"true":"false"):undefined,"aria-pressed":_group||arrow||card?undefined:(selected?"true":"false"),"aria-disabled":disabled||undefined,disabled,tabIndex:_group&&!_tab?-1:0,onClick:()=>{if(!disabled&&go)go(value);}};
+  const cls=cx("apm-choice",list&&"is-list",card&&"is-card",isMedia&&"is-media",compact&&"is-compact",arrow&&"is-arrow",selected&&"is-selected",disabled&&"is-disabled",split&&"has-footer",className);
+  const desc=description&&h("span",{className:"apm-choice-desc",id:did},description);
+  let body;
+  if(isMedia)body=[h("span",{className:"apm-choice-media"},media),
+    h("span",{className:"apm-choice-foot"},h("span",{className:"apm-choice-title",id:tid},selected&&h(Icon,{name:"check",size:12,strokeWidth:2.5}),title,badge),split?h("span",{className:"apm-choice-footer"},footer):desc),
+    children];
+  else{
+    const lead=leading!=null?leading:tile?h(ItemIcon,Object.assign({size:"md"},tile)):icon&&h("span",{className:"apm-choice-icon"},h(Icon,{name:icon,size:list||card?18:16}));
+    body=[lead,
+      h("span",{className:"apm-choice-text"},h("span",{className:cx("apm-choice-title",badge&&"has-badge"),id:tid},title,badge),desc,meta&&h("span",{className:"apm-choice-meta"},meta),children),
+      trailing,
+      arrow?h(Icon,{name:"chevron-right",size:16,className:"apm-choice-arrow"}):!card&&h("span",{className:"apm-choice-mark","aria-hidden":true},selected&&h(Icon,{name:"check",size:12,strokeWidth:2.75})),
+      split&&h("span",{className:"apm-choice-footer"},footer)];
+  }
+  if(!split)return h("button",Object.assign({className:cls},btn),...body);
+  return h("div",{className:cls},h("button",Object.assign({className:"apm-choice-hit","aria-labelledby":tid,"aria-describedby":did},btn)),...body);
 }
 
 function ReviewRow({checked,onCheck,disabled=false,name,letter,icon,src,solid,title,subtitle,badges,trailing,tone,expanded=false,onToggle,children,className}){
@@ -1210,6 +1279,354 @@ function SyncProgress({phase="pull",done=0,total=0,className}){
     h("span",{className:"apm-syncprog-text","aria-live":"polite"},text));
 }
 
-const APM={Icon,Mark,Spinner,Kbd,Command,Button,IconButton,Tooltip,Input,PasswordInput,SearchField,Select,Textarea,Checkbox,Switch,SegmentedControl,Tabs,Slider,Badge,ItemIcon,Avatar,NavItem,ItemRow,FieldGroup,SecretField,SettingRow,TotpCode,StrengthMeter,Progress,Callout,EmptyState,Toast,Dialog,Menu,MenuList,CommandMenu,FileDrop,Stepper,StatGroup,CompareTable,ChoiceGroup,ChoiceTile,ReviewRow,Hint,PageHeader,Card,KeyValueList,KeyValue,Status,Chip,CodeBlock,StepList,Meter,TouchIdGlyph,ApprovalSheet,Drawer,Severity,FindingRow,FixStep,ProblemList,ProblemRow,EventRow,Sparkline,QRCode,ApprovalWords,DeviceRow,SyncStatus,SyncProgress,icons:Object.keys(ICONS),totp,copyText,qr,platformInfo,syncProgressText,initials};
+// Section label: 11px uppercase, with an optional count and a small action.
+function Overline({children,count,action,as="div",id,className}){
+  const act=action&&!React.isValidElement(action)&&typeof action==="object"
+    ?h("button",{type:"button",className:"apm-overline-action",onClick:action.onClick,disabled:action.disabled},action.icon&&h(Icon,{name:action.icon,size:12}),action.label)
+    :action;
+  return h(as,{id,className:cx("apm-overline",className)},h("span",{className:"apm-overline-label"},children),count!=null&&h("span",{className:"apm-overline-count"},count),act||null);
+}
+
+// Where toasts appear. Holds one toast at a time and clears it after its
+// duration (2.4s by default) unless it counts down.
+function ToastHost({toast,onClear,placement="bottom",className}){
+  const clear=useRef(onClear);clear.current=onClear;
+  useEffect(()=>{if(!toast||toast.countdown)return;const t=setTimeout(()=>clear.current&&clear.current(toast.key),toast.duration||2400);return()=>clearTimeout(t);},[toast&&toast.key]);
+  return h("div",{className:cx("apm-toast-host",placement!=="bottom"&&"is-"+placement,className),"aria-live":"polite"},
+    toast&&h(Toast,{key:toast.key,title:toast.title,description:toast.description,tone:toast.tone||"success",icon:toast.icon,countdown:toast.countdown,action:toast.action,onDone:()=>clear.current&&clear.current(toast.key)}));
+}
+
+// One box per digit for an emailed or texted code. Typing moves on, Backspace
+// moves back, and a pasted code fills every box.
+function OtpInput({length=6,value,onChange,invalid=false,autoFocus=false,disabled=false,label="Verification code",className}){
+  const refs=useRef([]);
+  const chars=String(value||"").split("");
+  const half=Math.ceil(length/2)-1;
+  const set=(i,ch)=>{const next=chars.slice();next[i]=ch;onChange&&onChange(next.join("").slice(0,length));};
+  const at=(i)=>refs.current[i];
+  return h("div",{className:cx("apm-otp",invalid&&"is-invalid",className),role:"group","aria-label":label},
+    Array.from({length}).map((_,i)=>h("input",{key:i,ref:(n)=>{refs.current[i]=n;},className:i===half?"is-split":undefined,inputMode:"numeric",autoComplete:i===0?"one-time-code":"off",maxLength:1,disabled,"aria-label":"Digit "+(i+1),"aria-invalid":invalid||undefined,autoFocus:autoFocus&&i===0,value:chars[i]||"",
+      onChange:(e)=>{const d=e.target.value.replace(/\D/g,"").slice(-1);set(i,d);if(d&&at(i+1))at(i+1).focus();},
+      onKeyDown:(e)=>{if(e.key==="Backspace"&&!chars[i]&&at(i-1))at(i-1).focus();if(e.key==="ArrowLeft"&&at(i-1))at(i-1).focus();if(e.key==="ArrowRight"&&at(i+1))at(i+1).focus();},
+      onPaste:(e)=>{const p=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,length);if(p){e.preventDefault();onChange&&onChange(p);const n=at(Math.min(p.length,length-1));n&&n.focus();}}})));
+}
+
+// Full-window frame for the lock screen, welcome, setup's sibling flows and
+// sign in: a soft accent glow, a faint grid, one centered column and a
+// footer on the right. In a desktop window the frame is the drag region.
+function AuthFrame({children,footer,wide=false,grid=true,bare=false,className}){
+  return h("div",{className:cx("apm-auth",bare&&"is-bare",className)},
+    grid&&!bare&&h("div",{className:"apm-auth-grid","aria-hidden":true}),
+    h("div",{className:cx("apm-auth-stack",wide&&"is-wide")},children),
+    footer&&h("div",{className:"apm-auth-foot"},h("div",{className:"apm-auth-foot-end"},footer)));
+}
+
+// The head of an auth screen. With `mark` it is the app icon, a display
+// title and the rest of the screen under it (Welcome, Lock); with `icon` it
+// is a small tile and a title-1 (Open a vault, Recover, Sign in).
+function AuthHead({mark=false,markSize=64,halo=false,open=false,pulse=false,icon,title,description,children,className}){
+  if(mark){
+    const tile=h("div",{key:"m",className:cx("apm-auth-mark",halo&&"has-halo",open&&"is-open",pulse&&"is-pulse")},h(Mark,{tile:true,size:markSize}));
+    const hasBody=title!=null||description!=null||(children!=null&&children!==false);
+    return h(Fragment,null,tile,hasBody&&h("div",{key:"b",className:cx("apm-auth-body",open&&"is-open",className)},
+      title!=null&&h("h1",{className:"apm-auth-title"},title),
+      description!=null&&h("p",{className:"apm-auth-sub"},description),
+      children));
+  }
+  return h(Fragment,null,
+    h("div",{className:cx("apm-auth-head",className)},
+      icon&&h("span",{className:"apm-auth-icon"},h(Icon,{name:icon,size:20})),
+      title!=null&&h("h1",{className:"apm-auth-title"},title),
+      description!=null&&h("p",{className:"apm-auth-sub"},description)),
+    children);
+}
+
+// The raised card that holds an auth form, with Back on the left of its foot
+// and the next step on the right.
+function AuthCard({children,footer,footerStart,as="div",onSubmit,className}){
+  return h(as,{className:cx("apm-auth-card",className),onSubmit},children,
+    (footer||footerStart)&&h("div",{className:"apm-auth-card-foot"},footerStart||h("span"),footer&&h("div",{className:"apm-auth-card-foot-end"},footer)));
+}
+
+// A quiet pill link on an auth screen: "Back to Personal vault", the vault
+// name under the lock title (with a status dot), and footer links at "sm".
+const AuthLink=forwardRef(function AuthLink({icon,iconRight,dot=false,size="md",href,children,className,...rest},ref){
+  const kids=[icon&&h(Icon,{key:"i",name:icon,size:size==="sm"?12:14}),dot&&h("span",{key:"d",className:"apm-auth-link-dot","aria-hidden":true}),h("span",{key:"t",className:"apm-auth-link-text"},children),iconRight&&h(Icon,{key:"r",name:iconRight,size:12})];
+  const cls=cx("apm-auth-link",size==="sm"&&"is-sm",className);
+  if(href)return h("a",Object.assign({ref,href,className:cls},rest),kids);
+  return h("button",Object.assign({ref,type:"button",className:cls},rest),kids);
+});
+
+// A hairline with an optional word in the middle ("or").
+function Divider({children,className}){
+  return h("div",{className:cx("apm-divider",className),role:"separator"},children);
+}
+
+// Shows the key being derived: what is happening, the KDF line in mono, and
+// a 2px bar. With `value` (0-100) the bar follows real progress; without it
+// the bar fills once over `duration` ms.
+function KeyDerivation({title,detail,value,duration=900,framed=false,className}){
+  return h("div",{className:cx("apm-derive",framed&&"is-framed",className),role:"status"},
+    h("div",{className:"apm-derive-row"},h("b",null,title),detail&&h("span",{className:"apm-derive-detail"},detail)),
+    value!=null?h(Progress,{value,label:typeof title==="string"?title:undefined}):h("div",{className:"apm-derive-bar","aria-hidden":true},h("i",{style:{animationDuration:duration+"ms"}})));
+}
+
+// The "Unlock with Touch ID" button. `scanning` sweeps light across it while
+// it waits for a finger; `glyph` hides its icon while macOS draws its own.
+const TouchIdButton=forwardRef(function TouchIdButton({scanning=false,glyph=false,className,children,...rest},ref){
+  return h(Button,Object.assign({ref,variant:"secondary",size:"lg",block:true,icon:"fingerprint",className:cx("apm-touchid",scanning&&"is-scanning",glyph&&"has-glyph",className)},rest),children);
+});
+
+// A flow that owns the window: its steps on a rail at the left, one step's
+// title and content in the middle, and Back and Continue in a foot that stays
+// in view. `complete` shows every step done and a centered finish.
+function Wizard({steps=[],value,onStep,complete=false,brand,note,noteIcon="hard-drive",title,description,count,footer,footerStart,bodyKey,label="Steps",children,className}){
+  const norm=steps.map(o=>typeof o==="string"?{value:o,label:o}:o);
+  const cur=complete?norm.length:Math.max(0,norm.findIndex(o=>o.value===value));
+  const cnt=count!==undefined?count:"Step "+(cur+1)+" of "+norm.length;
+  return h("div",{className:cx("apm-wizard",className)},
+    h("aside",{className:"apm-wizard-rail"},
+      h("div",{className:"apm-wizard-brand"},brand!==undefined?brand:[h(Mark,{key:"m",tile:true,size:28}),h("span",{key:"t"},"APM")]),
+      h("ol",{className:"apm-wizard-steps","aria-label":label},norm.map((o,i)=>{
+        const state=i<cur?"done":i===cur?"current":"todo";
+        return h("li",{key:o.value,className:cx("apm-wizard-step",state!=="todo"&&"is-"+state),"aria-current":state==="current"?"step":undefined},
+          h("button",{type:"button",disabled:complete||i>cur||!!o.disabled||!onStep,onClick:()=>onStep&&onStep(o.value)},
+            h("span",{className:"apm-wizard-dot"},state==="done"?h(Icon,{name:"check",size:11,strokeWidth:3}):i+1),
+            o.label,
+            o.optional&&h("span",{className:"apm-wizard-opt"},typeof o.optional==="string"?o.optional:"Optional")));
+      })),
+      note&&!complete&&h("p",{className:"apm-wizard-note"},noteIcon&&h(Icon,{name:noteIcon,size:13}),note)),
+    h("main",{className:"apm-wizard-main"},
+      complete
+        ?h("div",{key:"done",className:"apm-wizard-body is-done"},
+          h("span",{className:"apm-wizard-badge"},h(Icon,{name:"check",size:24,strokeWidth:2.5})),
+          title&&h("h1",{className:"apm-wizard-title"},title),
+          description&&h("p",{className:"apm-wizard-desc"},description),
+          children)
+        :h("div",{key:bodyKey!=null?bodyKey:cur,className:"apm-wizard-body"},
+          cnt&&h("div",{className:"apm-wizard-count"},cnt),
+          title&&h("h1",{className:"apm-wizard-title"},title),
+          description&&h("p",{className:"apm-wizard-desc"},description),
+          h("div",{className:"apm-wizard-content"},children)),
+      !complete&&(footer||footerStart)&&h("footer",{className:"apm-wizard-foot"},footerStart||h("span"),h("div",{className:"apm-wizard-foot-end"},footer))));
+}
+
+
+// The password generator: output with regenerate and copy, strength, the kind
+// (random, passphrase, PIN) and its options. The app generates the value from
+// options; this only shows them and reports changes.
+const GEN_SEPARATORS=[{value:"-",label:"Hyphen  -"},{value:".",label:"Period  ."},{value:"_",label:"Underscore  _"},{value:" ",label:"Space"}];
+function Generator({value,options,onChange,onRegenerate,onCopy,strength,onUse,useLabel="Use password",useIcon="check",useDisabled=false,regenerateKbd,compact=false,basic=false,className}){
+  const o=options||{};
+  const set=(k)=>(v)=>onChange&&onChange({[k]:v});
+  const check=(k,label,more)=>h(Checkbox,Object.assign({key:k,checked:!!o[k],onChange:set(k),label},more));
+  return h("div",{className:cx("apm-gen",compact&&"is-compact",className)},
+    h("div",{className:"apm-gen-out"},
+      h("div",{key:value,className:"apm-gen-value"},h(Colorized,{value})),
+      h("div",{className:"apm-gen-out-actions"},
+        h(IconButton,{icon:"refresh-cw",label:"Generate another",kbd:regenerateKbd,onClick:onRegenerate}),
+        onCopy&&h(IconButton,{icon:"copy",label:"Copy",onClick:()=>onCopy(value)}))),
+    strength&&h("div",{className:"apm-gen-strength"},h(StrengthMeter,{key:value,score:strength.score,bits:strength.bits,detail:strength.detail})),
+    h(SegmentedControl,{label:"Kind",options:[{value:"random",label:"Random"},{value:"passphrase",label:"Passphrase"},{value:"pin",label:"PIN"}],value:o.mode,onChange:set("mode")}),
+    o.mode==="random"&&h(Fragment,null,
+      h(Slider,{title:"Length",label:"Length",min:8,max:64,value:o.length,onChange:set("length"),readout:true}),
+      h("div",{className:"apm-gen-sets"},check("upper","A-Z"),check("lower","a-z"),check("digits","0-9"),check("symbols","!@#$")),
+      !basic&&check("avoidAmbiguous","Avoid look-alikes",{description:"Leaves out I, l, 1, O, 0 and quote marks"})),
+    o.mode==="passphrase"&&h(Fragment,null,
+      h(Slider,{title:"Words",label:"Words",min:3,max:10,value:o.words,onChange:set("words"),readout:true}),
+      basic?h("div",{className:"apm-gen-sets"},check("capitalize","Capitalize"),check("number","Add a number"))
+        :h("div",{className:"apm-gen-row"},
+          h(Select,{size:"sm",label:"Separator",value:o.separator,onChange:set("separator"),options:GEN_SEPARATORS}),
+          h("div",{className:"apm-gen-checks"},check("capitalize","Capitalize"),check("number","Add a number")))),
+    o.mode==="pin"&&h(Slider,{title:"Digits",label:"Digits",min:4,max:12,value:o.pinLength,onChange:set("pinLength"),readout:true}),
+    onUse&&h(Button,{variant:"primary",block:true,icon:useIcon,disabled:useDisabled,onClick:()=>onUse(value)},useLabel));
+}
+
+
+// The title bar of a pane: a 48px row (the window titlebar height) for
+// breadcrumbs on the left and the pane's actions on the right.
+function PaneBar({children,className}){
+  return h("div",{className:cx("apm-panebar",className)},children);
+}
+
+// Where an item sits: earlier levels, each an icon and a name (a button when
+// it has onClick), then the current item. accent tints a level's icon, for a
+// mode like Editing.
+function Breadcrumbs({items=[],current,label="Breadcrumb",className}){
+  const kids=[];
+  items.forEach((it,i)=>{
+    const inner=[it.icon&&h(Icon,{key:"i",name:it.icon,size:14,className:it.accent?"is-accent":undefined}),h("b",{key:"b"},it.label)];
+    kids.push(it.onClick?h("button",{key:"c"+i,type:"button",className:"apm-crumb",onClick:it.onClick},inner):h(Fragment,{key:"c"+i},inner));
+    kids.push(h(Icon,{key:"s"+i,name:"chevron-right",size:12}));
+  });
+  kids.push(h("span",{key:"cur",className:"apm-crumbs-cur"},current));
+  return h("nav",{className:cx("apm-crumbs",className),"aria-label":label},kids);
+}
+
+// The head of an item: its icon, the title, a row of badges and a line under
+// them for identifiers. An element as title (an input) replaces the heading.
+function ItemHero({icon,title,badges,children,className}){
+  return h("div",{className:cx("apm-hero",className)},icon,
+    h("div",{className:"apm-hero-text"},
+      React.isValidElement(title)?title:h("h2",{className:"apm-hero-title"},title),
+      badges&&h("div",{className:"apm-hero-badges"},badges),
+      children&&h("div",{className:"apm-hero-ident"},children)));
+}
+
+// The identifier pm uses for an item, space:type:name, in mono. Clicking it
+// copies (the app does the copying and the toast in onClick).
+function Identifier({space,type,name,onClick,title,className}){
+  return h("button",{type:"button",className:cx("apm-ident",className),title,onClick},
+    h("span",{className:"apm-ident-sp"},space),h("i",null,":"),type,h("i",null,":"),h("b",null,name));
+}
+
+// One quiet line of facts under an item: created, modified, versions, trust.
+function MetaLine({children,className}){
+  return h("div",{className:cx("apm-metaline",className)},children);
+}
+
+// The heading of a section inside an item or page, with an optional note or
+// badge after it on the same baseline.
+function SectionHeading({title,aside,as="div",className}){
+  return h(as,{className:cx("apm-section-h",className)},h("span",null,title),
+    typeof aside==="string"?h("span",{className:"apm-section-h-aside"},aside):aside);
+}
+
+
+// The head of a list pane: the list's name and how many it holds, its
+// actions, and the search under it.
+function ListHeader({title,count,leading,actions,search,className}){
+  return h(Fragment,null,
+    h("div",{className:cx("apm-listhead",className)},leading,
+      h("div",{className:"apm-listhead-title"},h("h1",null,title),count!=null&&h("span",null,count)),
+      actions&&h("div",{className:"apm-listhead-actions"},actions)),
+    search&&h("div",{className:"apm-listhead-search"},search));
+}
+
+// One group of a list: a sticky header with its count, then the rows, which
+// rise in 16ms apart (the first ten).
+function ListGroup({label,count,children,className}){
+  let i=0;
+  const rows=React.Children.map(children,(c)=>React.isValidElement(c)?React.cloneElement(c,{style:Object.assign({animationDelay:Math.min(i++,10)*16+"ms"},c.props.style)}):c);
+  return h(Fragment,null,
+    h("div",{className:cx("apm-listgroup-head",className)},h("span",null,label),count!=null&&h("span",{className:"apm-listgroup-count"},count)),
+    h("div",{className:"apm-listgroup-rows"},rows));
+}
+
+// The strip over a list while several items are selected: how many, and Clear.
+function SelectionBar({count,onClear,className}){
+  return h("div",{className:cx("apm-selbar",className),role:"status"},
+    h("span",null,h("b",null,count)," selected"),
+    onClear&&h(Button,{variant:"link",onClick:onClear},"Clear"));
+}
+
+
+// A section list down the side of a page (Settings): a title in the
+// titlebar row, an optional search, then groups of NavItems that scroll.
+function SideNav({title,search,children,empty,label,className}){
+  return h("nav",{className:cx("apm-sidenav",className),"aria-label":label||(typeof title==="string"?title:undefined)},
+    title!=null&&h("div",{className:"apm-sidenav-top"},h("span",{className:"apm-sidenav-title"},title)),
+    search&&h("div",{className:"apm-sidenav-search"},search),
+    h("div",{className:"apm-sidenav-scroll"},children,empty&&h("div",{className:"apm-sidenav-empty"},empty)));
+}
+
+function SideNavGroup({label,children,className}){
+  return h("div",{className:cx("apm-sidenav-group",className)},label&&h(Overline,{className:"apm-sidenav-label"},label),children);
+}
+
+
+// Quick Look: a translucent preview of one item over everything, opened with
+// Space and closed with Space, Esc or a click outside. The app runs the open
+// and close motion on the panel (ref) and the scrim (scrimRef).
+const QuickLook=forwardRef(function QuickLook({icon,title,subtitle,footer,onClose,closing=false,label,scrimRef,children,className},ref){
+  return h("div",{className:cx("apm-ql",closing&&"is-closing",className),onMouseDown:(e)=>{if(e.target===e.currentTarget&&onClose)onClose();}},
+    h("div",{className:"apm-ql-scrim",ref:scrimRef}),
+    h("div",{className:"apm-ql-panel",ref,role:"dialog","aria-modal":"false","aria-label":label||(typeof title==="string"?"Quick Look: "+title:undefined)},
+      h("div",{className:"apm-ql-head"},
+        icon&&h("span",{className:"apm-ql-icon"},h(Icon,{name:icon,size:18})),
+        h("div",{className:"apm-ql-titles"},h("div",{className:"apm-ql-title"},title),subtitle&&h("div",{className:"apm-ql-sub"},subtitle)),
+        onClose&&h(IconButton,{icon:"x",label:"Close",size:"sm",tip:false,onClick:onClose})),
+      h("div",{className:"apm-ql-body"},children),
+      footer&&h("div",{className:"apm-ql-foot"},footer)));
+});
+
+
+// Rows of facts in a grid: the audit log, trust scores, environment
+// variables, a before and after. The columns come from --apm-table-cols, so
+// the app can change them at each breakpoint; columns sets them inline.
+function Table({head,children,variant="card",hover=false,columns,label,className,style}){
+  return h("div",{className:cx("apm-table",variant==="inset"&&"is-inset",hover&&"is-hover",className),role:label?"table":undefined,"aria-label":label,style:columns?Object.assign({"--apm-table-cols":columns},style):style},
+    head&&h(TableRow,{head:true,role:label?"row":undefined},head.map((x,i)=>h("span",{key:i,role:label?"columnheader":undefined},x))),
+    children);
+}
+
+function TableRow({head=false,tone,onClick,children,className,...rest}){
+  const p=Object.assign({},rest,{className:cx("apm-table-row",head&&"is-head",tone&&"is-"+tone,onClick&&"is-button",className)});
+  if(onClick)return h("button",Object.assign(p,{type:"button",onClick}),children);
+  return h("div",p,children);
+}
+
+
+// A vertical history: a rail with one dot per entry, newest first.
+function Timeline({children,className}){
+  return h("div",{className:cx("apm-timeline",className)},children);
+}
+
+// One entry. With title it is a static line (meta under the title, aside on
+// the right, children under both). With summary it is a row that opens a
+// detail card (children) with actions at its foot.
+function TimelineItem({current=false,title,meta,aside,summary,open=false,onToggle,actions,children,className}){
+  let body;
+  if(summary!=null)body=[
+    h("button",{key:"r",type:"button",className:"apm-tl-row",onClick:onToggle,"aria-expanded":open?"true":"false"},summary),
+    open&&h("div",{key:"d",className:"apm-tl-detail"},children,actions&&h("div",{className:"apm-tl-actions"},actions))];
+  else body=h("div",{className:"apm-tl-entry"},
+    h("div",{className:"apm-tl-text"},title!=null&&h("b",null,title),meta!=null&&h("span",null,meta),children),aside);
+  return h("div",{className:cx("apm-tl-item",current&&"is-current",open&&"is-open",className)},
+    h("span",{className:"apm-tl-rail","aria-hidden":true},h("i")),
+    h("div",{className:"apm-tl-body"},body));
+}
+
+// One changed field: its name, the old value struck through, the new value.
+function DiffRow({label,from,to,className}){
+  return h("div",{className:cx("apm-diff",className)},h("span",{className:"apm-diff-k"},label),
+    h("span",{className:"apm-diff-old"},from),h(Icon,{name:"arrow-right",size:12}),h("span",{className:"apm-diff-new"},to));
+}
+
+
+// A short value in running text: a file name, a command word, what to type.
+function Code({children,className}){
+  return h("code",{className:cx("apm-code",className)},children);
+}
+
+// A small rounded token: a space or tag that can be removed (onRemove), a
+// fixed one that cannot (fixed), or a dashed suggestion to add (onAdd).
+function Tag({children,icon,onRemove,removeLabel,onAdd,fixed=false,className}){
+  if(onAdd)return h("button",{type:"button",className:cx("apm-tag","is-add",className),onClick:onAdd},h(Icon,{name:icon||"plus",size:12}),children);
+  return h("span",{className:cx("apm-tag",fixed&&"is-fixed",className)},icon&&h(Icon,{name:icon,size:13}),children,
+    onRemove&&!fixed&&h("button",{type:"button","aria-label":removeLabel||"Remove "+(typeof children==="string"?children:""),onClick:onRemove},h(Icon,{name:"x",size:12})));
+}
+
+// Picks one of a few colors by index: a row of swatches, or with popover a
+// button showing the current color that opens them.
+function ColorPicker({colors=[],value,onChange,label="Color",popover=false,disabled=false,className}){
+  const [open,setOpen]=useState(false);
+  const ref=useRef(null);
+  useEffect(()=>{
+    if(!open)return;
+    const d=(e)=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);};
+    const k=(e)=>{if(e.key==="Escape")setOpen(false);};
+    document.addEventListener("mousedown",d);document.addEventListener("keydown",k);
+    return()=>{document.removeEventListener("mousedown",d);document.removeEventListener("keydown",k);};
+  },[open]);
+  const swatches=h("div",{className:popover?"apm-cpick-pop":cx("apm-cpick-row",className),role:"radiogroup","aria-label":label},
+    colors.map((c,i)=>h("button",{key:i,type:"button",role:"radio","aria-checked":value===i?"true":"false",className:cx("apm-cpick-sw",value===i&&"is-on"),style:{background:c},"aria-label":label+" "+(i+1),disabled,onClick:()=>{onChange&&onChange(i);setOpen(false);}})));
+  if(!popover)return swatches;
+  return h("span",{className:cx("apm-cpick",className),ref},
+    h("button",{type:"button",className:"apm-cpick-btn",disabled,"aria-label":label,"aria-expanded":open?"true":"false",onClick:()=>setOpen(!open)},h("i",{className:"apm-cpick-dot",style:{background:colors[value]}})),
+    open&&swatches);
+}
+
+const APM={Icon,Mark,Spinner,Kbd,Command,Button,IconButton,Tooltip,Input,PasswordInput,SearchField,Select,Textarea,Checkbox,Switch,SegmentedControl,setNativeSegments,Tabs,Slider,Badge,ItemIcon,Avatar,NavItem,ItemRow,FieldGroup,SecretField,SettingRow,TotpCode,Colorized,StrengthMeter,Progress,Callout,EmptyState,Toast,Dialog,Menu,MenuList,CommandMenu,FileDrop,Stepper,StatGroup,CompareTable,ChoiceGroup,ChoiceTile,ReviewRow,Hint,PageHeader,Card,KeyValueList,KeyValue,Status,Chip,CodeBlock,StepList,Meter,TouchIdGlyph,ApprovalSheet,Drawer,Severity,FindingRow,FixStep,ProblemList,ProblemRow,EventRow,Sparkline,QRCode,ApprovalWords,DeviceRow,SyncStatus,SyncProgress,Overline,ToastHost,OtpInput,AuthFrame,AuthHead,AuthCard,AuthLink,Divider,KeyDerivation,TouchIdButton,Wizard,Generator,PaneBar,Breadcrumbs,ItemHero,Identifier,MetaLine,SectionHeading,ListHeader,ListGroup,SelectionBar,SideNav,SideNavGroup,QuickLook,Table,TableRow,Timeline,TimelineItem,DiffRow,Code,Tag,ColorPicker,icons:Object.keys(ICONS),totp,copyText,qr,platformInfo,syncProgressText,initials};
 window.APM=Object.assign(window.APM||{},APM);
 })();

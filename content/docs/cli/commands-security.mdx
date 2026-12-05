@@ -1,14 +1,14 @@
 ---
 title: "Commands: security, history and maintenance"
-description: Reference for pm auth, policy, loaded, watchtower, cleanup, logs and lgit.
+description: Reference for pm auth, watchtower, cleanup, logs and lgit.
 order: 22
 sidebarTitle: Security and history
 group: Command reference
 ---
 
-Commands for the master password and recovery, password policies, security reports, the logs and the vault's snapshot history. Every command also takes the [global flags](/docs/cli/commands#global-flags). Guides: [Recovery](/docs/cli/recovery), [Policies](/docs/cli/policies), [Watchtower and audit](/docs/cli/watchtower), [History and undo](/docs/cli/history).
+Commands for the master password and recovery, security reports, the logs and the vault's snapshot history. Every command also takes the [global flags](/docs/cli/commands#global-flags). Guides: [Recovery](/docs/cli/recovery), [Watchtower and audit](/docs/cli/watchtower), [History and undo](/docs/cli/history).
 
-Commands marked **Needs write access** refuse to run in a read-only session. Some others that change the vault don't check yet, including `pm auth change`, `pm auth email`, `pm auth reset`, `pm auth alerts`, `pm auth level`, `pm policy load` and `pm policy clear`. See [Known limitations](/docs/security/threat-model#known-limitations).
+Commands marked **Needs write access** refuse to run in a read-only session. Some others that change the vault don't check yet, including `pm auth change`, `pm auth email`, `pm auth reset`, `pm auth alerts` and `pm auth level`. See [Known limitations](/docs/security/threat-model#known-limitations).
 
 ## Master password
 
@@ -218,46 +218,6 @@ pm auth level [1-3]
 ```
 
 `1` critical events only, `2` also settings changes, `3` also item changes and exports. Without an argument, prints the current level. A vault that never had a level set shows `0`, which works like `1`.
-
-</Command>
-
-## Policies
-
-<Command name="pm policy load" summary="Activate a password policy">
-
-```sh
-pm policy load <name>
-```
-
-Reads the `.yaml` and `.yml` files in the `policies` folder next to the vault and activates the one whose `name` field equals `name`. The policy is copied into the vault. See [Password policies](/docs/cli/policies).
-
-</Command>
-
-<Command name="pm policy show" summary="Show the active policy">
-
-```sh
-pm policy show
-```
-
-Prints the policy's name, minimum length and uppercase, number and symbol requirements, or `No active policy.`
-
-</Command>
-
-<Command name="pm policy clear" summary="Stop enforcing a policy">
-
-```sh
-pm policy clear
-```
-
-</Command>
-
-<Command name="pm loaded" summary="Show the policies pm can see">
-
-```sh
-pm loaded
-```
-
-Lists the policy names in the vault's `policies` folder, or `(none)` with the folder's path when it holds none. Doesn't need the vault unlocked.
 
 </Command>
 

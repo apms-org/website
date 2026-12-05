@@ -133,6 +133,8 @@ After the import, an Authenticator item moves inside a login when exactly one lo
 | **CSV** | `.csv` | A passwords CSV from Chrome, Edge, Brave, Firefox or Safari, or any CSV with name, url, username and password columns |
 | **Text with otpauth:// links** | `.txt` | One `otpauth://` link per line, as authenticator apps export them, or an APM text export |
 
+Bitwarden and 1Password identities come in as **Identity** items, with the name, email, phone, company, address lines, city, state, postal code and country each in its own field. Bitwarden's third address line joins line 2. From 1Password the job title, birth date and first phone come along too. Other values, such as a second phone, go in a secure note named after the item, such as "Home notes". A Bitwarden identity's SSN, passport or license number becomes a government ID of its own. A Credential Exchange file from another app imports its person names and addresses as an **Identity** too; a second address on the same item goes in the companion note.
+
 ## When a file will not open
 
 | Message | What to do |
@@ -183,7 +185,8 @@ Every format except APM rearranges some data:
 
 - A login's two-factor code becomes a separate authenticator entry. Bitwarden puts it back inside the login.
 - A login's custom fields are added to its notes as "Label: value" lines.
-- Bitwarden keeps logins, secure notes, cards, contacts (as identities) and SSH keys as themselves, and puts spaces in folders. Every other type, such as a Wi-Fi network or an API key, becomes a secure note.
+- Bitwarden keeps logins, secure notes, cards, identities, contacts (as identities) and SSH keys as themselves, and puts spaces in folders. An identity's job title and date of birth, which Bitwarden has no place for, go in custom fields named **Job title** and **Date of birth** (hidden); importing the file brings them back. Every other type, such as a Wi-Fi network or an API key, becomes a secure note.
+- Credential Exchange writes an identity as a person name and an address, so other apps can read it.
 - CSV has the columns `name`, `url`, `username`, `password`, `note`, `totp`, `type` and `space`. The two-factor code is written as an `otpauth://` link. A secure note's text goes in the `password` column.
 
 A CSV export of a small vault looks like this:

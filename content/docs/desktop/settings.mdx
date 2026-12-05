@@ -20,25 +20,25 @@ The left column groups the pages. **Find a setting** filters them by name and by
 
 ## Where settings are kept
 
-Most settings are stored inside the encrypted vault, so they follow it to `pm` and to other computers. Appearance settings, sounds and command chips are stored by the app on this computer.
+Most settings are stored inside the encrypted vault, so they follow it to `pm` and to other computers. Appearance settings and command chips are stored by the app on this computer.
 
 | Stored in the vault | Stored by the app on this computer |
 |---|---|
 | Vault name, **Open to**, **Copy on click**, **Confirm before deleting** | Mode and theme, your own themes |
 | Auto-lock rules and **Clear clipboard** | **Density**, **Show sidebar**, **Show pm commands**, **Commit receipts** |
-| Encryption profile, cipher and the active password policy | **Sounds** |
-| **Show website icons** | The page you were on, the selected space and the sort order |
+| Encryption profile and cipher | The page you were on, the selected space and the sort order |
+| **Show website icons** | |
 | Alerts, the alert address and level, **Unusual activity** | |
 | **Require recovery after wrong passwords** | |
 | Watchtower's breach check, dismissed findings, daily scores and activity | |
 | Recovery methods | |
 
-The app keeps its own settings in its data folder: `~/Library/Application Support/APM Desktop` on macOS, `%AppData%\APM Desktop` on Windows and `~/.config/APM Desktop` on Linux. The Touch ID copy of your password is in the macOS Keychain. The `policies` folder and `email.log` sit next to `vault.dat`.
+The app keeps its own settings in its data folder: `~/Library/Application Support/APM Desktop` on macOS, `%AppData%\APM Desktop` on Windows and `~/.config/APM Desktop` on Linux. The Touch ID copy of your password is in the macOS Keychain. `email.log` sits next to `vault.dat`.
 
 Every change to a vault setting is saved as a commit in [History](/docs/desktop/history), with a note such as "Settings changed" or "Settings changed: name".
 
 <Callout type="note" title="In a read-only session">
-Most controls that change the vault are disabled. A few stay clickable, such as **Open to**, **Clear clipboard**, the Touch ID switch, the alert switches and a policy's **Use**. Changing one of those shows "This session is read-only." and nothing is saved.
+Most controls that change the vault are disabled. A few stay clickable, such as **Open to**, **Clear clipboard**, the Touch ID switch and the alert switches. Changing one of those shows "This session is read-only." and nothing is saved.
 </Callout>
 
 ## General
@@ -65,7 +65,6 @@ Most controls that change the vault are disabled. A few stay clickable, such as 
 | **Open to** | **All items** (default), **Favorites**, **Last viewed**, **Authenticator** | What you see after unlocking. **Last viewed** returns to the page you were on, such as Watchtower. |
 | **Copy on click** | On or off (on) | Described as: clicking a secret field copies it instead of selecting the text |
 | **Confirm before deleting** | On or off (on) | Described as: items go to Trash either way, and stay there until you empty it |
-| **Sounds** | On or off (on) | A soft chime when the vault unlocks and locks. Stored on this computer. |
 
 <Callout type="note">
 In APM 12.0.0, **Copy on click** and **Confirm before deleting** are saved with the vault, but the item view always copies on click and always asks before deleting, whatever they are set to.
@@ -84,7 +83,6 @@ In APM 12.0.0, **Copy on click** and **Confirm before deleting** are saved with 
 | **Clipboard** → **Clear clipboard** | **After 10 seconds**, **After 30 seconds** (default), **After 90 seconds** or **Never**. Only clears the clipboard if it still holds what APM copied. |
 | **Encryption profile** | **Standard**, **Hardened** (marked **Recommended**) or **Paranoid**, with each one's parameters and unlock time. A custom profile shows as its own entry. A **Legacy** vault (set from the CLI) shows **Lowers Watchtower score**: Watchtower takes 10 points off for it. **Custom profile…** opens the custom dialog. |
 | **Cipher** | **AES-256-GCM** or **XChaCha20-Poly1305**. The one in use is marked **In use**. The footer shows the full parameters, nonce and salt size, such as "Argon2id · t=3 · 64 MiB · p=2 · AES-256-GCM · 12-byte nonce · 16-byte salt". |
-| **Password policy** | Lists the policy files found in the `policies` folder next to your vault file. (The card's description says "next to pm", but the app reads the folder beside the vault.) Expand one to see its rules. **Use** enforces it, **Clear policy** stops. |
 
 Quitting APM also clears the clipboard if it still holds the last thing APM copied, even when **Clear clipboard** is **Never**.
 
@@ -145,31 +143,6 @@ The **Legacy** profile cannot be picked in the app. If a vault uses it, picking 
 The first time, the knobs start at the **Hardened** values and the name "My profile". After that they start at your current custom profile. The footer estimates the unlock time on this computer, such as "Unlock about 2s on this Mac", and turns amber above 2.5 seconds. **Continue** goes to the re-encrypt step.
 
 The parameters are stored in the vault header, so any copy of `pm` can unlock it. The name is not saved: afterwards, the profile shows as **Custom**. History notes "Re-encrypted with a custom profile". See [encryption profiles](/docs/security/profiles).
-
-### Password policy
-
-A policy is a YAML file with a minimum length, whether it needs an uppercase letter, a number and a symbol, and how often to rotate. Put `.yaml` or `.yml` files in a `policies` folder next to `vault.dat`, for example `~/.apm/policies/strict.yaml`, then reopen Settings:
-
-```yaml title="policies/strict.yaml"
-name: strict
-password_policy:
-  min_length: 14
-  require_uppercase: true
-  require_numbers: true
-  require_symbols: true
-rotation_policy:
-  rotate_every_days: 90
-```
-
-The card lists it as **strict**, "14+ characters · rotate every 90 days". Expand it to see **Minimum length**, **Uppercase letter**, **Number** and **Symbol** (**Required** or **Optional**) and **Rotation**. With no files, the card says "No policy files found. Add YAML files to the policies folder, then reopen Settings." A file APM cannot read as YAML is left out without a message.
-
-Choose **Use**. APM confirms "Enforcing “strict”", the policy shows **Active**, and History notes "Loaded policy strict". The vault keeps its own copy of the rules, so deleting the file later does not stop them. **Clear policy** stops enforcing it ("Policy cleared").
-
-While a policy is active, logins and Wi-Fi passwords must meet it when you add or change them. The password field turns red and lists the rules, for example "Policy “strict” needs 14+ characters, an uppercase letter, a number, a symbol." If a password still gets past the field, saving fails with a message such as "Policy strict: password too short (min 14)" or "Policy strict: password must contain a symbol".
-
-Existing items are checked only when you edit them. Saving any change to a login, even to its notes, fails until its password meets the policy.
-
-The app shows the rotation rule but does not enforce it. Watchtower still flags passwords older than 180 days. Without a policy, any password is accepted, and Watchtower still flags weak ones. See [policies](/docs/reference/policies).
 
 ## Recovery
 
@@ -301,7 +274,6 @@ Alerts are meant to be emails about important events. In this version no email i
 | **Unusual activity** | With **Security alerts** on, the serious events in Watchtower's [Activity](/docs/desktop/watchtower#activity), high and critical ones such as an unlock after 4 or more wrong passwords or an unlock on a new device, also raise an alert. The row says the events "are always recorded in Activity" and that "serious ones also raise a security alert when alerts are on". **Open Activity** goes there. |
 | **Where alerts go** → **Email** | The address to send to. Choose **Save**. It is enabled once the address looks like `name@example.com`, and APM confirms "Alerts will go to" the address. Logs show it masked, as the first letter and the domain (`y****@example.com`). The full address is also stored unencrypted at the start of `vault.dat`, so anyone with a copy of the file, including a backup, can read it. |
 | **What to send** | **Critical only** (Level 1, the default), **Security changes** (Level 2) or **Everything** (Level 3). Needs alerts on. |
-| **Recent alertable events** | The last eight events at your level, marked **Emailed** when alerts are on and **Logged** when they are off. **Emailed** only means alerts were on, not that an email went out. With none, it says "Nothing at this level yet." |
 
 The **What to send** card lists these events for each level:
 
@@ -387,7 +359,7 @@ APM overwrites `vault.dat` once with random bytes, then deletes it. It also:
 - revokes every active ephemeral session on this computer;
 - ends the shared terminal session.
 
-The app then goes back to the Welcome screen. The audit log keeps a **VAULT_DESTROYED** entry. Other files next to the vault, such as `email.log` and the `policies` folder, stay. So does the Touch ID copy of your password in the Keychain: turn Touch ID off first if you want it gone. Copies in backups, such as Time Machine, are not touched either.
+The app then goes back to the Welcome screen. The audit log keeps a **VAULT_DESTROYED** entry. Other files next to the vault, such as `email.log`, stay. So does the Touch ID copy of your password in the Keychain: turn Touch ID off first if you want it gone. Copies in backups, such as Time Machine, are not touched either.
 
 ## About
 

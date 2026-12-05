@@ -29,9 +29,9 @@ On the site's security or account settings, choose the option to add a passkey. 
 
 ### Choose where to save it
 
-Under **Save to**, APM suggests a login already saved for this site, preferring one with the same username the site sent. If there is none, it suggests **New login for** the site, which holds only this passkey, and, if you have spaces, shows a **Space** list for it.
+The sheet shows one card for where the passkey goes. If a login is already saved for this site, that login is the card, preferring one with the same username the site sent. Otherwise the card is a new login named after the site, marked "new login", which holds only this passkey. If you have spaces, a **Space** list next to **Save passkey** picks the space for the new login.
 
-Choose **Change** to pick a different login. A search box appears when you have more than six logins.
+To use another login, choose **Add it to a login you already have** (or **Choose a different login** when the card is an existing login). A search box replaces the card. **New login for** the site comes first, then logins already saved for the site, and any other login appears as you type its name or username. Pick one to go back to the card, or choose **Keep** to leave the choice as it was. **Save passkey** waits until you pick.
 
 ### Save it
 
@@ -72,7 +72,7 @@ APM steps aside and the browser's own passkey flow runs when:
 - You are signing in and your vault has no passkey for the site.
 - The relying party ID does not belong to the page, or the page is not secure.
 
-You can also hand any request to the browser yourself: choose **Use this browser instead** in the create sheet, or **Use another device** in the sign-in sheet. Nothing breaks; APM just steps aside.
+You can also hand any request to the browser yourself: choose the globe button (**Use this browser instead**) at the top of the create sheet, or **Use another device** in the sign-in sheet. Nothing breaks; APM just steps aside.
 
 Closing a sheet with its close button or <Kbd>Esc</Kbd> cancels the request, and the site sees it as cancelled: the page's call fails with `NotAllowedError`, "The operation either timed out or was not allowed." If the site cancels first (for example on a timeout), the sheet closes by itself.
 
@@ -90,9 +90,8 @@ Closing a sheet with its close button or <Kbd>Esc</Kbd> cancels the request, and
 
 ## Manage your passkeys
 
-Passkeys are listed in three places.
+Passkeys are listed in two places.
 
-- **Toolbar popup**: choose **More** (the three dots), then **Passkeys**. Search by site, user name or login. Each passkey's menu has **Rename**, **Open** followed by the login's name, and **Remove**. See [Toolbar popup](/docs/extension/popup#passkeys).
 - **Desktop app**: **Settings**, **Browser extension**, **Saved passkeys**.
 - **Terminal**: `pm get` shows a login's passkeys under **Passkeys**. Press <Kbd>e</Kbd> to edit the login, pick a passkey with the arrow keys, then press <Kbd>↵</Kbd> to rename it or <Kbd>x</Kbd> to remove it, and <Kbd>s</Kbd> to save. `pm` can't create a website passkey or sign in with one.
 

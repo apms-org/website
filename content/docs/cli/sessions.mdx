@@ -20,7 +20,7 @@ Vault unlocked. It locks after 15 minutes idle, 1 hour at most and on sleep.
 
 When there was no session yet, the `Vault unlocked` line appears twice. You get three tries per run. <Kbd>Esc</Kbd> at the prompt cancels the command (`Cancelled.`, exit status 1) and <Kbd>Ctrl</Kbd> <Kbd>C</Kbd> stops it (exit status 130); neither counts as a [failed attempt](#failed-attempts). The password is never shown as you type; see [Keys at prompts](/docs/cli#keys-at-prompts). Any command that needs the vault unlocks it the same way when there is no session, so `pm unlock` is only a way to do it up front.
 
-Some commands never open the vault, so they work with no session and never ask for the password: `pm info`, `pm cinfo`, `pm gen`, `pm lgit log`, `pm loaded`, `pm session list`, `pm extension status`, `pm extension token`, `pm mcp list`, `pm mcp config` and `pm mcp token`. Commands that read or change items, such as `pm get`, `pm totp`, `pm space list`, `pm logs`, `pm watchtower`, `pm profile list` and `pm autolock`, ask for the master password when there is no session. With stdin closed (`< /dev/null`), that prompt fails with `EOF or empty input`.
+Some commands never open the vault, so they work with no session and never ask for the password: `pm info`, `pm cinfo`, `pm gen`, `pm lgit log`, `pm session list`, `pm extension status`, `pm extension token`, `pm mcp list`, `pm mcp config` and `pm mcp token`. Commands that read or change items, such as `pm get`, `pm totp`, `pm space list`, `pm logs`, `pm watchtower`, `pm profile list` and `pm autolock`, ask for the master password when there is no session. With stdin closed (`< /dev/null`), that prompt fails with `EOF or empty input`.
 
 Override the policy for this one session:
 

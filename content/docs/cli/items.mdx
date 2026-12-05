@@ -1,6 +1,6 @@
 ---
 title: Items
-description: Add, search, view, copy, edit and delete the 25 item types from the terminal.
+description: Add, search, view, copy, edit and delete the 26 item types from the terminal.
 order: 4
 group: Guides
 ---
@@ -24,7 +24,7 @@ Password (leave blank to generate):
 Entry saved.
 ```
 
-Leave a login's password blank and `pm` generates a 16-character one. If the active [password policy](/docs/cli/policies) sets a minimum length, a login's password must meet the policy. `pm add` doesn't check the policy for other types.
+Leave a login's password blank and `pm` generates a 16-character one.
 
 ### Item types
 
@@ -55,8 +55,11 @@ Leave a login's password blank and `pm` generates a 16-character one. If the act
 | 23 | Audio | `audio` | Name, file path |
 | 24 | Video | `video` | Name, file path |
 | 25 | Photo | `photo`, `image`, `picture` | Name, file path |
+| 26 | Identity | `identity` | Name (such as Home or Work), first, middle and last name, email, phone, company, job title, address lines 1 and 2, city, state or region, postal code, country, date of birth (`YYYY-MM-DD`; anything else is refused) |
 
-Most types need a unique name within a space: adding a second login called `GitHub` to the same space fails with `account already exists in this space`. Medical records, travel documents, contacts, cloud credentials, Kubernetes secrets, Docker registries, SSH configs, CI/CD secrets, software licenses and legal contracts aren't checked, so `pm add` can create two with the same name.
+Most types need a unique name within a space: adding a second login called `GitHub` to the same space fails with `account already exists in this space`. Medical records, travel documents, contacts, cloud credentials, Kubernetes secrets, Docker registries, SSH configs, CI/CD secrets, software licenses and legal contracts aren't checked, so `pm add` can create two with the same name. Identities are checked: a second **Home** in the same space fails with `an item with that name already exists in this space`.
+
+`pm get` shows an identity's fields in the order above and hides its date of birth like a password; `--show-pass` reveals it.
 
 ### Multi-line values
 
@@ -229,7 +232,7 @@ On a custom field or a passkey row, <Kbd>x</Kbd> removes it. **+ Add custom fiel
 | <Kbd>Esc</Kbd> or <Kbd>q</Kbd> | Leave. With unsaved changes, `pm` asks "Save your 2 changes to GitHub?": <Kbd>y</Kbd> saves, <Kbd>n</Kbd> discards ("Discarded your changes."), <Kbd>Esc</Kbd> keeps editing |
 | <Kbd>Ctrl</Kbd> <Kbd>C</Kbd> | Stops `pm` at once with status 130. Unsaved changes are lost |
 
-Saving applies the same rules as the desktop app: your password policy, favorites and version history. Renaming an item to a name that already exists in the space fails. If the save fails, the editor stays open and shows why, for example `Not saved: …`. Editing needs an interactive terminal ("Editing needs an interactive terminal.") and a vault that isn't read-only ("Vault is READ-ONLY.").
+Saving applies the same rules as the desktop app: favorites and version history. Renaming an item to a name that already exists in the space fails. If the save fails, the editor stays open and shows why, for example `Not saved: …`. Editing needs an interactive terminal ("Editing needs an interactive terminal.") and a vault that isn't read-only ("Vault is READ-ONLY.").
 
 ## Delete an item
 

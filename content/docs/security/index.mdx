@@ -40,9 +40,9 @@ The exact byte layout is in [Vault format](/docs/security/vault-format).
 
 | Encrypted (inside the body) | In the clear (header or local files) |
 |---|---|
-| All 25 item types and every field on them | The profile: KDF settings, cipher, salt and nonce lengths |
+| All 26 item types and every field on them | The profile: KDF settings, cipher, salt and nonce lengths |
 | Item history, Trash and favorites | The recovery block: hashes, the wrapped data key, a masked recovery email |
-| Spaces, password policy and app settings, including auto-lock | The alert email address, if you set one |
+| Spaces and app settings, including auto-lock | The alert email address, if you set one |
 | Your full recovery email address | The audit log and lgit history index in your config folder |
 | | Site names the desktop app looks up favicons for (sent to those sites) |
 

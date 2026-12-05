@@ -328,7 +328,7 @@ pm watchtower activity
 | **Claude read a privileged secret for the first time** | high | An assistant read an item marked admin, root or critical for the first time |
 | **Audit log was changed** | critical | An audit log entry doesn't match its signature or chain, so entries may have been edited or removed |
 | **Vault changed outside APM** | medium | The desktop app saw the vault file change while unlocked, with no APM save to explain it |
-| **Security alerts turned off**, **Encryption profile weakened**, **Password policy removed**, **Touch ID turned on** | medium | A security setting changed for the worse since APM last looked |
+| **Security alerts turned off**, **Encryption profile weakened**, **Touch ID turned on** | medium | A security setting changed for the worse since APM last looked |
 | **Account recovery changed** | high | Recovery codes, the recovery key, passkey or email changed |
 
 After an unlock, `pm` says when there were wrong passwords and how many events wait for review:

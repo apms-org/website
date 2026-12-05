@@ -1,6 +1,6 @@
 ---
 title: Items
-description: The 25 item types, creating and editing items, fields, files, favorites, versions, Trash and Quick Look.
+description: The 26 item types, creating and editing items, fields, files, favorites, versions, Trash and Quick Look.
 order: 4
 group: Using the app
 ---
@@ -11,7 +11,7 @@ Shortcuts on this page use Mac keys. On Windows and Linux, press <Kbd>Ctrl</Kbd>
 
 ## Item types
 
-APM has 25 types in four groups. A field marked with `*` is required. The **main secret** is what <Kbd>⇧</Kbd><Kbd>⌘</Kbd><Kbd>C</Kbd> and **Copy Password** copy for that type. The **ID** is the type's name in an item's identifier, such as `Default:password:GitHub`.
+APM has 26 types in four groups. A field marked with `*` is required. The **main secret** is what <Kbd>⇧</Kbd><Kbd>⌘</Kbd><Kbd>C</Kbd> and **Copy Password** copy for that type. The **ID** is the type's name in an item's identifier, such as `Default:password:GitHub`.
 
 ### Identity and personal
 
@@ -25,6 +25,7 @@ APM has 25 types in four groups. A field marked with `*` is required. The **main
 | **Medical record** | `medical` | Name\*, Insurance ID, Prescriptions, Allergies | Insurance ID |
 | **Travel** | `travel` | Name\*, Ticket number, Booking code, Loyalty program | Booking code |
 | **Contact** | `contact` | Name\*, Phone, Email, Address, Emergency contact | Phone |
+| **Identity** | `identity` | Name\*, First name, Middle name, Last name, Email, Phone, Company, Job title, Address line 1, Address line 2, City, State or region, Postal code, Country, Date of birth | Email |
 | **Recovery codes** | `recovery` | Service\*, Codes\* | Codes |
 
 ### Developer and infrastructure
@@ -66,7 +67,9 @@ Choices for select fields. A new item starts on the first choice:
 
 A new **SSH host** starts with **Port** set to 22.
 
-Under each name, the list shows a short subtitle. For a login it is the username, or the website when there is no username. An Authenticator item shows "6 digits · 30s", a recovery code list shows how many codes it has and how many are unused, such as "10 codes · 8 unused", a card shows its kind and last four digits, such as "Card ···· 4242", and a file item shows the file's name and size.
+An **Identity** holds one set of your details for filling address and contact forms. Make one for each set you use, such as **Home** and **Work**; the name is the label you pick it by, not your own name. **Date of birth** is hidden like a password until you reveal it. To set it, pick the year, month and day in the calendar, which opens on the years and stops at today, or type a date such as "March 31, 1990". Copying it copies `YYYY-MM-DD`. Identities list under **Identities**; government IDs list under **Government IDs**. The browser extension doesn't fill identities yet.
+
+Under each name, the list shows a short subtitle. For a login it is the username, or the website when there is no username. An Authenticator item shows "6 digits · 30s", a recovery code list shows how many codes it has and how many are unused, such as "10 codes · 8 unused", a card shows its kind and last four digits, such as "Card ···· 4242", an identity shows the first and last name and the city, such as "Ada Lovelace · London", and a file item shows the file's name and size.
 
 <Callout type="note" title="Emergency contact">
 The **Emergency contact** checkbox says the contact is "Shown first in Contacts and on the lock screen card." APM does neither. The flag only shows on the item, as **Emergency contact: Yes**.
@@ -85,7 +88,7 @@ Start a new item in any of these ways:
 
 ### Pick a type
 
-The **New item** picker ("Choose what you are saving. Each type has its own fields.") groups the 25 types by category, each with a one-line description. Type in **Search 25 types** to narrow it down. It matches the type's name and description, so "card" finds **Card or account**. If nothing matches, it says **No type matches** your text and suggests "Try Login, Card, SSH key or Note."
+The **New item** picker ("Choose what you are saving. Each type has its own fields.") groups the 26 types by category, each with a one-line description. Type in **Search 26 types** to narrow it down. It matches the type's name and description, so "card" finds **Card or account**. If nothing matches, it says **No type matches** your text and suggests "Try Login, Card, SSH key or Note."
 
 ### Fill in the fields
 
@@ -105,7 +108,6 @@ APM checks a few things before it saves:
 
 - Every required field is filled in.
 - For an **Authenticator** item, the setup key is valid base32 (A to Z and 2 to 7). Paste an `otpauth://` link instead and APM takes the key from it, and fills in **Name** from the issuer if it is empty.
-- If a [password policy](/docs/desktop/settings#password-policy) is active, a login or Wi-Fi password must meet it. The field shows what the policy needs as you type.
 - No other item of the same type in that space has the same name. Names are compared without regard to case or spaces at either end, so "GitHub" and "github " clash.
 
 ### When APM will not save
@@ -119,13 +121,9 @@ The message appears above the dialog's buttons, or above the help line when you 
 | "That two-factor setup key is not valid. Paste the key or the otpauth:// link the site shows." | You are editing a login, and its **Two-factor code** has characters other than A to Z and 2 to 7 once spaces and dashes are removed |
 | "The setup key is not valid base32" | The same problem, in a new login's **Two-factor code** |
 | "It uses 8-digit codes. APM generates 6-digit codes" | A new login's `otpauth://` link asks for codes APM cannot make. See [Codes APM cannot make](/docs/desktop/authenticator#codes-apm-cannot-make) |
-| "Policy “team-standard” needs passwords of at least 14 characters." | The active policy's minimum length. Make the password longer, or use **Generate** |
-| "Policy team-standard: password must contain an uppercase letter" | The active policy's other rules: an uppercase letter, a number or a symbol. The field's hint lists every rule, for example "Policy “team-standard” needs 14+ characters, an uppercase letter, a number, a symbol." |
 | "An item called GitHub already exists in this space." | Rename the new item, or pick another space |
 | "Another item with that name already exists in that space." | The same clash, when you rename an item or change its **Space** in the editor. **Move to space…** says "Items with the same name already exist there:" and the names |
 | "Files over 50 MB make the vault slow to open. Keep large files outside the vault." | Choose a smaller file |
-
-The policy is checked whenever you save a login or Wi-Fi network, not only when you change its password. A login saved before the policy was turned on cannot be edited until its password meets the policy too.
 
 <Callout type="warning" title="Files are copied, not moved">
 For a **Document**, **Photo**, **Audio** or **Video** item, APM encrypts a copy of the file into the vault. The original stays on disk until you delete it yourself. Files over 50 MB are refused, because they make the vault slow to open. Drop a file on the field or click it to choose one. Once a file is chosen, the field shows its size and "click to replace".
@@ -198,7 +196,7 @@ The pane switches to **Editing**. Change the name at the top, any field, or the 
 
 In the editor, password fields show the password in plain text, in a monospaced font, so you can check what you typed. Hidden custom fields stay masked.
 
-Saving keeps the old values as a version you can restore. Changing an item's main secret also resets its **Last rotated** date, which the trust score uses. Contacts, Kubernetes items and legal contracts are the exception: their **Last rotated** date stays as it was.
+Saving keeps the old values as a version you can restore. Changing an item's main secret also resets its **Last rotated** date, which the trust score uses. Contacts, identities, Kubernetes items and legal contracts are the exception: their **Last rotated** date stays as it was.
 
 <Callout type="warning" title="Save before you click away">
 Only **Cancel** and <Kbd>Esc</Kbd> ask before throwing changes away. If you click another item in the list, or a place in the sidebar, while you are editing, the editor closes and your unsaved changes are lost.

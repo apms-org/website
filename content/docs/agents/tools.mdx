@@ -98,7 +98,7 @@ Vault Content Overview:
 - Halden-5G
 ```
 
-Section names: Passwords (logins), TOTP, Secure Notes, API Keys, SSH Keys, WiFi Credentials, Recovery Codes, Certificates, Banking Items, Documents, Medical Records, Travel Documents, Gov IDs, Contacts, Cloud Credentials, K8s Secrets, Docker Registries, SSH Configs, CI/CD Secrets, Licenses, Contracts, Tokens, Audio Files, Video Files, Photo Files.
+Section names: Passwords (logins), TOTP, Secure Notes, API Keys, SSH Keys, WiFi Credentials, Recovery Codes, Certificates, Banking Items, Documents, Medical Records, Travel Documents, Gov IDs, Contacts, Identities, Cloud Credentials, K8s Secrets, Docker Registries, SSH Configs, CI/CD Secrets, Licenses, Contracts, Tokens, Audio Files, Video Files, Photo Files.
 
 </Command>
 
@@ -110,7 +110,7 @@ Section names: Passwords (logins), TOTP, Secure Notes, API Keys, SSH Keys, WiFi 
 |----------|------|----------|-------------|
 | `query` | string | yes | Text to look for. Case-insensitive, matched against each item as JSON: every field value, secret fields included, and the field names too, so `password` matches every login. |
 
-Searches logins, authenticator items, secure notes, API keys, SSH keys, Wi-Fi networks, recovery codes, cards and accounts, government IDs, medical records, travel, documents, contacts, tokens, audio, video and photos. It does not search certificates, cloud credentials, Kubernetes, Docker registries, SSH hosts, CI/CD secrets, software licenses or legal contracts.
+Searches logins, authenticator items, secure notes, API keys, SSH keys, Wi-Fi networks, recovery codes, cards and accounts, government IDs, medical records, travel, documents, contacts, identities, tokens, audio, video and photos. It does not search certificates, cloud credentials, Kubernetes, Docker registries, SSH hosts, CI/CD secrets, software licenses or legal contracts.
 
 ```json title="Call"
 { "name": "search_vault", "arguments": { "query": "github" } }
@@ -149,7 +149,7 @@ Each match is one line: the type in brackets, then the item's field values in or
 Data for Password 'GitHub' encrypted at /var/folders/7k/x1b2/T/apm_mcp_2841977315.enc. Reference: 4be1c2...9f07. Use decrypt_entry to view.
 ```
 
-`category` is compared, ignoring case, as a substring in either direction with these type names: `Password`, `TOTP`, `Secure Note`, `API Key`, `SSH Key`, `WiFi`, `Recovery Code`, `Certificate`, `Banking`, `Document`, `Medical Record`, `Travel`, `Gov ID`, `Contact`, `Cloud`, `K8s Secret`, `Docker`, `SSH Config`, `CI/CD`, `License`, `Contract`, `Token`, `Audio`, `Video`, `Photo`. Use spaces, not underscores: `api key` and `recovery` match, `api_key` and `recovery_code` don't.
+`category` is compared, ignoring case, as a substring in either direction with these type names: `Password`, `TOTP`, `Secure Note`, `API Key`, `SSH Key`, `WiFi`, `Recovery Code`, `Certificate`, `Banking`, `Document`, `Medical Record`, `Travel`, `Gov ID`, `Contact`, `Identity`, `Cloud`, `K8s Secret`, `Docker`, `SSH Config`, `CI/CD`, `License`, `Contract`, `Token`, `Audio`, `Video`, `Photo`. Use spaces, not underscores: `api key` and `recovery` match, `api_key` and `recovery_code` don't.
 
 The name each type is found by: the account for logins and authenticator items, the SSID for Wi-Fi, the service for recovery codes, the label for certificates, cards and accounts, medical records, travel and cloud credentials, the product name for licenses, the alias for SSH hosts, the holder's name for government IDs, and the name for everything else.
 
@@ -233,7 +233,7 @@ The three item tools below never write to the vault. Each call queues a pending 
 
 | `type` | Arguments used | Notes |
 |--------|----------------|-------|
-| `password` | `name`, `username`, `password` | A login. The vault's password policy applies. |
+| `password` | `name`, `username`, `password` | A login. |
 | `totp` | `name`, `secret` | An authenticator item; `secret` is the base32 key. |
 | `note` | `name`, `content` | A secure note. |
 | `token` | `name`, `token_val`, `token_type` | |
@@ -247,6 +247,7 @@ The three item tools below never write to the vault. Each call queues a pending 
 | `medical` | `label`, `insurance_id`, `prescriptions`, `allergies` | |
 | `travel` | `label`, `ticket_number`, `booking_code`, `loyalty` | |
 | `contact` | `name`, `phone`, `email`, `address`, `emergency` | `emergency` is a boolean. |
+| `identity` | `name`, `first_name`, `middle_name`, `last_name`, `email`, `phone`, `company`, `job_title`, `address1`, `address2`, `city`, `state`, `postal_code`, `country`, `birth_date` | `name` labels the set, such as `Home`. `birth_date` is `YYYY-MM-DD` and is masked in the approval. |
 | `cloud` | `label`, `access_key`, `secret_key`, `region`, `account_id`, `role`, `expiry` | |
 | `k8s_secret` | `name`, `cluster_url`, `namespace`, `expiry` | |
 | `docker` | `name`, `registry_url`, `username`, `token_val` | |
@@ -279,7 +280,7 @@ Waiting for approval: Add api_key entry 'Postmark server token' in space 'work'
 Request tx_3f9c0a7d21be5e8c94a1d6f0 expires at 2026-10-05T14:30:00+05:30. The user approves or rejects it in the APM app (Settings > AI access). Nothing changes until they approve. Call tx_list to see whether it was approved.
 ```
 
-The item is added when you approve, with the arguments of this call. If the vault refuses it then, the app shows the reason, for example `Could not apply the request: account already exists in this space`, a password policy message such as `Could not apply the request: password too short (min 16)`, or `Could not apply the request: unsupported entry type "..."`.
+The item is added when you approve, with the arguments of this call. If the vault refuses it then, the app shows the reason, for example `Could not apply the request: account already exists in this space` or `Could not apply the request: unsupported entry type "..."`.
 
 </Command>
 
@@ -297,7 +298,7 @@ The item is added when you approve, with the arguments of this call. If the vaul
 | `content` | string | no | New note text (`note` type). |
 | `space` | string | no | The space the item is in. Leave it out, or pass `default`, for the default space. |
 
-Fields you leave out or send empty keep their current value. The vault's password policy is not checked on edits.
+Fields you leave out or send empty keep their current value.
 
 ```json title="Call"
 {

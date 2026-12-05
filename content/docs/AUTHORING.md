@@ -12,7 +12,7 @@ Every page is an `.mdx` file under `content/docs/<section>/`. The URL is `/docs/
 | `extension`       | Browser extension| The Chrome extension: pairing, autofill, saving, passkeys |
 | `agents`          | AI agents (MCP)  | The MCP server, client setup, scopes, tool reference |
 | `security`        | Security         | Encryption, vault format, profiles, recovery, threat model |
-| `reference`       | Reference        | Env vars, file locations, policies, FAQ, glossary |
+| `reference`       | Reference        | Env vars, file locations, FAQ, glossary |
 
 Each section folder has a `_section.json`: `{ "title": "Desktop app", "order": 2, "icon": "monitor" }` (icon is a lucide name, kebab-case).
 

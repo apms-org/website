@@ -102,9 +102,9 @@ The body is the whole vault as JSON. Everything you store is in here:
 
 | Group | Includes |
 |---|---|
-| Items | Logins (with URLs, passkeys, custom fields and TOTP secrets), authenticator codes, notes, API keys, SSH keys and hosts, Wi-Fi, cards and accounts, IDs, medical and travel records, contacts, cloud, Kubernetes, Docker and CI/CD secrets, certificates, licenses, contracts, recovery codes, documents, photos, audio and video |
+| Items | Logins (with URLs, passkeys, custom fields and TOTP secrets), authenticator codes, notes, API keys, SSH keys and hosts, Wi-Fi, cards and accounts, IDs, medical and travel records, contacts, identities, cloud, Kubernetes, Docker and CI/CD secrets, certificates, licenses, contracts, recovery codes, documents, photos, audio and video |
 | History | Per-item history, Trash and favorites |
-| Organization | Spaces, the current space and the active password policy |
+| Organization | Spaces and the current space |
 | Settings | Desktop app settings, including the [auto-lock policy](/docs/security/sessions-and-locking#auto-lock) and clipboard timeout |
 | Recovery | Your full recovery email, a copy of the data key, and copies of the recovery key hash, recovery slot and salt, code, trustee and passkey fields above, and of `lockout_after`. `email_hint` and `obfuscated_key` are not copied here. |
 | Watchtower | Dismissed findings, a score per day, breach-check results, unusual-activity events and what they are compared against |
@@ -120,9 +120,10 @@ For tool authors, these are the top-level keys of the body JSON. Keys with nothi
 | `totp_entries`, `totp_order`, `totp_domain_links` | Authenticator items, their order, and the sites linked to each |
 | `tokens`, `secure_notes`, `api_keys`, `ssh_keys`, `wifi_credentials`, `recovery_codes` | Tokens, notes, API keys, SSH keys, Wi-Fi networks and recovery-code items |
 | `certificates`, `banking_items`, `documents`, `audio_files`, `video_files`, `photo_files` | Certificates, cards and accounts, and files, with their contents |
-| `gov_ids`, `medical_records`, `travel_docs`, `contacts` | Identity, medical, travel and contact records |
+| `gov_ids`, `medical_records`, `travel_docs`, `contacts` | Government ID, medical, travel and contact records |
+| `identities` | Identities: name, email, phone, company, address and date of birth for filling forms. Left out when there are none |
 | `cloud_credentials_items`, `k8s_secrets`, `docker_registries`, `ssh_configs`, `cicd_secrets`, `software_licenses`, `legal_contracts` | Cloud, Kubernetes, Docker, SSH host, CI/CD, license and contract items |
-| `spaces`, `current_space`, `active_policy` | Spaces, the current space and the active password policy |
+| `spaces`, `current_space` | Spaces and the current space |
 | `desktop` | The desktop app's state: vault name, favorites, Trash, item versions, settings (including auto-lock), space colors and the MCP switch |
 | `history` | A hash-chained, signed log of changes to items |
 | `secret_telemetry` | Per-item trust data: when it was created, changed, last read and rotated, how often it was read and by whom, its privilege, and whether it is marked exposed |
@@ -140,7 +141,15 @@ A few item types write their space under `"Space"` with a capital S instead of `
 
 The header version (`4`) describes the layout. The `format_revision` inside the body describes the data. When a newer `pm` adds data an older one would drop, it raises the revision. An older `pm` then opens that vault read-only and refuses to save it, with `This vault was updated by a newer version of pm. Update pm to edit it.` Update `pm` and the desktop app together to avoid this.
 
-The current revision is `2`, which added the `watchtower` data and `lockout_after`. A `pm` that writes revision `1` opens a vault saved by this one read-only.
+A vault is stamped with the lowest revision its data needs, so an older `pm` keeps editing it for as long as it safely can:
+
+| Revision | Stamped when | Added |
+|---|---|---|
+| `2` | Always, at least | The `watchtower` data and `lockout_after` |
+| `3` | The vault has an APM Sync account | Item ids, tombstones and the `sync` block |
+| `4` | The vault holds at least one identity | `identities` |
+
+A `pm` that knows only revision 3 opens a vault with identities read-only, so it can't save the vault without them. Delete the last identity and the next save drops back to revision 3 or 2. An identity in the Trash doesn't raise the revision: older versions keep Trash entries as they are.
 
 Vaults saved by earlier versions can also hold `failed_attempts`, `emergency_mode`, `decoy_mode` and `decoy_session_count`. Current versions ignore them and leave them out on the next save.
 

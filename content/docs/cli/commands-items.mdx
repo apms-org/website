@@ -18,7 +18,7 @@ pm add [type]
 
 Without `type`, shows a category menu and then a type menu. `type` is a name or number from the [item types table](/docs/cli/items#item-types), for example `password`, `totp`, `note`, `apikey`, `ssh`, `wifi`, `cert`, `bank`, `doc`, `govid`, `k8s`, `docker`, `sshconfig`, `cicd`, `license`, `legal`, `photo`. Case, spaces, `-` and `_` are ignored. Then asks for the type's fields. Needs write access.
 
-A blank login password is replaced with a generated 16-character one. An active [password policy](/docs/cli/policies) applies to login passwords, and only when the policy sets a minimum length. `pm add` checks no other item type, and edits in `pm get` and imports aren't checked.
+A blank login password is replaced with a generated 16-character one.
 
 ```sh
 pm add

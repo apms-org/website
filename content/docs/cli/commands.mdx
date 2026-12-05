@@ -85,10 +85,6 @@ This is the complete list of `pm` 12.0.0 commands, checked against the source. E
 | [`pm auth touchid remove`](/docs/cli/commands-security#pm-auth-touchid-remove) | Remove the Keychain item |
 | [`pm auth alerts`](/docs/cli/commands-security#pm-auth-alerts) | Turn security alerts on or off |
 | [`pm auth level`](/docs/cli/commands-security#pm-auth-level) | Set the alert level |
-| [`pm policy load`](/docs/cli/commands-security#pm-policy-load) | Activate a password policy |
-| [`pm policy show`](/docs/cli/commands-security#pm-policy-show) | Show the active policy |
-| [`pm policy clear`](/docs/cli/commands-security#pm-policy-clear) | Stop enforcing |
-| [`pm loaded`](/docs/cli/commands-security#pm-loaded) | Show available policies |
 | [`pm watchtower`](/docs/cli/commands-security#pm-watchtower) | Score the vault and list what to fix |
 | [`pm watchtower ignore`](/docs/cli/commands-security#pm-watchtower-ignore) | Dismiss a finding |
 | [`pm watchtower restore`](/docs/cli/commands-security#pm-watchtower-restore) | Bring a dismissed finding back |
@@ -155,7 +151,7 @@ Older guides, scripts and the previous documentation site use commands that no l
 | `pm import … --decrypt` | `-p`, `--password`. `pm` asks for the password when a file needs one |
 | `pm export json\|csv\|txt` | [`pm export --format apm\|cxf\|bitwarden\|csv\|txt`](/docs/cli/commands-items#pm-export). The command takes no positional arguments |
 | `pm export … --no-password` | `--without-password` |
-| `pm policy load ./policies/` | [`pm policy load <name>`](/docs/cli/commands-security#pm-policy-load). Loads one policy by its `name` from the `policies` folder next to the vault |
+| `pm policy …` (`load`, `show`, `clear`), `pm loaded` | Removed. APM no longer has password policies. A vault with an active policy still opens and drops it on its next save; a `policies` folder next to the vault is ignored and can be deleted |
 | `pm completion` | Not available. `pm` has no shell completion |
 | `pm-team dept info`, `pm-team user role` | `pm-team dept list` and `pm-team user promote`. See [Team edition](/docs/cli/team-edition) |
 | `pm-team init "<org>"` | `pm-team init <org> <admin-username>` |

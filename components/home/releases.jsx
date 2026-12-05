@@ -95,7 +95,7 @@ function Release({ r, product, latest, i }) {
         </div>
         <footer className="rl-card-foot">
           <A.Button size="sm" iconRight="arrow-up-right" href={"https://github.com/" + repo + "/releases/tag/" + (r.tag || "v" + r.version)} target="_blank" rel="noreferrer">View on GitHub</A.Button>
-          <A.IconButton icon={copied ? "check" : "link"} tone={copied ? "success" : undefined} label={copied ? "Link copied" : "Copy link to this release"} onClick={copy} />
+          <A.IconButton icon={copied ? "check" : "link-2"} tone={copied ? "success" : undefined} label={copied ? "Link copied" : "Copy link to this release"} onClick={copy} />
         </footer>
       </article>
     </li>
