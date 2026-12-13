@@ -13,7 +13,7 @@ APM for Chrome is not listed on the Chrome Web Store. You build it from its sour
 You need:
 
 - A Chromium browser, version 116 or later: Chrome, Edge, Brave, Arc, Vivaldi or Chromium.
-- [Node.js](https://nodejs.org) 20.19 or a later 20.x release, or 22.12 or newer, with `npm`.
+- [Node.js](https://nodejs.org) 20.19 or a later 20.x release, or 22.12 or newer, with pnpm, npm or Yarn.
 - `git`, to get the source.
 - APM 12 on the same computer: the [desktop app](/docs/desktop/install), or [`pm`](/docs/cli/installation). The extension does nothing on its own.
 
@@ -32,10 +32,32 @@ cd extension
 
 ### Build it
 
+<Tabs items={["pnpm", "npm", "Yarn"]}>
+<Tab>
+
+```sh title="Terminal"
+pnpm install
+pnpm build
+```
+
+</Tab>
+<Tab>
+
 ```sh title="Terminal"
 npm install
 npm run build
 ```
+
+</Tab>
+<Tab>
+
+```sh title="Terminal"
+yarn install
+yarn build
+```
+
+</Tab>
+</Tabs>
 
 The build writes the finished extension to `dist/` and ends with a summary line:
 
@@ -43,7 +65,7 @@ The build writes the finished extension to `dist/` and ends with a summary line:
 built dist in 54ms, 553 KB of scripts
 ```
 
-It needs no network access after `npm install`: the design system and React it uses are already in `vendor/design-system`, and `npm install` fetches only the bundler, Rolldown, and what it needs. The extension has its own version number, 1.0.0, separate from APM's.
+It needs no network access after the install: the design system and React it uses are already in `vendor/design-system`, and the install fetches only the bundler, Rolldown, and what it needs. The extension has its own version number, 1.0.0, separate from APM's.
 
 ### Load it unpacked
 
@@ -85,11 +107,35 @@ See [Privacy and permissions](/docs/extension/privacy-and-permissions#permission
 
 Pull the latest source, build again, then reload the extension.
 
+<Tabs items={["pnpm", "npm", "Yarn"]}>
+<Tab>
+
+```sh title="Terminal"
+git pull
+pnpm install
+pnpm build
+```
+
+</Tab>
+<Tab>
+
 ```sh title="Terminal"
 git pull
 npm install
 npm run build
 ```
+
+</Tab>
+<Tab>
+
+```sh title="Terminal"
+git pull
+yarn install
+yarn build
+```
+
+</Tab>
+</Tabs>
 
 On the extensions page, choose the reload button on the **APM** card. Then reload any tabs you want to fill in: the browser only adds the extension's scripts to pages that load after it.
 
@@ -97,14 +143,16 @@ Your pairing, settings and excluded sites are kept, because they live in the bro
 
 ## Other build commands
 
-| Command | What it does |
+Run each with `pnpm <script>`, `npm run <script>` or `yarn <script>`.
+
+| Script | What it does |
 |---------|--------------|
-| `npm run build` | Build the extension into `dist/` |
-| `npm run build:watch` | Build, then rebuild whenever a file in `src/` or `vendor/` changes |
-| `npm run zip` | Build, then pack `dist/` into `apm-extension-<version>.zip`, printing a line such as `wrote apm-extension-1.0.0.zip, 301 KB`. It runs the `zip` command, which Windows does not include |
-| `npm test` | Run the unit tests for site matching, the generator and strength meter, settings, encoding and other shared helpers, and for how the extension reaches the app or `pm` |
-| `npm run icons` | Render the toolbar icons |
-| `npm run ds:sync` | Copy the design system from a `design-system` folder next to this one into `vendor/`. Point it elsewhere with `--from=<path>` or `APM_DESIGN_SYSTEM` |
+| `build` | Build the extension into `dist/` |
+| `build:watch` | Build, then rebuild whenever a file in `src/` or `vendor/` changes |
+| `zip` | Build, then pack `dist/` into `apm-extension-<version>.zip`, printing a line such as `wrote apm-extension-1.0.0.zip, 301 KB`. It runs the `zip` command, which Windows does not include |
+| `test` | Run the unit tests for site matching, the generator and strength meter, settings, encoding and other shared helpers, and for how the extension reaches the app or `pm` |
+| `icons` | Render the toolbar icons |
+| `ds:sync` | Copy the design system from a `design-system` folder next to this one into `vendor/`. Point it elsewhere with `--from=<path>` or `APM_DESIGN_SYSTEM` |
 
 ### Build for another port
 
@@ -121,9 +169,9 @@ node scripts/build.mjs --port=41533 --out=/tmp/apm-ext
 | Message | What to do |
 |---------|------------|
 | Any error, with an older Node.js | Check `node --version`. The build needs Node.js 20.19 or a later 20.x release, or 22.12 or newer |
-| `MARK not found in vendor/design-system/bundle.js. Run npm run ds:sync.` | `vendor/design-system` is missing or incomplete. Check out the repository again, or run `npm run ds:sync` with the design system next to it |
-| `extension.css not found in vendor/design-system. Run npm run ds:sync.` | Same as above |
-| `No design system at <path>.` from `npm run ds:sync` | There is no `design-system` folder next to `extension`. Pass `--from=<path>` |
+| `MARK not found in vendor/design-system/bundle.js. Run pnpm ds:sync.` | `vendor/design-system` is missing or incomplete. Check out the repository again, or run the `ds:sync` script with the design system next to it |
+| `extension.css not found in vendor/design-system. Run pnpm ds:sync.` | Same as above |
+| `No design system at <path>.` from the `ds:sync` script | There is no `design-system` folder next to `extension`. Pass `--from=<path>` |
 | `--port takes a number` | Give `--port` a port number of four or five digits, such as `--port=41533` |
 
 ## Remove it

@@ -3,10 +3,10 @@
 The APM homepage and documentation, built with Next.js.
 
 ```sh
-npm install
-npm run dev        # http://localhost:3000 and http://localhost:3000/docs
-npm run build      # production build; every docs page is prerendered
-npm start          # serve the build
+pnpm install
+pnpm dev     # http://localhost:3000 and http://localhost:3000/docs
+pnpm build   # production build; every docs page is prerendered
+pnpm start   # serve the build
 ```
 
 Node 20.9 or newer.
@@ -33,7 +33,7 @@ The homepage and the docs have separate root layouts, so their styles never mix;
 
 ## Design system
 
-`vendor/design-system` is a copy of `../design-system`, so the site builds on its own. After changing a token or component there, run `npm run ds:sync` here and commit the vendor folder.
+`vendor/design-system` is a copy of `../design-system`, so the site builds on its own. After changing a token or component there, run `pnpm ds:sync` here and commit the vendor folder.
 
 ## Writing docs
 

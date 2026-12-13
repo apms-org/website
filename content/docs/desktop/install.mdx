@@ -147,46 +147,90 @@ You need Node 20.19 or 22.12 or newer, Go 1.25 or newer, and git. On macOS, the 
 
 ### Clone the app
 
+<Tabs items={["pnpm", "npm", "Yarn"]}>
+<Tab>
+
+```sh title="Terminal"
+git clone https://github.com/apms-org/gui.git apm-desktop
+cd apm-desktop
+pnpm install
+```
+
+</Tab>
+<Tab>
+
 ```sh title="Terminal"
 git clone https://github.com/apms-org/gui.git apm-desktop
 cd apm-desktop
 npm install
 ```
 
+</Tab>
+<Tab>
+
+```sh title="Terminal"
+git clone https://github.com/apms-org/gui.git apm-desktop
+cd apm-desktop
+yarn install
+```
+
+</Tab>
+</Tabs>
+
 ### Build and start it
+
+<Tabs items={["pnpm", "npm", "Yarn"]}>
+<Tab>
+
+```sh title="Terminal"
+pnpm dev
+```
+
+</Tab>
+<Tab>
 
 ```sh title="Terminal"
 npm run dev
 ```
 
-`npm run dev` builds `pm` into `bin/pm`, builds the Touch ID module when it can, bundles the window into `dist/`, then opens the app.
+</Tab>
+<Tab>
+
+```sh title="Terminal"
+yarn dev
+```
+
+</Tab>
+</Tabs>
+
+The `dev` script builds `pm` into `bin/pm`, builds the Touch ID module when it can, bundles the window into `dist/`, then opens the app.
 
 </Steps>
 
-The individual steps, if you want them:
+The individual steps, if you want them. Run each with `pnpm <script>`, `npm run <script>` or `yarn <script>`.
 
-| Command | What it does |
+| Script | What it does |
 |---|---|
-| `npm run build:backend` | Builds `pm` into `bin/pm` |
-| `npm run build:native` | Builds the inline Touch ID module (macOS only) |
-| `npm run build` | Bundles the renderer into `dist/` |
-| `npm run build:watch` | Rebuilds the renderer on every change |
-| `npm start` | Opens the app with what is already built |
-| `npm test` | Runs the shell tests |
-| `npm run dist` | Builds a release app for this machine into `release/` |
-| `npm run web` | Serves the app on `http://127.0.0.1:4417` for a browser, with a throwaway vault |
+| `build:backend` | Builds `pm` into `bin/pm` |
+| `build:native` | Builds the inline Touch ID module (macOS only) |
+| `build` | Bundles the renderer into `dist/` |
+| `build:watch` | Rebuilds the renderer on every change |
+| `start` | Opens the app with what is already built |
+| `test` | Runs the shell tests |
+| `dist` | Builds a release app for this machine into `release/` |
+| `web` | Serves the app on `http://127.0.0.1:4417` for a browser, with a throwaway vault |
 
 ### Where the dev build gets pm
 
-`npm run build:backend` compiles `pm` from the first source it finds:
+The `build:backend` script compiles `pm` from the first source it finds:
 
 1. `APM_SRC=<path>` or `--src <path>`.
 2. A `CLI` folder next to the app folder, as it is (uncommitted changes included).
 3. Otherwise it clones the CLI from `APM_CLI_REPO` (default `https://github.com/apms-org/apm.git`) at `APM_CLI_REF` (default `master`) into `.cache/cli`.
 
-Without Go, a dev build keeps an existing `bin/pm`, `APM_PM_PATH`, or a `pm` on your `PATH`, and tells you which one the app will use. An unpackaged app (`npm start`) looks for `pm` in that same order: `APM_PM_PATH`, then `bin/pm`, then your `PATH`.
+Without Go, a dev build keeps an existing `bin/pm`, `APM_PM_PATH`, or a `pm` on your `PATH`, and tells you which one the app will use. An unpackaged app (the `start` script) looks for `pm` in that same order: `APM_PM_PATH`, then `bin/pm`, then your `PATH`.
 
-`npm run dist` makes a release build for this computer's processor into `release/`, for example `release/arm64/APM.app` on a Mac with Apple silicon. On a Mac, `npm run dist -- --all` builds both `arm64` and `amd64`, and `--arch x64` picks one. It builds `pm` from the CLI tag that matches the app's version (`vX.Y.Z`) and never from `master`. A `CLI` folder next to the app is used only when it is exactly at that tag with no uncommitted changes. If the tag is not published yet, it stops.
+The `dist` script makes a release build for this computer's processor into `release/`, for example `release/arm64/APM.app` on a Mac with Apple silicon. On a Mac, `pnpm dist --all` (`npm run dist -- --all` with npm) builds both `arm64` and `amd64`, and `--arch x64` picks one. It builds `pm` from the CLI tag that matches the app's version (`vX.Y.Z`) and never from `master`. A `CLI` folder next to the app is used only when it is exactly at that tag with no uncommitted changes. If the tag is not published yet, it stops.
 
 ### If the build stops
 
@@ -200,11 +244,11 @@ Without Go, a dev build keeps an existing `bin/pm`, `APM_PM_PATH`, or a `pm` on 
 | "node_api.h was not found next to /usr/local/bin/node." | Install Node from nodejs.org or Homebrew, or set `APM_NODE_INCLUDE` to a folder that has `node_api.h` |
 | "Could not run xcrun clang++: …" | Install the Xcode command line tools with `xcode-select --install` |
 
-`npm run dev` builds the Touch ID module with `--optional`, so a failure there only prints **Continuing without inline Touch ID. The lock screen will use the system dialog.** and the app still opens.
+The `dev` script builds the Touch ID module with `--optional`, so a failure there only prints **Continuing without inline Touch ID. The lock screen will use the system dialog.** and the app still opens.
 
 ### Run the app in a browser
 
-`npm run web` serves the window at `http://127.0.0.1:4417`, with an engine on a throwaway vault in a new temporary folder. It prints where everything is:
+The `web` script serves the window at `http://127.0.0.1:4417`, with an engine on a throwaway vault in a new temporary folder. It prints where everything is:
 
 ```text title="Output"
 APM web bridge on http://127.0.0.1:4417
@@ -213,7 +257,7 @@ sandbox /var/folders/x1/abc123/T/apm-web-bridge-Qx7Lp2 (isolated HOME and TMPDIR
 pm /Users/you/apm-desktop/bin/pm (dev)
 ```
 
-Pass options after `--`, for example `npm run web -- --port 4500`:
+Pass options after the script name, for example `pnpm web --port 4500` or `yarn web --port 4500`. npm needs `--` first: `npm run web -- --port 4500`.
 
 | Option | Default | What it sets |
 |---|---|---|

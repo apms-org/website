@@ -91,12 +91,38 @@ pm lock          # end the session
 
 Build and load APM for Chrome:
 
+<Tabs items={["pnpm", "npm", "Yarn"]}>
+<Tab>
+
+```sh title="Terminal"
+git clone https://github.com/apms-org/extension.git
+cd extension
+pnpm install
+pnpm build
+```
+
+</Tab>
+<Tab>
+
 ```sh title="Terminal"
 git clone https://github.com/apms-org/extension.git
 cd extension
 npm install
 npm run build
 ```
+
+</Tab>
+<Tab>
+
+```sh title="Terminal"
+git clone https://github.com/apms-org/extension.git
+cd extension
+yarn install
+yarn build
+```
+
+</Tab>
+</Tabs>
 
 Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the `dist` folder. Pin **APM** to the toolbar and click it.
 

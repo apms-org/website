@@ -22,7 +22,7 @@ APM has four parts, and you only need the ones you use. Most people start with t
 | The desktop app | Nothing else. The download carries its own copy of `pm` |
 | `pm` from a release | A 64-bit Mac, PC or Linux machine. Builds exist for `amd64` (Intel and AMD) and `arm64` (Apple silicon and other ARM chips) |
 | `pm` from source | Go 1.25 or newer, and `git` |
-| APM for Chrome | A Chromium browser, version 116 or later. Node.js 20.19 or a later 20.x release, or 22.12 or newer, with `npm`, and `git`, to build it. The desktop app or `pm` on the same computer, to use it |
+| APM for Chrome | A Chromium browser, version 116 or later. Node.js 20.19 or a later 20.x release, or 22.12 or newer, with pnpm, npm or Yarn, and `git`, to build it. The desktop app or `pm` on the same computer, to use it |
 | Copying secrets with `pm` on Linux | `xclip`. See [Linux clipboard](#linux-clipboard) |
 
 There is no APM account to create and nothing to sign up for. There is no mobile app.
@@ -196,12 +196,38 @@ Releases tagged `can…` are canary builds: early test versions, published to th
 
 The extension is built from source and loaded unpacked. You need Node.js 20.19 or a later 20.x release, or 22.12 or newer, and `git`.
 
+<Tabs items={["pnpm", "npm", "Yarn"]}>
+<Tab>
+
+```sh title="Terminal"
+git clone https://github.com/apms-org/extension.git
+cd extension
+pnpm install
+pnpm build
+```
+
+</Tab>
+<Tab>
+
 ```sh title="Terminal"
 git clone https://github.com/apms-org/extension.git
 cd extension
 npm install
 npm run build
 ```
+
+</Tab>
+<Tab>
+
+```sh title="Terminal"
+git clone https://github.com/apms-org/extension.git
+cd extension
+yarn install
+yarn build
+```
+
+</Tab>
+</Tabs>
 
 The build ends with a line like this:
 
@@ -240,7 +266,7 @@ Keep the desktop app and `pm` on the same version.
 |------|---------------|
 | Desktop app | Download the new release and replace the app folder. On a Mac, a `pm` you installed from the app points at the app's own copy, so it updates too |
 | `pm` | Download the new release and replace the program, or build again from source. `pm update` checks for a newer release, see below |
-| APM for Chrome | In the `extension` folder run `git pull`, `npm install` and `npm run build`, then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
+| APM for Chrome | In the `extension` folder run `git pull`, then install and build again (`pnpm install` and `pnpm build`, or the npm or Yarn equivalents), then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
 
 `pm update` asks GitHub for the latest release and compares versions:
 

@@ -15,7 +15,7 @@ The app shows **APM could not start** with a reason and **Restart APM**.
 |---|---|---|
 | **The APM backend is not running.** | At start-up, the engine could not be found or started. The packaged app runs only the `pm` inside it, so its app folder is damaged. In a source build, no usable `pm` was found | Download the release again. In a source build, run `npm run build:backend` or set `APM_PM_PATH` |
 | **The APM backend stopped: The APM backend stopped. Restart the app.** | The background engine stopped again after APM had already restarted it once | Choose **Restart APM**. If it keeps happening, [report an issue](https://github.com/aaravmaloo/apm/issues) with the message shown |
-| **The APM backend bridge is missing. Start the app with npm run dev.** | The window was loaded without the app around it, which only happens in development | Start the app with `npm run dev` |
+| **The APM backend bridge is missing. Start the app with pnpm dev.** | The window was loaded without the app around it, which only happens in development | Start the app with the `dev` script: `pnpm dev`, `npm run dev` or `yarn dev` |
 
 The words repeat in that message; it is one event.
 
