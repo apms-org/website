@@ -34,7 +34,7 @@ The `…` menu next to **Undo last change** has:
 | Entry | What it does |
 |---|---|
 | **Reset to HEAD** | Restores the latest snapshot over the current vault file. A **CHECKOUT** commit is recorded. It asks **Reset to HEAD?** first. |
-| **Squash history…** | Keeps the newest commits and deletes the rest with their snapshots. See below. |
+| **Clear old versions…** | Keeps the newest commits and deletes the rest with their snapshots, like `pm lgit squash`. See below. |
 | **Prune snapshots** | Deletes snapshot files that no commit points to, to free disk space. Commits are not affected. It asks **Prune snapshots?** first, then says how many it pruned and kept, for example "Pruned 3 snapshots". |
 
 ## Commits
@@ -46,7 +46,7 @@ The **Commits** tab lists this vault's commits, newest first, up to 200. Each ro
 | **SAVE** | The vault was saved. A vault created in the app starts with a **SAVE** commit noted "Vault created". |
 | **UNDO** | You undid a change |
 | **CHECKOUT** | You restored a version or reset to HEAD |
-| **SQUASH** | You squashed history |
+| **SQUASH** | You cleared old versions |
 
 The note says what the app changed. Some you will see:
 
@@ -91,7 +91,7 @@ The commits are in `lgit.jsonl`, each snapshot is a full copy of the encrypted v
 Snapshots are encrypted like the vault itself, with the master password that was current when they were made.
 
 <Callout type="warning" title="If you use more than one vault on this computer">
-All vaults on this computer share one history file. The list shows only this vault's commits, but **Verify signatures** checks every vault's commits, **Squash history** keeps the newest commits of all of them, and **Undo last change** goes back to the second-newest commit in the file, even if another vault made it. If you have just used another vault, restore one of this vault's commits with **Restore this version** instead of undoing.
+All vaults on this computer share one history file. The list shows only this vault's commits, but **Verify signatures** checks every vault's commits, **Clear old versions** keeps the newest commits of all of them (the dialog says so), and **Undo last change** goes back to the second-newest commit in the file, even if another vault made it. If you have just used another vault, restore one of this vault's commits with **Restore this version** instead of undoing.
 </Callout>
 
 ## Audit log
@@ -133,12 +133,12 @@ Filter by event with the chips. The tab shows the newest 200.
 Snapshots take disk space, roughly one vault's size per commit.
 
 - **Prune snapshots** removes snapshot files that no commit uses.
-- **Squash history…** opens a dialog with a **Keep the last** slider. It starts at 10 and goes up to 100, or to the number of commits you have. The dialog shows how many commits you have and the oldest date you will still be able to restore. Choose **Squash N commits**. The remaining chain is re-linked and re-signed, a **SQUASH** commit noted "Kept the last 10" is added, and the toast says **History squashed** with the number of older commits removed.
+- **Clear old versions…** opens a dialog with a **Keep the newest** slider. It starts at 10, or at half of them when there are 10 or fewer, and goes up to 100. The dialog says how far back you can still go. Choose **Delete N versions**. The remaining chain is re-linked and re-signed, a **SQUASH** commit noted "Kept the last 10" is added, and the toast says how many old versions were deleted.
 
-**Settings → Maintenance** has the same buttons, plus **Verify integrity** and a storage bar that shows the vault and its snapshots side by side. **Prune** there runs without asking and reports files, such as "Pruned 3 files". **Verify** reports "All 24 commits verified", or, for example, "2 of 24 commits failed". **Squash** is disabled with fewer than 2 commits, and **Squash**, **Prune** and **Reset to HEAD** need a session that can edit.
+**Settings → Maintenance** shows the space saved versions use and has the same **Clear old versions**. It also verifies the signatures each time you open it. Clearing, **Prune snapshots** and **Reset to HEAD** need a session that can edit.
 
 <Callout type="warning" title="History keeps deleted items">
-Snapshots hold the whole vault, including items you have since deleted from Trash. To remove a secret for good, delete it, empty Trash, then squash history so you keep only commits made after that, and prune snapshots.
+Snapshots hold the whole vault, including items you have since deleted from Trash. To remove a secret for good, delete it, empty Trash, then clear old versions so you keep only commits made after that.
 </Callout>
 
 ## In the terminal

@@ -82,7 +82,7 @@ Each matching login shows its username (or name), its name, space, and whether i
 | Control | What it does |
 |---------|--------------|
 | Copy username | Copy the username |
-| Copy password | Copy the password. It is cleared from the clipboard after APM's clipboard timeout |
+| Copy password | Copy the password. |
 | **Fill** | Fill this login into the page and close the popup. Shown only when the page has a login form; the first login's button is highlighted |
 | One-time code | For logins with a code: the live code, and a button to copy it |
 
@@ -125,7 +125,7 @@ Makes a password in the browser with `crypto.getRandomValues`. Nothing leaves th
 | Passphrase | **Words** 3 to 10 (default 5), **Capitalize**, **Add a number**. Words are joined with hyphens |
 | PIN | **Digits** 4 to 12 (default 6) |
 
-The strength meter shows the estimated strength and how long an offline attack would take, such as "cracked in 3 hours offline", "cracked instantly offline" or "outlasts the universe offline". The estimate assumes an attacker who tries ten billion guesses a second and finds the password halfway through. **Generate another** makes a new value and **Copy** copies it (cleared after the clipboard timeout). On a page with a password field, **Fill on** followed by the site fills it into the page, copies it and closes the popup.
+The strength meter shows the estimated strength and how long an offline attack would take, such as "cracked in 3 hours offline", "cracked instantly offline" or "outlasts the universe offline". The estimate assumes an attacker who tries ten billion guesses a second and finds the password halfway through. **Generate another** makes a new value and **Copy** copies it. On a page with a password field, **Fill on** followed by the site fills it into the page, copies it and closes the popup.
 
 How the values are made:
 
@@ -176,7 +176,7 @@ Choose **Save login**, or **Cancel** to go back.
 
 The footer shows "Connected to APM" with the app's version, and the vault's name or item count.
 
-Short notices appear after an action, such as "Copied password". When you copy a secret, the notice counts down to when APM clears the clipboard. APM clears it only if it still holds what was copied.
+Short notices appear after an action, such as "Copied password".
 
 | Action | Notice |
 |--------|--------|

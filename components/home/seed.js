@@ -23,7 +23,7 @@ export const DOWNLOADS = [
 
 export const CHAPTERS = [
   { id: "unlock", title: "Unlock", sub: "Argon2id turns your master password into keys", dur: 6000, win: "app" },
-  { id: "copy", title: "Copy", sub: "One click, and the clipboard clears itself", dur: 2700, win: "app" },
+  { id: "copy", title: "Copy", sub: "One click, straight to the clipboard", dur: 2700, win: "app" },
   { id: "fill", title: "Autofill", sub: "APM for Chrome offers the login on github.com", dur: 3700, win: "browser" },
   { id: "term", title: "Terminal", sub: "pm reads the same vault from your shell", dur: 2900, win: "term" }
 ];

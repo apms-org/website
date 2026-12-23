@@ -166,11 +166,11 @@ So one critical finding alone makes an item **Critical**, and one high finding *
 
 ## Clean up
 
-**Clean up** in the page header scans the vault for broken or empty entries and leftover settings. It runs the same checks as `pm cleanup`. You can also run it from **Settings → Maintenance**, where the row says how many things there are to look at and the button reads **Review** (or **Run** when there is nothing).
+**Clean up** in the page header scans the vault for broken or empty entries. It runs the same checks as `pm cleanup`. **Settings → Maintenance** runs the same checks when you open it, and shows **Review** when there is something to look at.
 
-The dialog, **Clean up the vault**, shows "Scanning…" while it works, then splits results into **Can be fixed automatically** and **Needs a decision from you**. Each result shows a message and, next to it, the part of the vault it is in, such as `entries` or `totp_entries`.
+The dialog, **Clean up the vault**, shows "Scanning…" while it works, then splits results into **APM can fix these** and **Check these yourself**.
 
-Can be fixed automatically:
+APM can fix these:
 
 | Message | Fix |
 |---|---|
@@ -179,13 +179,12 @@ Can be fixed automatically:
 | "Entry 'GitHub' references unknown space 'Old'", or the same for a TOTP entry | Moved to **Default** |
 | "Spaces list contains only an empty entry" | The list is reset |
 
-Reported for you to decide:
+Check these yourself:
 
 | Message | What it means |
 |---|---|
 | "Entry 'GitHub' has no username or password" | A login with neither |
 | "TOTP entry 'GitHub' has an unusually short secret (10 chars)" | A setup key under 16 characters |
 | "Duplicate TOTP entry 'github' in space 'work' (2 copies)" | Authenticator items with the same name in one space. The name and space are shown in lower case. |
-| "Autocomplete window protection is not enabled (recommended)" | Refers to a Windows autocomplete feature APM no longer has. Nothing in the app changes it, so most vaults always show it. You can ignore it. |
 
-Choose **Fix N issues** to apply the automatic fixes. The toast says "Fixed N issues". Like every change, the fix is recorded in [History](/docs/desktop/history), with the note "Cleanup fixed 2 issue(s)", so you can undo it. In a read-only session the **Clean up** button in Settings is disabled.
+Choose **Fix N problems** to apply the fixes. The toast says "Fixed N problems". Like every change, the fix is recorded in [History](/docs/desktop/history), with the note "Cleanup fixed 2 issue(s)", so you can undo it. In a read-only session **Review** in Settings is disabled.

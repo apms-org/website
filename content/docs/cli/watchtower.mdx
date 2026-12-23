@@ -388,9 +388,8 @@ pm cleanup -y            # fix without asking
 
   [entries] Password entry #7 has an empty account name
   [totp_entries] TOTP entry 'Old VPN' has an empty secret
-  [config] Autocomplete window protection is not enabled (recommended)
 
-  Found 3 issue(s), 2 auto-fixable
+  Found 2 issue(s), 2 auto-fixable
 ```
 
 | Check | Fixed automatically |
@@ -402,8 +401,6 @@ pm cleanup -y            # fix without asking
 | Logins with neither a username nor a password | No, you decide |
 | Authenticator codes with an unusually short secret | No |
 | Two authenticator codes with the same name in one space | No, reported only |
-
-Most vaults also show `Autocomplete window protection is not enabled (recommended)`. It refers to a setting from older versions of APM and needs no action.
 
 A read-only session can't run `pm cleanup`. Fixes are one save, so `pm lgit undo` reverts them.
 

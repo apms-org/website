@@ -16,7 +16,6 @@ The keys below are what `pm` and the app use internally. You don't edit them dir
 | `inactivity` | `"15"` | **Sessions** → **Lock after inactivity** | Minutes, as text. The app offers 1, 5, 15, 30, 60 and 240; `0` means never |
 | `sessionTimeout` | `"60"` | **Sessions** → **Maximum session** | Minutes, as text. The app offers 15, 60, 240, 480 and 1440; `0` means no limit |
 | `lockOnSleep` | `true` | **Sessions** → **Lock when the Mac sleeps** | `true` or `false` |
-| `clipboard` | `"30"` | **Security** → **Clear clipboard** | Seconds, as text: `10`, `30`, `90`, or `0` for never |
 | `copyOnClick` | `true` | **General** → **Copy on click** | `true` or `false` |
 | `confirmDelete` | `true` | **General** → **Confirm before deleting** | `true` or `false` |
 | `openOnLaunch` | `"all"` | **General** → **Open to** | `all` (All items), `fav` (Favorites), `last` (Last viewed), `authenticator` |
@@ -30,7 +29,6 @@ A setting that isn't stored, for example in a vault that has never been opened i
 | Setting | Desktop app | `pm` | Browser extension |
 |---|---|---|---|
 | `inactivity`, `sessionTimeout`, `lockOnSleep` | Yes | Yes: for every session `pm` starts, by `pm unlock` or by any command that asks for your master password, and for `pm extension serve` and the native host | Yes, through the app or bridge it talks to |
-| `clipboard` | Yes | No. `pm` never clears the clipboard | Yes |
 | `siteIcons` | Yes | `pm extension serve` and the native host | Yes |
 | `openOnLaunch` | Yes | No | No |
 | `copyOnClick`, `confirmDelete` | Stored and shown in **Settings**, but in 12.0.0 the app always copies on click and always asks before deleting | No | No |

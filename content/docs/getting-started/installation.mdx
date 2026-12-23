@@ -80,7 +80,15 @@ Every `pm` release on [GitHub Releases](https://github.com/apms-org/cli/releases
 <Tabs items={["macOS", "Windows", "Linux"]}>
 <Tab>
 
-**From the desktop app.** Open **Settings**, **Developer**. Under **Command line**, **pm command** shows whether your terminal has `pm`. Choose **Install pm**. It adds `/usr/local/bin/pm`, linked to the app's own copy, so updating the app updates `pm` too. It asks for an administrator password if `/usr/local/bin` is not writable. If an older `pm` is already there, the same row offers **Update pm**.
+**From the desktop app.** The app carries its own `pm`. Link it into your `PATH`, and updating the app updates `pm` too:
+
+In the app, choose **Install pm** under **Settings → General → Terminal**. Or link it yourself:
+
+```sh title="Terminal"
+sudo mkdir -p /usr/local/bin
+sudo ln -s /Applications/APM.app/Contents/Resources/bin/pm /usr/local/bin/pm
+pm --version
+```
 
 **On its own.** Download the archive for your Mac, unpack it and put the program on your `PATH` as `pm`:
 
@@ -104,7 +112,7 @@ Rename-Item $HOME\apm\apm-v12.0.0-windows_amd64.exe pm.exe
 pm --version
 ```
 
-Or build it from source as below. The desktop app bundles its own `pm`, but only installs it for the terminal on macOS.
+Or build it from source as below. The desktop app bundles its own `pm` for itself.
 
 </Tab>
 <Tab>
@@ -117,7 +125,7 @@ sudo install -m 0755 apm-v12.0.0-linux_amd64 /usr/local/bin/pm
 pm --version
 ```
 
-Or build it from source as below. The desktop app bundles its own `pm`, but only installs it for the terminal on macOS.
+Or build it from source as below. The desktop app bundles its own `pm` for itself.
 
 </Tab>
 </Tabs>
@@ -186,7 +194,7 @@ Install `pm` from GitHub Releases or from source, as above. The other routes you
 
 - **`scripts/install.sh`** in the `pm` repository looks for release files named `stable-…`, which releases no longer carry, and installs the command as `apm` rather than `pm`.
 - **`scripts/install.ps1`** only stops with "Windows release assets are no longer published."
-- **The Homebrew formula** `apm` in `aaravmaloo/homebrew-tap` builds the command as `apm`, not `pm`. The desktop app's **Install pm** row, the extension and these docs all expect `pm`.
+- **The Homebrew formula** `apm` in `aaravmaloo/homebrew-tap` builds the command as `apm`, not `pm`. The extension and these docs all expect `pm`.
 
 ### Canary builds
 
@@ -256,7 +264,7 @@ It asks for a name, an expiry in minutes (0 for never) and the MCP tools to allo
 | Your vault | `~/.apm/vault.dat` by default. A `vault.dat` next to `pm` is used instead when there is one, and `APM_VAULT_PATH` points anywhere else |
 | APM data (audit log, history snapshots, the key that protects `pm` sessions, AI tokens, the extension's pairing token) | macOS: `~/Library/Application Support/apm`. Linux: `~/.config/apm`. Windows: `%AppData%\apm`. The `pm` session itself is a file in your temporary folder |
 
-The desktop app can open a vault anywhere; it remembers the path you choose. To use that vault from the terminal, copy the `APM_VAULT_PATH` line from the app's **Settings**, **Developer**, **Use this vault from the terminal** into your shell profile. Every file APM writes is listed in [File locations](/docs/reference/file-locations).
+The desktop app can open a vault anywhere; it remembers the path you choose. To use that vault from the terminal, set `APM_VAULT_PATH` in your shell profile to the path under **Settings**, **General**, **Vault file**. Every file APM writes is listed in [File locations](/docs/reference/file-locations).
 
 ## Update
 
@@ -264,7 +272,7 @@ Keep the desktop app and `pm` on the same version.
 
 | Part | How to update |
 |------|---------------|
-| Desktop app | Download the new release and replace the app folder. On a Mac, a `pm` you installed from the app points at the app's own copy, so it updates too |
+| Desktop app | Download the new release and replace the app folder. On a Mac, a `pm` linked to the app points at the app's own copy, so it updates too |
 | `pm` | Download the new release and replace the program, or build again from source. `pm update` checks for a newer release, see below |
 | APM for Chrome | In the `extension` folder run `git pull`, then install and build again (`pnpm install` and `pnpm build`, or the npm or Yarn equivalents), then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
 

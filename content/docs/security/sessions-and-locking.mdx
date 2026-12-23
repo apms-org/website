@@ -366,9 +366,9 @@ Values outside 5 to 100 stop with `the lockout must be off (0) or between 5 and 
 
 ## Clipboard
 
-The desktop app clears the clipboard after you copy a secret: after 30 seconds by default, or 10 or 90 seconds, or never, in **Settings → Security → Clear clipboard**. It only clears it if the clipboard still holds what APM copied.
+APM does not clear the clipboard. A secret you copy from the app, the browser extension or `pm` stays there until something else replaces it.
 
-`pm` does not clear the clipboard. After `pm totp` or copying from `pm get`, the secret stays there until something else replaces it. How `pm` copies depends on the platform:
+How `pm` copies depends on the platform:
 
 | Platform | How `pm` copies | Watch out for |
 |---|---|---|

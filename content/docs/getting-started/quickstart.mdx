@@ -57,7 +57,7 @@ Choose **Save login** (<Kbd>⌘</Kbd><Kbd>↵</Kbd> on a Mac).
 
 ### Use it from the terminal
 
-On a Mac, install the `pm` command from the app: **Settings**, **Developer**, **Install pm**. On Windows and Linux, get `pm` from [GitHub Releases](https://github.com/apms-org/cli/releases/latest) (see [Install APM](/docs/getting-started/installation#pm)). Then open a new terminal.
+On a Mac, link the `pm` inside the app. On Windows and Linux, get `pm` from [GitHub Releases](https://github.com/apms-org/cli/releases/latest). [Install APM](/docs/getting-started/installation#pm) has the commands for each. Then open a new terminal.
 
 ```sh title="Terminal"
 pm unlock
@@ -208,7 +208,7 @@ To use the browser without the app, build the extension as above, then run `pm e
 | What you see | What to do |
 |--------------|------------|
 | Your shell says it cannot find `pm` | `pm` is not on your `PATH` yet. Open a new terminal after installing, or check the folder you put it in |
-| "Vault not found. Run 'pm setup'." | `pm` is looking in a different place from the app. Run `pm info` to see which vault it opens, and set `APM_VAULT_PATH` (the app's **Settings**, **Developer** shows the line to copy) |
+| "Vault not found. Run 'pm setup'." | `pm` is looking in a different place from the app. Run `pm info` to see which vault it opens, and set `APM_VAULT_PATH` to the path in the app's **Settings**, **General**, **Vault file** |
 | "Invalid password: …" during `pm setup` | The master password breaks one of the rules above. Choose one that meets all five |
 | The popup says "APM isn't connected" | Open the desktop app, or run `pm extension link` once. See [Pairing](/docs/extension/pairing) |
 | No menu under the username field | Reload the tab: pages that were open before you installed the extension don't have it yet. Also check that the login's **Website** matches the site. See [Troubleshooting](/docs/extension/troubleshooting) |

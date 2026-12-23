@@ -65,7 +65,7 @@ If a change is tried anyway, it is refused with **This session is read-only.**, 
 
 The app and `pm` each pick a vault path on their own. Check **Settings → General → Vault file → Location** in the app, and run `pm info` in the terminal. Its **Vault** line shows the file `pm` opens, for example `Vault:      /Users/you/.apm/vault.dat`.
 
-To make `pm` use the app's vault, choose **Copy export** in **Settings → Developer → Command line** and add the line to your shell profile. To make the app use `pm`'s vault, choose **More options → Open another vault** on the lock screen, then **Open an existing vault**, and choose that file. See [Where your data lives](/docs/desktop#where-your-data-lives).
+To make `pm` use the app's vault, set `APM_VAULT_PATH` to that location in your shell profile. See [Use the same vault from the terminal](/docs/desktop/terminal#use-the-same-vault-from-the-terminal). To make the app use `pm`'s vault, choose **More options → Open another vault** on the lock screen, then **Open an existing vault**, and choose that file. See [Where your data lives](/docs/desktop#where-your-data-lives).
 
 ## The vault locked by itself
 
@@ -108,17 +108,13 @@ Check your spam folder too.
 - Requests expire after 15 minutes. An expired request disappears and is not listed in **Past requests**. Ask the assistant to try again.
 - If the assistant reports an auth error, its token may be expired or revoked. Create a new one.
 
-## Installing the pm command fails
+## Linking the pm command fails
 
 | Message | What to do |
 |---|---|
-| **Only the packaged app installs the pm command.** | You are on Windows or Linux, or running a source build. Install `pm` separately. |
-| **/usr/local/bin/pm is a file APM did not install** | APM never replaces a real file. Move or delete it, then try again. |
-| The **pm command** row shows a `pm` at another path | That `pm` comes first on your `PATH`, so the terminal runs it. Remove it, or reorder your `PATH`. |
-| **Homebrew manages** it | Run `brew upgrade pm`, or `brew uninstall pm` and install from the app. |
-| Nothing happens after the administrator prompt | APM shows no message when you cancel the prompt. Try again and enter your Mac's administrator password. |
-| **macOS did not allow APM to change /usr/local/bin/pm.** | macOS refused the change even with an administrator. Check the folder's permissions. |
-| **The pm bundled with APM is missing at** a path | The app folder is damaged. Download the app again. |
+| **ln: /usr/local/bin/pm: File exists** | Something is already there. Check it with `ls -l /usr/local/bin/pm`, move it away, then try again. |
+| `pm --version` prints another version | Another `pm` comes first on your `PATH`. `which pm` shows it. Remove it, or reorder your `PATH`. |
+| **command not found: pm** | Open a new terminal window. If it stays, check that `/usr/local/bin` is on your `PATH` and that `APM.app` is in `/Applications`. |
 
 See [The app and pm](/docs/desktop/terminal#the-pm-command).
 
@@ -127,11 +123,7 @@ See [The app and pm](/docs/desktop/terminal#the-pm-command).
 - **An item called … already exists in this space.** Names must be unique within a type and space. Rename one of them, or move it to another space.
 - **That setup key is not valid base32.** Paste the key or `otpauth://` link exactly as the site shows it.
 - **Files over 50 MB make the vault slow to open.** Keep large files outside the vault.
-- **Snapshot was squashed.** That commit in History has no snapshot left. Only newer versions can be restored.
-
-## Copied secrets stay on the clipboard
-
-APM clears the clipboard after the time set in **Settings → Security → Clear clipboard**, but only if it still holds what APM copied. If you copied something else in the meantime, APM leaves it alone. **Never** turns clearing off. The timer never clears usernames and other plain values. Quitting APM clears the last thing it copied, secret or not, if it is still on the clipboard.
+- **Snapshot was squashed.** That commit in History has no snapshot left, because old versions were cleared. Only newer versions can be restored.
 
 ## Website logos are missing
 

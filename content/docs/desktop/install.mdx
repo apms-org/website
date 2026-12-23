@@ -61,7 +61,7 @@ Right-click APM in the taskbar and pin it, or create a shortcut to `APM.exe` on 
 
 </Steps>
 
-Touch ID and the **Install pm** button in Settings are macOS only. On Windows, read <Kbd>⌘</Kbd> as <Kbd>Ctrl</Kbd> and <Kbd>⌥</Kbd> as <Kbd>Alt</Kbd> in every shortcut.
+Touch ID is macOS only. On Windows, read <Kbd>⌘</Kbd> as <Kbd>Ctrl</Kbd> and <Kbd>⌥</Kbd> as <Kbd>Alt</Kbd> in every shortcut.
 
 </Tab>
 <Tab>
@@ -89,7 +89,7 @@ Create a `.desktop` file that points at `apm-desktop`, or add an alias in your s
 
 </Steps>
 
-Touch ID and the **Install pm** button in Settings are macOS only. On Linux, read <Kbd>⌘</Kbd> as <Kbd>Ctrl</Kbd> and <Kbd>⌥</Kbd> as <Kbd>Alt</Kbd> in every shortcut.
+Touch ID is macOS only. On Linux, read <Kbd>⌘</Kbd> as <Kbd>Ctrl</Kbd> and <Kbd>⌥</Kbd> as <Kbd>Alt</Kbd> in every shortcut.
 
 </Tab>
 </Tabs>
@@ -103,41 +103,23 @@ The packaged app runs only the `pm` bundled inside it:
 - macOS: `APM.app/Contents/Resources/bin/pm`
 - Windows and Linux: `resources/bin/pm` (`pm.exe` on Windows) inside the app folder
 
-It never picks up an older `pm` from your `PATH`. Only the `APM_PM_PATH` variable overrides it, and that is meant for development. **Settings → Developer → Command line → Engine** shows which `pm` is running and where it came from:
-
-| Engine row | Where that pm came from |
-|---|---|
-| **Inside APM.app** | The copy bundled with the app (every platform uses this label) |
-| **From APM_PM_PATH** | The `APM_PM_PATH` variable |
-| **Development build** | `bin/pm` in a source checkout |
-| **From your PATH** | A `pm` on your `PATH`, in an unpackaged source build only |
-| **Missing** | None was found |
+It never picks up an older `pm` from your `PATH`. Only the `APM_PM_PATH` variable overrides it, and that is meant for development.
 
 If the bundled file is missing, the app opens on **APM could not start** with **The APM backend is not running.** and a **Restart APM** button. Restarting does not help, because the file is still missing. Download the release again.
 
 ## Add pm to your terminal (macOS)
 
-The packaged macOS app can install the `pm` command for your terminal, the way VS Code installs `code`. It creates a symlink at `/usr/local/bin/pm` that points at the copy inside `APM.app`, so updating the app updates the CLI too.
+The macOS app carries its own copy of `pm`. Link it into your `PATH`, and updating the app updates the command too:
 
-<Steps>
+In the app, choose **Install pm** under **Settings → General → Terminal**. Or link it yourself:
 
-### Open the Developer settings
+```sh title="Terminal"
+sudo mkdir -p /usr/local/bin
+sudo ln -s /Applications/APM.app/Contents/Resources/bin/pm /usr/local/bin/pm
+pm --version
+```
 
-Open **Settings** (<Kbd>⌘</Kbd><Kbd>,</Kbd>) and choose **Developer**.
-
-### Install pm
-
-In the **Command line** card, the **pm command** row checks which `pm` your terminal runs. If there is none, choose **Install pm**. macOS asks for an administrator password when `/usr/local/bin` is not writable.
-
-### Open a new terminal window
-
-Run `pm --version`. It prints the same version as the app.
-
-</Steps>
-
-When it works, you see **Installed the pm command** and **Open a new terminal window and run pm.** If you cancel the administrator prompt, nothing changes and no message appears.
-
-The row adapts to what it finds. It can offer **Update pm**, ask you to upgrade a Homebrew copy, or say **Up to date**. See [The app and pm](/docs/desktop/terminal#the-pm-command) for every state and error.
+It prints the same version as the app. See [The app and pm](/docs/desktop/terminal#the-pm-command) if something else is already there.
 
 ## Build from source
 

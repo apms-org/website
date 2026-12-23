@@ -157,7 +157,7 @@ Each filled-in field is a row. Empty fields are hidden. An item with nothing fil
 - **Custom fields** show with their own labels. Hidden ones are masked like passwords. A custom field with no label shows as **Field 1**, **Field 2** and so on.
 - **Recovery codes** show how many are unused, such as **8 of 10 unused**, with **Running low** at three or fewer. Use **Reveal codes**, **Copy unused codes**, or the check on a code to **Mark as used**. Click a code to copy it. A used code is shown in full and marked **Used**, and clicking it does nothing.
 
-When you copy something, a toast confirms it, such as **Copied password** or **Copied username**. For a secret, the toast counts down to when the clipboard is cleared, "Clears in 30s" by default; set the time in **Settings → Security → Clear clipboard** (10, 30 or 90 seconds, or **Never**). APM only clears the clipboard if it still holds what APM put there. For a plain value, the toast shows the value instead, and the clipboard is not cleared.
+When you copy something, a toast confirms it, such as **Copied password** or **Copied username**. For a plain value, the toast also shows the value. APM does not clear the clipboard.
 
 Below the fields, a footer shows when the item was created and modified, how many earlier versions it has (or **No earlier versions**), and its trust score.
 
@@ -265,7 +265,7 @@ Open **Trash** at the bottom of the sidebar.
 - **Empty** above the list asks **Empty Trash?** ("N items will be deleted permanently. History still holds older vault snapshots until you prune them.") and deletes everything in Trash for good.
 
 <Callout type="note">
-A permanent delete removes the item from the vault, but older snapshots in [History](/docs/desktop/history) still contain it until you prune or squash them.
+A permanent delete removes the item from the vault, but older snapshots in [History](/docs/desktop/history) still contain it until you clear those old versions.
 </Callout>
 
 ## Version history

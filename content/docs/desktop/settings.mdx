@@ -8,14 +8,14 @@ sidebarTitle: Settings
 
 Open Settings with <Kbd>⌘</Kbd><Kbd>,</Kbd> (<Kbd>Ctrl</Kbd><Kbd>,</Kbd> on Windows and Linux), **Settings** at the bottom of the sidebar, **Settings...** in the app menu (macOS) or **Settings** in the **File** menu (Windows and Linux), or <Kbd>⌥</Kbd><Kbd>⌘</Kbd><Kbd>5</Kbd> (<Kbd>Ctrl</Kbd><Kbd>Alt</Kbd><Kbd>5</Kbd>). These open the **General** page. The command menu also jumps straight to any page: type "Settings" and pick an entry such as **Settings: Recovery**.
 
-The left column groups the pages. **Find a setting** filters them by name and by keywords, so typing "autolock", "clipboard" or "Touch ID" finds the right page. If nothing matches, the column says "No settings match “…”" with what you typed.
+The left column groups the pages. **Find a setting** filters them by name and by keywords, so typing "autolock" or "Touch ID" finds the right page. If nothing matches, the column says "No settings match “…”" with what you typed.
 
 | Group | Pages |
 |---|---|
 | **Vault** | [General](#general), [Security](#security), [Recovery](#recovery), [Sessions](#sessions) |
 | **App** | [Appearance](#appearance), [Spaces](#spaces), [Alerts](#alerts) |
 | **Connections** | [Browser extension](#browser-extension), [AI access](#ai-access) |
-| **Data** | [Import and export](#import-and-export), [Developer](#developer), [Maintenance](#maintenance) |
+| **Data** | [Import and export](#import-and-export), [Maintenance](#maintenance) |
 | | [About](#about) |
 
 ## Where settings are kept
@@ -25,7 +25,7 @@ Most settings are stored inside the encrypted vault, so they follow it to `pm` a
 | Stored in the vault | Stored by the app on this computer |
 |---|---|
 | Vault name, **Open to**, **Copy on click**, **Confirm before deleting** | Mode and theme, your own themes |
-| Auto-lock rules and **Clear clipboard** | **Density**, **Show sidebar**, **Show pm commands**, **Commit receipts** |
+| Auto-lock rules | **Density**, **Show sidebar**, **Show pm commands**, **Commit receipts** |
 | Encryption profile and cipher | The page you were on, the selected space and the sort order |
 | **Show website icons** | |
 | Alerts, the alert address and level, **Unusual activity** | |
@@ -38,7 +38,7 @@ The app keeps its own settings in its data folder: `~/Library/Application Suppor
 Every change to a vault setting is saved as a commit in [History](/docs/desktop/history), with a note such as "Settings changed" or "Settings changed: name".
 
 <Callout type="note" title="In a read-only session">
-Most controls that change the vault are disabled. A few stay clickable, such as **Open to**, **Clear clipboard**, the Touch ID switch and the alert switches. Changing one of those shows "This session is read-only." and nothing is saved.
+Most controls that change the vault are disabled. A few stay clickable, such as **Open to**, the Touch ID switch and the alert switches. Changing one of those shows "This session is read-only." and nothing is saved.
 </Callout>
 
 ## General
@@ -80,11 +80,8 @@ In APM 12.0.0, **Copy on click** and **Confirm before deleting** are saved with 
 | **Unlock with Touch ID** (macOS) | Turning it on asks for your master password, then stores it in your login keychain. APM asks for your fingerprint before reading it (see [Touch ID](/docs/desktop/lock-and-unlock#touch-id)). Turning it off deletes the Keychain entry, after you confirm. `pm` uses the same entry. Disabled when Touch ID is not available. |
 | **Require recovery after wrong passwords** | **Off** (default), **After 5**, **After 10** or **After 20** wrong passwords in a row. After that many, the vault opens only with recovery. Disabled, with "Set up a recovery key or trustee shares first. Until then, wrong passwords only make you wait.", until the vault has a recovery key or trustee shares: one-time codes and a recovery passkey don't count, because they can't open the vault on their own. `pm auth lockout` follows the same rule. **Remove all recovery data** turns it off. If the setting is on without either, for example from an earlier version, the row says so and asks you to turn it off. See [Require recovery after wrong passwords](/docs/desktop/lock-and-unlock#require-recovery-after-wrong-passwords). |
 | **Auto-lock** → **Change** | A summary such as "Locks after 15 minutes idle, 1 hour after unlocking or when the Mac sleeps". Shows **Only on sleep** or **Never locks** as a warning. **Change** opens [Sessions](#sessions). |
-| **Clipboard** → **Clear clipboard** | **After 10 seconds**, **After 30 seconds** (default), **After 90 seconds** or **Never**. Only clears the clipboard if it still holds what APM copied. |
 | **Encryption profile** | **Standard**, **Hardened** (marked **Recommended**) or **Paranoid**, with each one's parameters and unlock time. A custom profile shows as its own entry. A **Legacy** vault (set from the CLI) shows **Lowers Watchtower score**: Watchtower takes 10 points off for it. **Custom profile…** opens the custom dialog. |
 | **Cipher** | **AES-256-GCM** or **XChaCha20-Poly1305**. The one in use is marked **In use**. The footer shows the full parameters, nonce and salt size, such as "Argon2id · t=3 · 64 MiB · p=2 · AES-256-GCM · 12-byte nonce · 16-byte salt". |
-
-Quitting APM also clears the clipboard if it still holds the last thing APM copied, even when **Clear clipboard** is **Never**.
 
 ### Change the master password
 
@@ -322,36 +319,29 @@ Three cards, **Import**, **Export** and **Compare** (the first two show when you
 
 **Save a backup** saves a byte-for-byte copy of `vault.dat`, named like `vault-2026-10-05.dat`, and confirms **Backup saved** with **Show**. It opens with your current master password. The footer counts what it includes, such as "Includes 12 items and 2 spaces. History snapshots are not included." See [Import and export](/docs/desktop/import-export).
 
-## Developer
+## Maintenance
 
-**Inject into a shell** and **Shell function** build `pm inject` commands and `.apminject` files. **Command line** has these rows:
+**Vault check** runs when you open the page. It only reads. **Check again** runs it once more.
 
 | Row | What it shows |
 |---|---|
-| **pm command** | Whether the `pm` command is installed and up to date, with **Install pm** or **Update pm**. Only the packaged macOS app can install it. On Windows, Linux and development builds the row says "Only the packaged app installs the pm command." |
-| **Engine** | The engine the app runs and where it came from: **Inside APM.app**, **From APM_PM_PATH**, **Development build**, **From your PATH** or **Missing** |
-| **Use this vault from the terminal** | **Copy export** copies a line such as `export APM_VAULT_PATH="/Users/you/.apm/vault.dat"` and says "Copied the export line", "Add it to your shell profile." |
+| **Items** | **No problems**, or a count such as "2 problems with your items" with the first one named and **Review**, which opens [Clean up](/docs/desktop/watchtower#clean-up). It looks for empty names, broken codes and missing spaces. **Review** is disabled in a read-only session. |
+| **History** | **Verified** when every saved version on this computer has a matching signature, for every vault. Otherwise **Signature broken**, with how many. |
 
-See [The app and pm](/docs/desktop/terminal).
+**Saved versions** are the copies APM keeps each time the vault changes. **Open History** lists them.
 
-## Maintenance
-
-| Card or row | What it does |
+| Row | What it does |
 |---|---|
-| **Storage** | A bar comparing the **Vault** file and its **History snapshots**, with their sizes. The footer gives the total, such as "49.4 KB for the vault and its history". |
-| **Clean up** → **Run** or **Review** | Finds empty names, broken authenticators, missing spaces and duplicates. The row says, for example, "2 things to look at", or "Checking…" while it scans. Most vaults show at least one, the autocomplete notice described in [Watchtower](/docs/desktop/watchtower#clean-up). Disabled in a read-only session. |
-| **Prune snapshots** → **Prune** | Deletes snapshot files no commit points to, without asking first. The row counts the snapshots in use. The toast says, for example, "Pruned 3 files" and "12 snapshots kept". |
-| **Squash history** → **Squash** | Keeps the newest commits and drops the rest. The row counts your commits. Disabled with fewer than 2 commits. |
-| **Verify integrity** → **Verify** | Checks every commit signature in the history chain. The toast says "All 24 commits verified", or, for example, "2 of 24 commits failed". |
-| **Danger zone** → **Destroy vault** | See below |
+| **Space used** | How much space this vault's saved versions take, how many there are and the date of the oldest |
+| **Clear old versions** → **Clear…** | Asks how many of the newest to keep and deletes the rest for good. Your items stay as they are. See [Keep history small](/docs/desktop/history#keep-history-small). Disabled with fewer than 2 versions, or in a read-only session. |
 
 ### Destroy the vault
 
-The **Destroy this vault** row in **Danger zone** removes this vault from this computer. There is no undo.
+**Destroy this vault** removes this vault from this computer. There is no undo. **Save a backup first** saves an encrypted copy of the vault file.
 
-1. Choose **Destroy vault**. It is disabled in a read-only session.
-2. The dialog, **Destroy “Personal”?**, says how many items and history commits are deleted, such as "12 items and 24 history commits are deleted from this Mac."
-3. Type the vault's name exactly as shown to enable **Destroy vault**, then choose it. The dialog shows "Deleting vault.dat and its history…".
+1. Choose **Destroy vault…**. It is disabled in a read-only session.
+2. The dialog, **Destroy “Personal”?**, says how many items and saved versions are deleted, such as "12 items and 24 saved versions are deleted from this Mac. There is no undo."
+3. Type the vault's name exactly as shown to enable **Destroy vault**, then choose it. The dialog shows "Deleting the vault and its saved versions…".
 
 APM overwrites `vault.dat` once with random bytes, then deletes it. It also:
 

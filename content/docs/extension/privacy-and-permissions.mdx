@@ -21,7 +21,7 @@ It sends no analytics and calls no server of its own. Its interface, fonts and s
 | When | The extension sends | APM sends back |
 |------|---------------------|----------------|
 | Every request | The pairing token and a client name such as "Chrome 129 on macOS" | — |
-| Checking status | Nothing else | Whether the vault exists and is unlocked, its name and item count, the APM version, Touch ID availability, the clipboard timeout and your spaces |
+| Checking status | Nothing else | Whether the vault exists and is unlocked, its name and item count, the APM version, Touch ID availability and your spaces |
 | Listing items | Nothing else | For each item: name, type, subtitle, username, space, favorite, websites, created, changed and last-used times, passkey count, and password health (weak, reused with which items). **No secret values** |
 | Opening an item | The item's ID | Its fields, with the secret fields (passwords, keys, tokens, card numbers, note text and similar) blanked and only their length kept. A login's two-factor setup key, notes and custom fields, hidden ones included, are not blanked |
 | Revealing or copying a secret | The item's ID and one field name | That one value |
@@ -70,7 +70,6 @@ In session storage, which lives in memory only and is gone when the browser quit
 
 - A pairing request that is waiting for you to confirm.
 - A login waiting for you to answer a save or update prompt, including the password you typed.
-- A secret you copied, until APM clears it from the clipboard.
 
 While the vault is unlocked, the extension keeps the item list (which has no secret values) in memory, refreshing it at most every 15 seconds, and drops it as soon as it sees the vault locked: at once when the browser started `pm`, otherwise at its next status check, within a minute. Secrets you reveal are fetched each time and not kept.
 
@@ -127,7 +126,7 @@ The extension sends JSON bodies of at most 1 MiB, the token in an `x-apm-token` 
 |----------|-------|--------------|
 | `GET /api/info` | No | Name, version, API version (2), mode and whether the vault is unlocked |
 | `POST /api/pair/start`, `GET /api/pair/poll` | No | Start a pairing request and wait for its answer |
-| `GET /api/status` | Yes | Unlocked, read-only, item count, vault name, spaces, Touch ID, clipboard timeout and failed-attempt state |
+| `GET /api/status` | Yes | Unlocked, read-only, item count, vault name, spaces, Touch ID and failed-attempt state |
 | `POST /api/unlock`, `POST /api/unlock/touchid`, `POST /api/lock` | Yes | Unlock with a password or Touch ID, or lock |
 | `GET /api/items`, `GET /api/items/:id` | Yes | The item list, or one item with its secret fields blanked. A login's two-factor key, notes and custom fields are not blanked |
 | `POST /api/items/:id/reveal` | Yes | One field's value, recorded as a use |
@@ -162,8 +161,7 @@ These are every permission in the extension's manifest, and why each is there.
 | `contextMenus` | Adds **APM** to the right-click menu on text fields |
 | `offscreen` | A service worker cannot use the clipboard, so the extension copies from a hidden offscreen page |
 | `clipboardWrite` | Copies passwords, usernames and codes you ask for |
-| `clipboardRead` | Before clearing the clipboard, checks that it still holds what APM copied, so it leaves alone something you copied since. If the check can't read the clipboard, APM clears it anyway |
-| `alarms` | Checks once a minute whether APM is running and locked, and clears the clipboard on time |
+| `alarms` | Checks once a minute whether APM is running and locked |
 | `nativeMessaging` | Starts `pm` when the app is closed, after `pm extension link` |
 | Host `http://127.0.0.1/*` | Talks to APM's bridge on this computer. No other host is contacted |
 | Content scripts on all sites | Find login forms so APM can fill them, and answer passkey requests. One small script runs in the page's own JavaScript world to wrap `navigator.credentials`; the rest run isolated from the page |

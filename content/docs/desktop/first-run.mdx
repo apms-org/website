@@ -91,7 +91,7 @@ If the code is wrong, more than 15 minutes old, or the fifth wrong try, you see 
 
 Your recovery key appears once, under **Email verified**, in the form `K7M3-P2R9-WXHT-4826`. Then:
 
-- **Copy** puts it on the clipboard, and APM clears the clipboard after 60 seconds if it still holds the key.
+- **Copy** puts it on the clipboard.
 - **Save as file** asks where to save `APM-recovery-key.txt`, a text file with the key, the vault's name and today's date.
 - Tick **I stored this key somewhere safe**. **Finish** stays disabled until you do. APM keeps only a wrapped copy that the key unlocks.
 
@@ -125,7 +125,7 @@ If you came from another vault's lock screen, the app returns to the Welcome scr
 APM does not check what is inside the file you pick. If you choose the wrong file, the lock screen still appears, and every unlock attempt counts as a wrong password, and from the fourth they make you [wait](/docs/desktop/lock-and-unlock#failed-attempts) before the next try. Open the right file before you try your password.
 </Callout>
 
-APM works on one `vault.dat` at a time. To point `pm` at the same file, set `APM_VAULT_PATH` or pass `--vault`. **Settings → Developer** can copy the `export` line for your shell. See [The app and pm](/docs/desktop/terminal).
+APM works on one `vault.dat` at a time. To point `pm` at the same file, set `APM_VAULT_PATH` or pass `--vault`. **Settings → General** shows the path. See [The app and pm](/docs/desktop/terminal).
 
 <Callout type="note">
 Switching files locks the vault and restarts the background engine on the new file. The lock screen then asks for that vault's master password.

@@ -18,21 +18,13 @@ group: Get started
 
 ## From the desktop app
 
-On macOS, the packaged APM app carries its own copy of `pm` and can put it on your `PATH` for you, the way VS Code installs `code`.
+The macOS app carries its own copy of `pm`. Link it into your `PATH`:
 
-<Steps>
-
-### Open Settings → Developer
-
-The page checks which `pm` your terminal runs every time you open it.
-
-### Choose Install pm
-
-APM creates `/usr/local/bin/pm` as a link to the `pm` inside `APM.app`. macOS asks for an administrator password when `/usr/local/bin` is not writable.
-
-### Check it
+In the app, choose **Install pm** under **Settings → General → Terminal**. Or link it yourself:
 
 ```sh title="Terminal"
+sudo mkdir -p /usr/local/bin
+sudo ln -s /Applications/APM.app/Contents/Resources/bin/pm /usr/local/bin/pm
 pm --version
 ```
 
@@ -40,12 +32,10 @@ pm --version
 12.0.0
 ```
 
-</Steps>
-
-Because the command links to the app's own copy, updating the app also updates `pm`. If an older `pm` is already on your `PATH`, the page offers **Update pm**, which points that path at the app's copy (a plain binary is kept as `pm.old`). See [Install the desktop app](/docs/desktop/install).
+Because the command links to the app's own copy, updating the app also updates `pm`. If `ln` says "File exists", another `pm` is already there: move it away first. See [The app and pm](/docs/desktop/terminal#the-pm-command).
 
 <Callout type="note" title="Which vault does it open?">
-A `pm` installed this way opens the app's vault at `~/.apm/vault.dat` by default, because there is no `vault.dat` next to it. `--vault` and `APM_VAULT_PATH` still pick another one. See [where the vault lives](/docs/cli/vault-basics#where-the-vault-lives).
+A `pm` linked this way opens the app's vault at `~/.apm/vault.dat` by default, because there is no `vault.dat` next to it. `--vault` and `APM_VAULT_PATH` still pick another one. See [where the vault lives](/docs/cli/vault-basics#where-the-vault-lives).
 </Callout>
 
 ## From a release archive
