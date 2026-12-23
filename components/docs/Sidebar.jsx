@@ -2,52 +2,64 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
 
-// Sections as a switcher on top, then the current section's pages as a plain list.
+// One tree for the whole docs: sections and their groups open in place.
 export default function Sidebar({ nav, onNavigate }) {
   const path = usePathname();
-  const current = nav.find((s) => path === s.href || path.startsWith(s.href + "/")) || nav[0];
+  const [open, setOpen] = useState(() => trail(nav, path));
+
+  useEffect(() => setOpen((o) => ({ ...o, ...trail(nav, path) })), [nav, path]);
+
+  const toggle = (key) => setOpen((o) => ({ ...o, [key]: !o[key] }));
+
+  const link = (href, title) => (
+    <li key={href}>
+      <Link href={href} className={"dx-tree-link" + (path === href ? " is-on" : "")} aria-current={path === href ? "page" : undefined} onClick={onNavigate}>
+        {title}
+      </Link>
+    </li>
+  );
+
+  const folder = (key, title, inside, children) => (
+    <li key={key}>
+      <button type="button" className={"dx-tree-link dx-tree-folder" + (inside ? " is-trail" : "")} aria-expanded={!!open[key]} onClick={() => toggle(key)}>
+        {title}
+        <ChevronRight size={15} strokeWidth={1.75} />
+      </button>
+      <div className="dx-fold" data-open={!!open[key]} inert={!open[key]}>
+        <ul className="dx-tree-branch">{children}</ul>
+      </div>
+    </li>
+  );
 
   return (
     <nav className="dx-side" aria-label="Documentation">
-      <ul className="dx-switch">
-        <li>
-          <Link href="/docs" className={"dx-switch-item" + (path === "/docs" ? " is-on" : "")} onClick={onNavigate}>Documentation</Link>
-        </li>
-        {nav.map((s) => (
-          <li key={s.slug}>
-            <Link href={s.href} className={"dx-switch-item" + (current && s.slug === current.slug && path !== "/docs" ? " is-on" : "")} onClick={onNavigate}>
-              {s.title}
-            </Link>
-          </li>
-        ))}
+      <ul className="dx-side-top">{link("/docs", "Documentation")}</ul>
+      <ul>
+        {nav.map((s) =>
+          folder(s.slug, s.title, s.pages.some((p) => p.href === path), groups(s.pages).map((g) =>
+            g.label
+              ? folder(s.slug + "/" + g.label, g.label, g.pages.some((p) => p.href === path), g.pages.map((p) => link(p.href, p.title)))
+              : g.pages.map((p) => link(p.href, p.title))
+          ))
+        )}
       </ul>
-      {current && path !== "/docs" && (
-        <div className="dx-tree">
-          {groups(current.pages).map((g, i) => (
-            <div key={i} className="dx-tree-group">
-              {g.label && <p className="dx-tree-label">{g.label}</p>}
-              <ul>
-                {g.pages.map((p) => {
-                  const on = path === p.href;
-                  return (
-                    <li key={p.href}>
-                      <Link href={p.href} className={"dx-tree-link" + (on ? " is-on" : "")} aria-current={on ? "page" : undefined} onClick={onNavigate}>
-                        {p.title}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )}
     </nav>
   );
 }
 
-// Consecutive pages that share a frontmatter `group` sit under one label.
+// The folders that lead to the current page.
+function trail(nav, path) {
+  for (const s of nav) {
+    const page = s.pages.find((p) => p.href === path);
+    if (page) return { [s.slug]: true, ...(page.group && { [s.slug + "/" + page.group]: true }) };
+  }
+  return {};
+}
+
+// Consecutive pages that share a frontmatter `group` sit in one folder.
 function groups(pages) {
   const out = [];
   for (const p of pages) {

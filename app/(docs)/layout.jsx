@@ -38,8 +38,8 @@ export default function DocsLayout({ children }) {
             <div className="dx-header-search"><Search /></div>
             <nav className="dx-header-links" aria-label="Site">
               <a href="/">Home</a>
-              <a href="/#download">Download</a>
             </nav>
+            <a className="dx-cta" href="/#download">Download APM</a>
             <div className="dx-header-end">
               <a className="dx-iconbtn" href={REPO} target="_blank" rel="noreferrer" aria-label="APM on GitHub" title="GitHub"><GitHub size={16} /></a>
               <ThemeToggle />

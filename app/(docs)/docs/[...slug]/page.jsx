@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getDocs, getNav, getPage } from "../../../../lib/docs.js";
 import { renderMDX } from "../../../../lib/mdx.js";
 import Sidebar from "../../../../components/docs/Sidebar.jsx";
 import Toc from "../../../../components/docs/Toc.jsx";
+import AskAI from "../../../../components/docs/AskAI.jsx";
 
 export const dynamicParams = false;
 
@@ -37,10 +38,14 @@ export default async function DocPage({ params }) {
       <main id="dx-main" className="dx-main">
         <div className="dx-page">
           <article className="dx-article">
-            <p className="dx-kicker">
-              {page.index ? <span>{section.title}</span> : <Link href={section.href}>{section.title}</Link>}
-              {page.group && <><span aria-hidden="true">/</span><span>{page.group}</span></>}
-            </p>
+            <nav className="dx-crumbs" aria-label="Breadcrumb">
+              <ol>
+                <li><Link href="/docs">Home</Link></li>
+                {!page.index && <li><ChevronRight size={14} aria-hidden="true" /><Link href={section.href}>{section.title}</Link></li>}
+                {page.group && <li><ChevronRight size={14} aria-hidden="true" /><span>{page.group}</span></li>}
+                <li aria-current="page"><ChevronRight size={14} aria-hidden="true" /><span>{page.index ? section.title : page.title}</span></li>
+              </ol>
+            </nav>
             <header className="dx-title">
               <h1>{page.title}</h1>
               {page.description && <p className="dx-lede">{page.description}</p>}
@@ -49,13 +54,13 @@ export default async function DocPage({ params }) {
             <nav className="dx-pager" aria-label="Pages">
               {prev ? (
                 <Link href={prev.href} className="dx-pager-link is-prev">
-                  <span className="dx-pager-dir"><ArrowLeft size={13} strokeWidth={2} /> Previous</span>
+                  <span className="dx-pager-dir"><ChevronLeft size={14} /> Previous</span>
                   <span className="dx-pager-title">{prev.title}</span>
                 </Link>
               ) : <span />}
               {next ? (
                 <Link href={next.href} className="dx-pager-link is-next">
-                  <span className="dx-pager-dir">Next <ArrowRight size={13} strokeWidth={2} /></span>
+                  <span className="dx-pager-dir">Next <ChevronRight size={14} /></span>
                   <span className="dx-pager-title">{next.title}</span>
                 </Link>
               ) : <span />}
@@ -64,6 +69,7 @@ export default async function DocPage({ params }) {
           <aside className="dx-rail">
             <div className="dx-rail-in">
               <Toc items={toc} />
+              <AskAI title={page.title} markdown={page.body} />
             </div>
           </aside>
         </div>
