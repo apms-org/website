@@ -89,42 +89,13 @@ pm lock          # end the session
 
 ### Connect Chrome
 
-Build and load APM for Chrome:
+Download and load APM for Chrome:
 
-<Tabs items={["pnpm", "npm", "Yarn"]}>
-<Tab>
+1. Download `apm-extension-<version>.zip` from the [latest release](https://github.com/apms-org/extension/releases/latest) and unzip it into a folder you will keep. The browser loads the extension from that folder every time it starts.
+2. Open `chrome://extensions` (or your browser's own extensions page, such as `edge://extensions`) and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the folder you unzipped.
 
-```sh title="Terminal"
-git clone https://github.com/apms-org/extension.git
-cd extension
-pnpm install
-pnpm build
-```
-
-</Tab>
-<Tab>
-
-```sh title="Terminal"
-git clone https://github.com/apms-org/extension.git
-cd extension
-npm install
-npm run build
-```
-
-</Tab>
-<Tab>
-
-```sh title="Terminal"
-git clone https://github.com/apms-org/extension.git
-cd extension
-yarn install
-yarn build
-```
-
-</Tab>
-</Tabs>
-
-Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the `dist` folder. Pin **APM** to the toolbar and click it.
+Pin **APM** to the toolbar and click it.
 
 The popup shows a 6-character code, and the app asks whether to connect your browser, for example "Connect Chrome 129 on macOS to APM?", with the same code. Check that they match and choose **Connect** in the app. See [Pairing](/docs/extension/pairing).
 

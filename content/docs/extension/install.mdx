@@ -1,77 +1,33 @@
 ---
 title: Install the extension
-description: Build APM for Chrome from source and load it into Chrome, Edge, Brave, Arc, Vivaldi or Chromium.
+description: Download APM for Chrome and load it into Chrome, Edge, Brave, Arc, Vivaldi or Chromium.
 order: 1
 sidebarTitle: Install
 group: Set up
 ---
 
-APM for Chrome is not listed on the Chrome Web Store. You build it from its source repository and load the result as an unpacked extension. It takes a minute and works the same in every Chromium browser.
+APM for Chrome is not listed on the Chrome Web Store. You download it from GitHub and load it as an unpacked extension. It takes a minute and works the same in every Chromium browser.
 
 ## Before you start
 
 You need:
 
 - A Chromium browser, version 116 or later: Chrome, Edge, Brave, Arc, Vivaldi or Chromium.
-- [Node.js](https://nodejs.org) 20.19 or a later 20.x release, or 22.12 or newer, with pnpm, npm or Yarn.
-- `git`, to get the source.
 - APM 12 on the same computer: the [desktop app](/docs/desktop/install), or [`pm`](/docs/cli/installation). The extension does nothing on its own.
 
-## Build and load it
+## Download and load it
 
 <Steps>
 
-### Get the source
+### Download the release
 
-The extension lives in its own repository, [apms-org/extension](https://github.com/apms-org/extension).
-
-```sh title="Terminal"
-git clone https://github.com/apms-org/extension.git
-cd extension
-```
-
-### Build it
-
-<Tabs items={["pnpm", "npm", "Yarn"]}>
-<Tab>
-
-```sh title="Terminal"
-pnpm install
-pnpm build
-```
-
-</Tab>
-<Tab>
-
-```sh title="Terminal"
-npm install
-npm run build
-```
-
-</Tab>
-<Tab>
-
-```sh title="Terminal"
-yarn install
-yarn build
-```
-
-</Tab>
-</Tabs>
-
-The build writes the finished extension to `dist/` and ends with a summary line:
-
-```text title="Output"
-built dist in 54ms, 553 KB of scripts
-```
-
-It needs no network access after the install: the design system and React it uses are already in `vendor/design-system`, and the install fetches only the bundler, Rolldown, and what it needs. The extension has its own version number, 1.0.0, separate from APM's.
+Get `apm-extension-<version>.zip` from the [latest release](https://github.com/apms-org/extension/releases/latest) and unzip it into a folder you will keep. The browser loads the extension from that folder every time it starts.
 
 ### Load it unpacked
 
 1. Open your browser's extensions page: `chrome://extensions` in Chrome. Edge, Brave and the others have their own address, such as `edge://extensions`.
 2. Turn on **Developer mode**.
-3. Choose **Load unpacked** and select the `dist` folder you just built.
+3. Choose **Load unpacked** and select the folder you unzipped.
 
 ### Pin it to the toolbar
 
@@ -84,12 +40,12 @@ On first install the extension opens its settings page with a **Welcome to APM f
 </Steps>
 
 <Callout type="note" title="The extension ID stays the same">
-The build pins the extension ID `ioooalainhfihaebgpbmngoaojmfdlac` through the manifest `key`, so every unpacked copy on every computer has the same ID. `pm extension link` registers that ID with the browser, so you do not have to look it up.
+The extension pins its ID `ioooalainhfihaebgpbmngoaojmfdlac` through the manifest `key`, so every unpacked copy on every computer has the same ID. `pm extension link` registers that ID with the browser, so you do not have to look it up.
 </Callout>
 
-## What the build contains
+## What the folder contains
 
-`dist/` holds everything the browser loads. The extension loads no code, styles or fonts from the network.
+It holds everything the browser loads. The extension loads no code, styles or fonts from the network.
 
 | File | What it is |
 |------|------------|
@@ -105,43 +61,26 @@ See [Privacy and permissions](/docs/extension/privacy-and-permissions#permission
 
 ## Update it
 
-Pull the latest source, build again, then reload the extension.
-
-<Tabs items={["pnpm", "npm", "Yarn"]}>
-<Tab>
-
-```sh title="Terminal"
-git pull
-pnpm install
-pnpm build
-```
-
-</Tab>
-<Tab>
-
-```sh title="Terminal"
-git pull
-npm install
-npm run build
-```
-
-</Tab>
-<Tab>
-
-```sh title="Terminal"
-git pull
-yarn install
-yarn build
-```
-
-</Tab>
-</Tabs>
+Download the new zip from the [latest release](https://github.com/apms-org/extension/releases/latest), replace the files in the folder you loaded, then reload the extension.
 
 On the extensions page, choose the reload button on the **APM** card. Then reload any tabs you want to fill in: the browser only adds the extension's scripts to pages that load after it.
 
 Your pairing, settings and excluded sites are kept, because they live in the browser's storage for the extension ID, and that ID does not change.
 
-## Other build commands
+## Build it from source
+
+You only need this to change the extension or try unreleased work. It needs `git` and [Node.js](https://nodejs.org) 20.19 or a later 20.x release, or 22.12 or newer.
+
+```sh title="Terminal"
+git clone https://github.com/apms-org/extension.git
+cd extension
+pnpm install
+pnpm build
+```
+
+The finished extension is written to `dist/`. Load that folder as above.
+
+### Other build commands
 
 Run each with `pnpm <script>`, `npm run <script>` or `yarn <script>`.
 
@@ -149,7 +88,7 @@ Run each with `pnpm <script>`, `npm run <script>` or `yarn <script>`.
 |---------|--------------|
 | `build` | Build the extension into `dist/` |
 | `build:watch` | Build, then rebuild whenever a file in `src/` or `vendor/` changes |
-| `zip` | Build, then pack `dist/` into `apm-extension-<version>.zip`, printing a line such as `wrote apm-extension-1.0.0.zip, 301 KB`. It runs the `zip` command, which Windows does not include |
+| `zip` | Build, then pack `dist/` into `apm-extension-<version>.zip`, printing a line such as `wrote apm-extension-12.0.0.zip, 355 KB`. It runs the `zip` command, which Windows does not include |
 | `test` | Run the unit tests for site matching, the generator and strength meter, settings, encoding and other shared helpers, and for how the extension reaches the app or `pm` |
 | `icons` | Render the toolbar icons |
 | `ds:sync` | Copy the design system from a `design-system` folder next to this one into `vendor/`. Point it elsewhere with `--from=<path>` or `APM_DESIGN_SYSTEM` |
@@ -164,7 +103,7 @@ node scripts/build.mjs --port=41533 --out=/tmp/apm-ext
 
 `--port` sets the default port and `--out` writes the build somewhere other than `dist/`. The summary line then ends with `, bridge port 41533`. `--port` takes four or five digits; anything else stops the build with `--port takes a number`. A port you set in the settings page still wins over the built-in one.
 
-## When the build fails
+### When the build fails
 
 | Message | What to do |
 |---------|------------|

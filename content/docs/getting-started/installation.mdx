@@ -202,48 +202,13 @@ Releases tagged `can…` are canary builds: early test versions, published to th
 
 ## APM for Chrome
 
-The extension is built from source and loaded unpacked. You need Node.js 20.19 or a later 20.x release, or 22.12 or newer, and `git`.
+The extension is not on the Chrome Web Store. Load the released zip as an unpacked extension:
 
-<Tabs items={["pnpm", "npm", "Yarn"]}>
-<Tab>
+1. Download `apm-extension-<version>.zip` from the [latest release](https://github.com/apms-org/extension/releases/latest) and unzip it into a folder you will keep. The browser loads the extension from that folder every time it starts.
+2. Open `chrome://extensions` (or your browser's own extensions page, such as `edge://extensions`) and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the folder you unzipped.
 
-```sh title="Terminal"
-git clone https://github.com/apms-org/extension.git
-cd extension
-pnpm install
-pnpm build
-```
-
-</Tab>
-<Tab>
-
-```sh title="Terminal"
-git clone https://github.com/apms-org/extension.git
-cd extension
-npm install
-npm run build
-```
-
-</Tab>
-<Tab>
-
-```sh title="Terminal"
-git clone https://github.com/apms-org/extension.git
-cd extension
-yarn install
-yarn build
-```
-
-</Tab>
-</Tabs>
-
-The build ends with a line like this:
-
-```text title="Output"
-built dist in 54ms, 553 KB of scripts
-```
-
-Then open `chrome://extensions` (or your browser's own extensions page), turn on **Developer mode**, choose **Load unpacked** and select the `dist` folder. Pin **APM** to the toolbar.
+Pin **APM** to the toolbar.
 
 The extension works through the desktop app, or through `pm` when the app is closed. Pair it once: see [Install the extension](/docs/extension/install) and [Pairing](/docs/extension/pairing).
 
@@ -274,7 +239,7 @@ Keep the desktop app and `pm` on the same version.
 |------|---------------|
 | Desktop app | Download the new release and replace the app folder. On a Mac, a `pm` linked to the app points at the app's own copy, so it updates too |
 | `pm` | Download the new release and replace the program, or build again from source. `pm update` checks for a newer release, see below |
-| APM for Chrome | In the `extension` folder run `git pull`, then install and build again (`pnpm install` and `pnpm build`, or the npm or Yarn equivalents), then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
+| APM for Chrome | Download the new zip from the [latest release](https://github.com/apms-org/extension/releases/latest), replace the files in the folder you loaded, then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
 
 `pm update` asks GitHub for the latest release and compares versions:
 

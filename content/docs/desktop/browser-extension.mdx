@@ -120,9 +120,9 @@ Click the item name in a row to open that item in the vault. See [Passkeys](/doc
 
 The **Install the extension** card ("Chrome, Edge, Arc and Brave. Build it from the APM repository, then load it unpacked.") lists the steps:
 
-1. Build it: `cd extension && pnpm install && pnpm build` (or `npm install && npm run build`, or `yarn install && yarn build`).
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Choose **Load unpacked** and pick the `extension/dist` folder.
+1. Download `apm-extension-<version>.zip` from the [latest release](https://github.com/apms-org/extension/releases/latest) and unzip it into a folder you will keep. The browser loads the extension from that folder every time it starts.
+2. Open `chrome://extensions` (or your browser's own extensions page, such as `edge://extensions`) and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the folder you unzipped.
 4. Pin **APM for Chrome** to the toolbar, then connect it.
 
 The extension lives in its own repository and works in other Chromium browsers too. See [Install the extension](/docs/extension/install) for where to get it and what it needs.
