@@ -191,7 +191,7 @@ The vault follows one auto-lock policy everywhere: by default after 15 minutes i
 </Tab>
 <Tab>
 
-`pm extension link` writes the manifest to `%AppData%\apm\native-messaging\dev.apm.bridge.json` and registers it with `reg add` under `HKEY_CURRENT_USER`. If that fails, it prints "Google Chrome: could not register with Google Chrome: …" followed by the error from `reg`. It can link Chrome, Chromium, Edge, Brave and Vivaldi; Chrome Beta, Chrome Canary and Arc cannot be linked on Windows.
+`pm extension link` writes the manifest to `%AppData%\apm\native-messaging\com.aaravmaloo.apm.bridge.json` and registers it with `reg add` under `HKEY_CURRENT_USER`. If that fails, it prints "Google Chrome: could not register with Google Chrome: …" followed by the error from `reg`. It can link Chrome, Chromium, Edge, Brave and Vivaldi; Chrome Beta, Chrome Canary and Arc cannot be linked on Windows.
 
 There is no Touch ID here, so you always type your master password. A `pm unlock` session in a terminal does not end when the computer sleeps, though the app and the `pm` the browser starts still lock on sleep.
 

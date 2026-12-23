@@ -23,8 +23,8 @@ pm extension link
 ```
 
 ```text
-  Google Chrome   /Users/alex/Library/Application Support/Google/Chrome/NativeMessagingHosts/dev.apm.bridge.json
-  Brave           /Users/alex/Library/Application Support/BraveSoftware/Brave-Browser/NativeMessagingHosts/dev.apm.bridge.json
+  Google Chrome   /Users/alex/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json
+  Brave           /Users/alex/Library/Application Support/BraveSoftware/Brave-Browser/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json
 Linked Google Chrome and Brave.
 The browser starts /usr/local/bin/pm when the APM app is closed, for the vault at /Users/alex/.apm/vault.dat.
 
@@ -37,7 +37,7 @@ Connected Chrome 141 on macOS. The extension now works without the APM app.
 
 What it does:
 
-1. Registers `pm` as the native messaging host `dev.apm.bridge` with every supported Chromium browser it finds on this computer, allowed only for the APM extension.
+1. Registers `pm` as the native messaging host `com.aaravmaloo.apm.bridge` with every supported Chromium browser it finds on this computer, allowed only for the APM extension.
 2. Records which vault and which `pm` binary to use in `native_host.json` in your APM config folder. The browser starts `pm` with its own environment, so this is how it finds your vault even if you set `APM_VAULT_PATH` in your shell.
 3. Creates the pairing token if there isn't one, then waits up to 5 minutes for the extension to connect. If the extension isn't paired yet, it shows a code; answer `y` only if the terminal shows the same code. If the desktop app or `pm extension serve` is running, it doesn't wait: the extension uses that for now, and you approve a new pairing there.
 
@@ -56,7 +56,7 @@ From then on, whenever the desktop app is closed, the browser starts `pm` itself
 | `vivaldi` | Vivaldi | Yes | Yes | Yes |
 | `arc` | Arc | Yes | | |
 
-On macOS and Linux, `pm` writes `NativeMessagingHosts/dev.apm.bridge.json` into each browser's profile folder. On Windows it writes the manifest to `native-messaging\dev.apm.bridge.json` in your APM config folder and adds a registry key under `HKCU\Software\<browser>\NativeMessagingHosts\dev.apm.bridge`.
+On macOS and Linux, `pm` writes `NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` into each browser's profile folder. On Windows it writes the manifest to `native-messaging\com.aaravmaloo.apm.bridge.json` in your APM config folder and adds a registry key under `HKCU\Software\<browser>\NativeMessagingHosts\com.aaravmaloo.apm.bridge`.
 
 ### Link options
 

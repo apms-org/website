@@ -133,10 +133,10 @@ See [`pm extension serve`](/docs/cli/commands-integrations#pm-extension-serve) f
 pm extension link
 ```
 
-It registers `pm` as the native messaging host `dev.apm.bridge` with every supported browser it finds, and prints where it wrote each registration:
+It registers `pm` as the native messaging host `com.aaravmaloo.apm.bridge` with every supported browser it finds, and prints where it wrote each registration:
 
 ```text
-  Google Chrome   /Users/you/Library/Application Support/Google/Chrome/NativeMessagingHosts/dev.apm.bridge.json
+  Google Chrome   /Users/you/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json
 Linked Google Chrome.
 The browser starts /usr/local/bin/pm when the APM app is closed, for the vault at /Users/you/.apm/vault.dat.
 
@@ -198,13 +198,13 @@ Without `--browser`, `pm` links each supported browser whose profile folder exis
 
 The registration is a small JSON manifest that tells the browser which program to start and which extension may start it. `pm` writes it like this:
 
-```json title="dev.apm.bridge.json"
+```json title="com.aaravmaloo.apm.bridge.json"
 {
   "allowed_origins": [
     "chrome-extension://ioooalainhfihaebgpbmngoaojmfdlac/"
   ],
   "description": "APM password manager (pm). Lets the APM extension fill from your vault when the APM app is closed.",
-  "name": "dev.apm.bridge",
+  "name": "com.aaravmaloo.apm.bridge",
   "path": "/usr/local/bin/pm",
   "type": "stdio"
 }
@@ -219,27 +219,27 @@ One manifest per browser, in the browser's own folder under `~/Library/Applicati
 
 | Browser | Manifest |
 |---------|----------|
-| Google Chrome | `Google/Chrome/NativeMessagingHosts/dev.apm.bridge.json` |
-| Chrome Beta | `Google/Chrome Beta/NativeMessagingHosts/dev.apm.bridge.json` |
-| Chrome Canary | `Google/Chrome Canary/NativeMessagingHosts/dev.apm.bridge.json` |
-| Chromium | `Chromium/NativeMessagingHosts/dev.apm.bridge.json` |
-| Microsoft Edge | `Microsoft Edge/NativeMessagingHosts/dev.apm.bridge.json` |
-| Brave | `BraveSoftware/Brave-Browser/NativeMessagingHosts/dev.apm.bridge.json` |
-| Vivaldi | `Vivaldi/NativeMessagingHosts/dev.apm.bridge.json` |
-| Arc | `Arc/User Data/NativeMessagingHosts/dev.apm.bridge.json` |
+| Google Chrome | `Google/Chrome/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Chrome Beta | `Google/Chrome Beta/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Chrome Canary | `Google/Chrome Canary/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Chromium | `Chromium/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Microsoft Edge | `Microsoft Edge/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Brave | `BraveSoftware/Brave-Browser/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Vivaldi | `Vivaldi/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Arc | `Arc/User Data/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
 
 </Tab>
 <Tab>
 
-One manifest, `%AppData%\apm\native-messaging\dev.apm.bridge.json`, and a registry key per browser under `HKEY_CURRENT_USER` whose default value points to it:
+One manifest, `%AppData%\apm\native-messaging\com.aaravmaloo.apm.bridge.json`, and a registry key per browser under `HKEY_CURRENT_USER` whose default value points to it:
 
 | Browser | Registry key |
 |---------|--------------|
-| Google Chrome | `HKCU\Software\Google\Chrome\NativeMessagingHosts\dev.apm.bridge` |
-| Chromium | `HKCU\Software\Chromium\NativeMessagingHosts\dev.apm.bridge` |
-| Microsoft Edge | `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\dev.apm.bridge` |
-| Brave | `HKCU\Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\dev.apm.bridge` |
-| Vivaldi | `HKCU\Software\Vivaldi\NativeMessagingHosts\dev.apm.bridge` |
+| Google Chrome | `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
+| Chromium | `HKCU\Software\Chromium\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
+| Microsoft Edge | `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
+| Brave | `HKCU\Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
+| Vivaldi | `HKCU\Software\Vivaldi\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
 
 `pm` looks for each browser's `User Data` folder under `%LOCALAPPDATA%` to decide whether it is installed. Chrome Beta, Chrome Canary and Arc cannot be linked on Windows.
 
@@ -250,13 +250,13 @@ One manifest per browser, in the browser's folder under `~/.config` (or `$XDG_CO
 
 | Browser | Manifest |
 |---------|----------|
-| Google Chrome | `google-chrome/NativeMessagingHosts/dev.apm.bridge.json` |
-| Chrome Beta | `google-chrome-beta/NativeMessagingHosts/dev.apm.bridge.json` |
-| Chrome Canary (Unstable) | `google-chrome-unstable/NativeMessagingHosts/dev.apm.bridge.json` |
-| Chromium | `chromium/NativeMessagingHosts/dev.apm.bridge.json` |
-| Microsoft Edge | `microsoft-edge/NativeMessagingHosts/dev.apm.bridge.json` |
-| Brave | `BraveSoftware/Brave-Browser/NativeMessagingHosts/dev.apm.bridge.json` |
-| Vivaldi | `vivaldi/NativeMessagingHosts/dev.apm.bridge.json` |
+| Google Chrome | `google-chrome/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Chrome Beta | `google-chrome-beta/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Chrome Canary (Unstable) | `google-chrome-unstable/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Chromium | `chromium/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Microsoft Edge | `microsoft-edge/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Brave | `BraveSoftware/Brave-Browser/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
+| Vivaldi | `vivaldi/NativeMessagingHosts/com.aaravmaloo.apm.bridge.json` |
 
 Arc cannot be linked on Linux.
 

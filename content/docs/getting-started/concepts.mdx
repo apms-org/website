@@ -45,7 +45,7 @@ Terminal ───────────────────────�
 |------|--------------|---------------|
 | Desktop app and its engine | The app runs `pm desktop` with your vault's path and talks to it over its standard input and output | The app, when it opens |
 | Browser and the bridge | HTTP on `127.0.0.1:41417`, loopback only, with the pairing token on every request except pairing and the version check | The desktop app, or `pm extension serve` in a terminal |
-| Browser and `pm` | Chrome native messaging, host `dev.apm.bridge`, carrying the same requests | The browser, on demand, after `pm extension link` |
+| Browser and `pm` | Chrome native messaging, host `com.aaravmaloo.apm.bridge`, carrying the same requests | The browser, on demand, after `pm extension link` |
 | AI client and the MCP server | `pm mcp serve --token …` over standard input and output | The AI client |
 | Terminal | Each `pm` command opens the file itself | You |
 

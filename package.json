@@ -1,6 +1,7 @@
 {
   "name": "apm-website",
   "private": true,
+  "author": "aaravmaloo <aaravmaloo06@gmail.com>",
   "description": "The APM website: homepage and documentation.",
   "scripts": {
     "dev": "next dev",

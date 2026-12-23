@@ -16,7 +16,7 @@ The extension cannot decrypt anything by itself. It sends requests to a copy of 
 | Route | When it is used | Who answers |
 |-------|-----------------|-------------|
 | Loopback HTTP on `127.0.0.1:41417` | The APM desktop app is open, or `pm extension serve` is running in a terminal | The desktop app, or `pm extension serve` |
-| Chrome native messaging, host `dev.apm.bridge` | The app is closed and you ran `pm extension link` once | `pm`, started by the browser on demand |
+| Chrome native messaging, host `com.aaravmaloo.apm.bridge` | The app is closed and you ran `pm extension link` once | `pm`, started by the browser on demand |
 
 The extension always tries the loopback bridge first. If nothing answers there, and you have linked `pm`, it starts `pm` through native messaging and sends the same requests over that channel. While it talks to `pm`, it tries the app again at most every 5 seconds, and switches back to the app as soon as it answers.
 

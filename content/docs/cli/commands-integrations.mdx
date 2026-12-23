@@ -85,7 +85,7 @@ Needs the master password or a session. Every paired browser must pair again; a 
 pm extension link [--browser chrome,edge] [--id <extension-id>] [--no-wait]
 ```
 
-Registers `pm` as the native messaging host `dev.apm.bridge` with each installed Chromium browser (Chrome, Chrome Beta, Chrome Canary, Chromium, Edge, Brave, Vivaldi, Arc), allowed only for the APM extension and any `--id` you add. Saves the vault path and binary in `native_host.json` and creates the pairing token if needed. Unless the app or `pm extension serve` is running, `--no-wait` is set or the input isn't a terminal, it then waits up to 5 minutes for the extension and asks you to confirm its code. Exits with status 1 if no vault or browser is found.
+Registers `pm` as the native messaging host `com.aaravmaloo.apm.bridge` with each installed Chromium browser (Chrome, Chrome Beta, Chrome Canary, Chromium, Edge, Brave, Vivaldi, Arc), allowed only for the APM extension and any `--id` you add. Saves the vault path and binary in `native_host.json` and creates the pairing token if needed. Unless the app or `pm extension serve` is running, `--no-wait` is set or the input isn't a terminal, it then waits up to 5 minutes for the extension and asks you to confirm its code. Exits with status 1 if no vault or browser is found.
 
 | Flag | Meaning |
 |---|---|

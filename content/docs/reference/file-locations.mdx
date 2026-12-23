@@ -91,9 +91,9 @@ The signing keys are random keys stored in the same folder as the logs. Verifica
 | `extension_link.json` | A pairing request waiting for you to confirm its code, while `pm extension link` waits |
 | `extension_seen.json` | When the extension last connected through native messaging, and from which browser |
 | `icons/` | Cached website logos: a `.img` and a `.json` file per site, named by the SHA-256 of the host. Up to 2,000 sites; the oldest are removed first. Logos are refreshed after 30 days and failed lookups retried after 3 days. Delete the folder, or use **Clear icon cache** in the app, to empty it |
-| `native-messaging/dev.apm.bridge.json` | Windows only: the native messaging manifest that the registry points to |
+| `native-messaging/com.aaravmaloo.apm.bridge.json` | Windows only: the native messaging manifest that the registry points to |
 
-`pm extension link` also writes a manifest named `dev.apm.bridge.json` where each browser looks for one:
+`pm extension link` also writes a manifest named `com.aaravmaloo.apm.bridge.json` where each browser looks for one:
 
 <Tabs items={["macOS", "Windows", "Linux"]}>
 <Tab value="macOS">
@@ -112,15 +112,15 @@ The signing keys are random keys stored in the same folder as the logs. Verifica
 </Tab>
 <Tab value="Windows">
 
-The manifest is `%AppData%\apm\native-messaging\dev.apm.bridge.json`, and each browser gets a registry key under `HKEY_CURRENT_USER` whose default value points to it:
+The manifest is `%AppData%\apm\native-messaging\com.aaravmaloo.apm.bridge.json`, and each browser gets a registry key under `HKEY_CURRENT_USER` whose default value points to it:
 
 | Browser | Registry key |
 |---|---|
-| Chrome | `HKCU\Software\Google\Chrome\NativeMessagingHosts\dev.apm.bridge` |
-| Chromium | `HKCU\Software\Chromium\NativeMessagingHosts\dev.apm.bridge` |
-| Edge | `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\dev.apm.bridge` |
-| Brave | `HKCU\Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\dev.apm.bridge` |
-| Vivaldi | `HKCU\Software\Vivaldi\NativeMessagingHosts\dev.apm.bridge` |
+| Chrome | `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
+| Chromium | `HKCU\Software\Chromium\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
+| Edge | `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
+| Brave | `HKCU\Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
+| Vivaldi | `HKCU\Software\Vivaldi\NativeMessagingHosts\com.aaravmaloo.apm.bridge` |
 
 </Tab>
 <Tab value="Linux">
