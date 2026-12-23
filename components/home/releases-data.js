@@ -1,11 +1,11 @@
 // The pm (CLI) entries are the real releases from github.com/apms-org/cli/releases, pre-releases left out.
 // `tag` is the GitHub tag when it is not "v" + version.
-// The desktop app and extension entries are still DEMO DATA: neither has shipped yet.
+// Extension entries are real and start at 12.0.0. The desktop app entries are still DEMO DATA: it has not shipped yet.
 
 export const PRODUCTS = [
   { id: "gui", name: "Desktop app", short: "GUI", icon: "monitor", repo: "apms-org/gui", blurb: "macOS, Windows and Linux" },
   { id: "cli", name: "pm", short: "CLI", icon: "terminal", repo: "apms-org/cli", blurb: "The engine and the command line" },
-  { id: "extension", name: "APM for Chrome", short: "Extension", icon: "globe", repo: "apms-org/extension", blurb: "Chrome, Edge, Brave, Arc and Vivaldi" }
+  { id: "extension", name: "Chrome Extension", short: "Extension", icon: "globe", repo: "apms-org/extension", blurb: "Chrome, Edge, Brave, Arc and Vivaldi" }
 ];
 
 export const TYPES = [
@@ -285,42 +285,16 @@ export const RELEASES = {
   ],
   extension: [
     {
-      version: "12.0.0", date: "2026-09-28", kind: "major",
-      title: "APM for Chrome",
-      summary: "A demo entry for the first public release of the extension.",
+      version: "12.0.0", date: "2026-12-23", kind: "major",
+      title: "Chrome Extension",
+      summary: "The first release of the browser extension. It works with APM 12, through the desktop app or pm.",
       changes: [
-        { type: "new", text: "Demo: pair with the desktop app or pm using a 6-character code." },
-        { type: "new", text: "Demo: fill logins and one-time codes from the field menu." },
-        { type: "new", text: "Demo: save and update prompts after you sign in." },
-        { type: "security", text: "Demo: the extension never reads the vault file or stores your master password." }
-      ]
-    },
-    {
-      version: "0.9.0", date: "2026-09-01", kind: "minor",
-      title: "Passkeys",
-      summary: "Demo text for a beta release.",
-      changes: [
-        { type: "new", text: "Demo: create and use passkeys stored in your vault." },
-        { type: "improved", text: "Demo: the popup opens on the item for the current site." },
-        { type: "fixed", text: "Demo: the field menu covered inputs inside iframes." }
-      ]
-    },
-    {
-      version: "0.8.1", date: "2026-08-14", kind: "patch",
-      title: "Matching fixes",
-      summary: "Demo text for a patch release.",
-      changes: [
-        { type: "fixed", text: "Demo: logins for subdomains were not offered on the parent domain." },
-        { type: "improved", text: "Demo: fewer prompts on sites that sign in with a single field." }
-      ]
-    },
-    {
-      version: "0.8.0", date: "2026-07-25", kind: "minor",
-      title: "Options page",
-      summary: "Demo text for a beta release.",
-      changes: [
-        { type: "new", text: "Demo: an options page for autofill and save prompts." },
-        { type: "fixed", text: "Demo: the toolbar icon showed locked after unlocking.", tag: "Edge" }
+        { type: "new", text: "Fill logins and one-time codes from a menu under the field or from the right-click menu." },
+        { type: "new", text: "Create passkeys and sign in with them. The keys stay in your vault." },
+        { type: "new", text: "Save or update a login after you sign in." },
+        { type: "new", text: "A toolbar popup with your whole vault, live one-time codes and the password generator." },
+        { type: "new", text: "Pair with the desktop app or pm by matching a code, with no token to paste." },
+        { type: "security", text: "The extension never reads the vault file and never holds your master password." }
       ]
     }
   ]

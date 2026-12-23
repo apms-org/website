@@ -191,7 +191,7 @@ export default function ReleasesPage() {
             <HeroGrid />
             <div className="hero-in rl-hero-in">
               <h1 className="hero-title rl-hero-title hx" style={{ "--i": 0 }}>Releases</h1>
-              <p className="hero-lede hx" style={{ "--i": 1 }}>Every change to the desktop app, pm and APM for Chrome, release by release.</p>
+              <p className="hero-lede hx" style={{ "--i": 1 }}>Every change to the desktop app, pm and the Chrome Extension, release by release.</p>
               <div className="rl-pick hx" style={{ "--i": 2 }}>
                 <ProductPicker value={product} onChange={pick} />
               </div>
