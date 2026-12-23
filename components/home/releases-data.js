@@ -72,6 +72,22 @@ export const RELEASES = {
   ],
   cli: [
     {
+      version: "12.0.0", date: "2026-12-23", kind: "major",
+      title: "APM 12",
+      summary: "The engine behind the new desktop app and browser extension, with sync, a file vault and Watchtower.",
+      changes: [
+        { type: "new", text: "APM Sync: optional end-to-end encrypted sync across your devices." },
+        { type: "new", text: "Vault for photos, videos, audio and documents, with pm vault." },
+        { type: "new", text: "Browser extension support with pm extension, including passkeys." },
+        { type: "new", text: "pm watchtower scores your vault and lists what to fix." },
+        { type: "new", text: "Approve every change an AI assistant makes, and add assistants with pm mcp add." },
+        { type: "new", text: "New import and export, including 1Password, Bitwarden, KeePass and passkeys." },
+        { type: "improved", text: "Wrong master passwords add a wait instead of locking the vault." },
+        { type: "security", text: "The decoy vault and the mail login built into pm are gone." },
+        { type: "improved", text: "Breaking: plugins, password policies, pm health, pm trust and the old cloud sync were removed." }
+      ]
+    },
+    {
       version: "11.2.0", date: "2026-08-05", kind: "minor",
       title: "A new note editor",
       summary: "The note editor is rebuilt as a full-screen terminal editor, replacing the old single-line input loop.",
