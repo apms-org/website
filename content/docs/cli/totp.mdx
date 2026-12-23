@@ -34,6 +34,8 @@ Link domain for autofill (optional, e.g. github.com): github.com
 Entry saved.
 ```
 
+<Demo src="cli/totp-add" label="pm add saving a one-time code" />
+
 `pm add totp` takes the base32 setup key, not an `otpauth://` link. Spaces are removed and letters uppercased. The key isn't checked, so a mistyped key only shows up later as wrong codes. The optional domain links the code to a site; `https://`, `www.` and any path are stripped.
 
 <Callout type="note" title="Codes move into their logins">
@@ -45,6 +47,8 @@ Each time the vault is opened, `pm` moves a standalone code into a login when ex
 ```sh title="Terminal"
 pm totp
 ```
+
+<Demo src="cli/totp" label="pm totp showing live codes" />
 
 On a terminal this opens a live view of every code in the current space, refreshed every second:
 

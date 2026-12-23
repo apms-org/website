@@ -15,6 +15,8 @@ Run the setup wizard:
 pm setup
 ```
 
+<Demo src="cli/setup" label="pm setup creating a new vault" />
+
 It walks through five steps:
 
 | Step | What happens |
@@ -113,6 +115,8 @@ pm profile set hardened    # switch to a built-in profile (re-encrypts the vault
 pm profile edit            # tune memory, time, threads, cipher, salt and nonce
 pm profile create fast     # build a custom profile step by step
 ```
+
+<Demo src="cli/profiles" label="pm profile list showing the built-in profiles" />
 
 `pm profile edit` and `pm profile create` let you choose the cipher: `aes-gcm` or `xchacha20-poly1305`. XChaCha20-Poly1305 always uses a 24-byte nonce. See [Encryption profiles](/docs/security/profiles) for what each parameter protects against.
 

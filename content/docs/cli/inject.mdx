@@ -8,6 +8,8 @@ group: Guides
 
 Many tools read secrets from environment variables: `OPENAI_API_KEY`, `GITHUB_TOKEN`, `AWS_SECRET_ACCESS_KEY`. `pm inject` turns vault items into those variables for the current shell, without writing them to a `.env` file. It prints shell commands that set the variables; your shell runs them with `eval`. `pm inject kill` prints the commands that remove them again.
 
+<Demo src="cli/inject" label="Loading two items into shell variables, then removing them" />
+
 ## Quick start
 
 <Steps>

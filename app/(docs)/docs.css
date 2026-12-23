@@ -126,6 +126,10 @@ body.dx{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-s
 .dx-prose a:not([class]) code{text-decoration:inherit}
 .dx-prose h2 code,.dx-prose h3 code{font-size:.86em}
 
+/* Screen recordings */
+.dx-demo{margin:0 0 22px;border-radius:var(--radius-lg);overflow:hidden;background:#09090b;box-shadow:0 0 0 1px var(--dx-code-edge)}
+.dx-demo video{display:block;width:100%;height:auto}
+
 /* Code blocks */
 .dx-code{margin:0 0 22px;border-radius:var(--radius-lg);background:var(--dx-code-bg);box-shadow:inset 0 0 0 1px var(--dx-code-edge);overflow:hidden}
 .dx-code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;height:45px;padding:0 10px 0 16px;background:var(--fill);box-shadow:inset 0 -1px 0 var(--dx-code-edge)}

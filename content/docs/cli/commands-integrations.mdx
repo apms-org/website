@@ -109,6 +109,18 @@ Removes the registration from every linked browser and deletes the link records.
 
 These manage access for AI clients that speak the Model Context Protocol. Setup is covered in [Set up a client](/docs/agents/setup); the tools and permissions in [Tools](/docs/agents/tools).
 
+<Command name="pm mcp add" summary="Set up an AI assistant to use APM">
+
+```sh
+pm mcp add [assistant] [-y]
+```
+
+Runs the assistant's own setup command, adds APM to its config file, or opens its install link, depending on the assistant. Without an argument, `pm` asks which one you use. The first time the assistant starts APM, approve it in the prompt that appears. `-y` makes the change without asking first.
+
+<Demo src="cli/mcp" label="pm mcp add setting up Zed" />
+
+</Command>
+
 <Command name="pm mcp token" summary="Create an access token for an AI client">
 
 ```sh

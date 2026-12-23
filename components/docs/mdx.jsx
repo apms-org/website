@@ -4,6 +4,7 @@ import { Children, isValidElement } from "react";
 import Icon from "./Icon.jsx";
 import CopyButton from "./CopyButton.jsx";
 import { Tabs, Tab } from "./Tabs.jsx";
+import Demo from "./Demo.jsx";
 
 const CALLOUT = {
   note: { icon: "info", label: "Note" },
@@ -117,7 +118,7 @@ function Figure({ children, ...rest }) {
 const LANG = { sh: "Terminal", bash: "Terminal", shell: "Terminal", zsh: "Terminal", powershell: "PowerShell", ps1: "PowerShell", json: "JSON", jsonc: "JSON", yaml: "YAML", yml: "YAML", toml: "TOML", go: "Go", ts: "TypeScript", js: "JavaScript", text: "Output", txt: "Output", plaintext: "Output", ini: "INI", diff: "Diff", xml: "XML", html: "HTML" };
 
 export const components = {
-  Callout, Steps, Tabs, Tab, Cards, Card, Kbd, Badge, Command,
+  Callout, Steps, Tabs, Tab, Cards, Card, Kbd, Badge, Command, Demo,
   h2: heading("h2"),
   h3: heading("h3"),
   h4: heading("h4"),

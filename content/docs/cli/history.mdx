@@ -30,6 +30,8 @@ pm lgit tree            # newest first; pm lgit log is the same
 pm lgit tree --limit 0  # everything (default 200)
 ```
 
+<Demo src="cli/history" label="pm lgit tree listing signed commits" />
+
 ```text
 Timestamp            ID             Action   Data Hash         Status
 -----------------------------------------------------------------------
@@ -77,6 +79,8 @@ Vault state: clean (matches HEAD)
 ```sh title="Terminal"
 pm lgit undo
 ```
+
+<Demo src="cli/undo" label="pm lgit undo reverting a new space" />
 
 ```text
 Undo completed (1 step(s)).

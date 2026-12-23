@@ -16,6 +16,8 @@ pm import vault.json --on-conflict merge -y
 pm import --formats                        # what pm reads and writes
 ```
 
+<Demo src="cli/import" label="pm import comparing a Bitwarden export with the vault" />
+
 ### Supported sources
 
 `pm` detects the format from the file. Pass `--from` to force a source if detection picks the wrong one.
@@ -127,6 +129,8 @@ pm export --format bitwarden --encrypt     # Bitwarden, password-protected
 pm export --type password,totp --space Work --format csv
 pm export --dry-run                        # what would be exported
 ```
+
+<Demo src="cli/export" label="pm export writing a Credential Exchange file" />
 
 ### Formats
 

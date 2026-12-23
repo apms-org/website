@@ -41,6 +41,7 @@ Do not repeat the title as a `#` heading. Start the body with a short paragraph,
 - `<Kbd>⌘</Kbd><Kbd>K</Kbd>` for keys.
 - `<Badge tone="neutral|accent|success|warning|danger">Beta</Badge>`
 - `<Command name="pm add" summary="Add an item">` … `</Command>`: a reference block for one command; put usage, flags table and examples inside as markdown.
+- `<Demo src="cli/import" label="pm import comparing a Bitwarden export with the vault" />`: a silent recording that plays on screen, from `public/docs/<src>.mp4` with a `.jpg` poster. Record a demo vault, never a real one.
 
 Code fences take a language and an optional title: ```` ```sh title="Terminal" ````. Use `sh` for shell, `json`, `yaml`, `go`, `ts`. Tables use GFM pipes. Links are absolute: `/docs/cli/sessions#unlock`.
 

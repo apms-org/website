@@ -14,6 +14,8 @@ pm add            # pick a category, then a type
 pm add password   # go straight to a type
 ```
 
+<Demo src="cli/add" label="pm add saving a login" />
+
 Without an argument, `pm add` shows four categories (Identity & Personal, Developer & Infrastructure, Media & Files, Finance & Legal) and then the types in the one you pick. With an argument, it skips the menus. The argument is not case-sensitive, and spaces, hyphens and underscores are ignored, so `api-key`, `API_KEY` and `apikey` are the same. You can also give the type's number.
 
 ```text
@@ -61,6 +63,8 @@ Most types need a unique name within a space: adding a second login called `GitH
 
 `pm get` shows an identity's fields in the order above and hides its date of birth like a password; `--show-pass` reveals it.
 
+<Demo src="cli/identity" label="pm get showing an identity" />
+
 ### Multi-line values
 
 Private keys, certificates and recovery codes are pasted line by line. Press <Kbd>↵</Kbd> on an empty line to finish.
@@ -96,6 +100,21 @@ Documents, photos, audio and video are read from a file path and stored inside t
 `pm add password` asks only for the name, username and password. A login can also hold a main website, other websites, notes, a 2FA key, custom fields and passkeys. Add those by [editing the login](#edit-an-item), from the desktop app, or by importing.
 </Callout>
 
+## Keep files in the vault
+
+`pm vault` encrypts any file: photos, videos, audio, PDFs and archives. Without an APM account, files are stored inside your vault file.
+
+```sh title="Terminal"
+pm vault add passport.jpg        # encrypt a copy; the original stays where it is
+pm vault ls                      # list what's stored
+pm vault open passport           # open it, then remove the decrypted copy
+pm vault get passport -o ~/Desktop/passport.jpg
+```
+
+<Demo src="cli/files" label="pm vault add storing three files, then pm vault ls listing them" />
+
+`pm vault passwd` gives one file its own password, and `pm vault lock` asks for a password before showing the list. Run `pm vault --help` for the rest.
+
 ## Find items
 
 ```sh title="Terminal"
@@ -103,6 +122,8 @@ pm get            # browse everything in the current space
 pm get github     # start with a query
 pm get "aws prod" # quote a query that contains spaces
 ```
+
+<Demo src="cli/get" label="pm get finding and opening a login" />
 
 `pm get` uses only its first argument as the query, so quote multi-word queries. Matching is mainly on the item's name and is not case-sensitive. A login also matches on its username, its websites and its passkeys' sites, and an authenticator item on its linked sites; those matches rank below name matches. Every word of the query has to match: an exact name ranks first, then names that start with a word, names that contain it, and finally names that contain its letters in order (`gthb` finds `GitHub`).
 
@@ -217,6 +238,8 @@ Login · space: default
 
 ↑↓ move · Enter edit · s save · Esc done
 ```
+
+<Demo src="cli/edit" label="Moving through a login's fields in the pm get editor" />
 
 Pick a field with the arrow keys and press <Kbd>↵</Kbd>. `pm` shows its current value (`Now: …`) and asks for the new one; <Kbd>↵</Kbd> on an empty line keeps it, `-` clears a field that may be empty, and <Kbd>Esc</Kbd> cancels that field only, leaving the rest of the edit as it was. A field with fixed choices, such as the space, opens a list: <Kbd>↑</Kbd> <Kbd>↓</Kbd> and <Kbd>↵</Kbd> to choose, <Kbd>Esc</Kbd> to cancel. The 2FA field shows only `set`, or which authenticator item the login borrows its code from. Passwords and other secrets are typed hidden, and a new password is asked for twice ("Type it again."); if the two differ, `pm` says "The two entries didn't match. Password not changed." For a 2FA field, paste the setup key or the `otpauth://` link the site shows.
 
