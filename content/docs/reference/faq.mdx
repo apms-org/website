@@ -68,11 +68,11 @@ Most `pm` commands print errors without setting a failure status. [Exit codes](/
 
 ### How do I update pm?
 
-Run `pm update`. If you installed `pm` from the desktop app, update the app instead; its `pm` link follows. See [Installation](/docs/cli/installation).
+Run `brew upgrade pm` if you installed it with Homebrew, or `pm update` otherwise. If you installed `pm` from the desktop app, update the app instead; its `pm` link follows. See [Installation](/docs/cli/installation).
 
 ### Can I install with the old install.sh or install.ps1 script?
 
-No. `install.sh` in the repository is out of date: it looks for release files under old names and installs the command as `apm`. `install.ps1` stops straight away with a message telling you to build on Windows yourself. Use a release archive, the desktop app, or build from source as described in [Installation](/docs/cli/installation).
+No. `install.sh` in the repository is out of date: it looks for release files under old names and installs the command as `apm`. `install.ps1` stops straight away with a message telling you to build on Windows yourself. Use Homebrew, a release archive, the desktop app, or build from source as described in [Installation](/docs/cli/installation).
 
 ### Which Go version do I need to build pm?
 

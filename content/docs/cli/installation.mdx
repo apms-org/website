@@ -1,6 +1,6 @@
 ---
 title: Install pm
-description: Get the pm command from the desktop app, from a release archive, or by building it from source.
+description: Get the pm command with Homebrew, from the desktop app, from a release archive, or by building it from source.
 order: 1
 sidebarTitle: Installation
 group: Get started
@@ -12,9 +12,21 @@ group: Get started
 
 | Method | Platforms | Keeps itself up to date |
 |---|---|---|
+| [Homebrew](#homebrew) | macOS, Linux | With `brew upgrade` |
 | [From the desktop app](#from-the-desktop-app) | macOS | Yes, it follows the app |
 | [Release archive](#from-a-release-archive) | macOS, Linux, Windows | Download again. See [Update](#update) |
 | [Build from source](#build-from-source) | Anything Go supports | Rebuild |
+
+## Homebrew
+
+On macOS and Linux, install `pm` with [Homebrew](https://brew.sh):
+
+```sh title="Terminal"
+brew install aaravmaloo/tap/pm
+pm --version
+```
+
+Use the full name. Plain `brew install apm` installs an unrelated tool. On Linux, install `xclip` too, because `pm` uses it to copy secrets.
 
 ## From the desktop app
 
@@ -153,6 +165,7 @@ There is no one-line install script. The `install.sh` and `install.ps1` files in
 
 | You installed | Update with |
 |---|---|
+| With Homebrew | `brew upgrade pm`. Don't use `pm update`, Homebrew wouldn't know about the change |
 | From the desktop app | Update the app. The `pm` link follows it. |
 | A release archive | Download the new archive. `pm update` works only in some cases, see below |
 | From source | `git pull` and `go build -o pm .` again |
@@ -161,7 +174,7 @@ There is no one-line install script. The `install.sh` and `install.ps1` files in
 
 ## Uninstall
 
-Delete the `pm` binary (or the `/usr/local/bin/pm` link). Your vault and settings stay where they are; delete them too only if you mean to lose them. [File locations](/docs/reference/file-locations) lists every file `pm` writes.
+With Homebrew, run `brew uninstall pm`. Otherwise delete the `pm` binary (or the `/usr/local/bin/pm` link). Your vault and settings stay where they are; delete them too only if you mean to lose them. [File locations](/docs/reference/file-locations) lists every file `pm` writes.
 
 <Callout type="danger" title="Back up before deleting">
 Deleting `vault.dat` without a backup loses every item for good. APM has no server copy.

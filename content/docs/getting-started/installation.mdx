@@ -66,7 +66,14 @@ When it finds no vault, the app shows **Welcome to APM** with **Create a new vau
 
 ## pm
 
-Every `pm` release on [GitHub Releases](https://github.com/apms-org/cli/releases/latest) attaches two files per platform: an archive, and the same program as a bare file. Either one works. The program inside the archive has the same name as the archive, so rename it to `pm` (or `pm.exe`).
+On macOS and Linux, the quickest way is [Homebrew](https://brew.sh):
+
+```sh title="Terminal"
+brew install aaravmaloo/tap/pm
+pm --version
+```
+
+You can also download it. Every `pm` release on [GitHub Releases](https://github.com/apms-org/cli/releases/latest) attaches two files per platform: an archive, and the same program as a bare file. Either one works. The program inside the archive has the same name as the archive, so rename it to `pm` (or `pm.exe`).
 
 | Platform | Archive | Bare file |
 |----------|---------|-----------|
@@ -188,13 +195,12 @@ APM 12 moves some data inside logins when it first opens a vault. `pm` 11 and ol
 
 On Linux, `pm` copies secrets by running `xclip -selection clipboard`. Install `xclip` (for example `sudo apt install xclip`). Without it, `pm` still prints "Secret copied to clipboard." but nothing is copied. On macOS `pm` uses `pbcopy`, and on Windows PowerShell's `Set-Clipboard`, which are always there.
 
-### Package managers and install scripts
+### Old install scripts
 
-Install `pm` from GitHub Releases or from source, as above. The other routes you may find are out of date:
+Install `pm` with Homebrew, from GitHub Releases or from source, as above. The install scripts you may find are out of date:
 
 - **`scripts/install.sh`** in the `pm` repository looks for release files named `stable-…`, which releases no longer carry, and installs the command as `apm` rather than `pm`.
 - **`scripts/install.ps1`** only stops with "Windows release assets are no longer published."
-- **The Homebrew formula** `apm` in `aaravmaloo/homebrew-tap` builds the command as `apm`, not `pm`. The extension and these docs all expect `pm`.
 
 ### Canary builds
 
@@ -238,7 +244,7 @@ Keep the desktop app and `pm` on the same version.
 | Part | How to update |
 |------|---------------|
 | Desktop app | Download the new release and replace the app folder. On a Mac, a `pm` linked to the app points at the app's own copy, so it updates too |
-| `pm` | Download the new release and replace the program, or build again from source. `pm update` checks for a newer release, see below |
+| `pm` | With Homebrew, run `brew upgrade pm`. Otherwise download the new release and replace the program, or build again from source. `pm update` checks for a newer release, see below |
 | APM for Chrome | Download the new zip from the [latest release](https://github.com/apms-org/extension/releases/latest), replace the files in the folder you loaded, then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
 
 `pm update` asks GitHub for the latest release and compares versions:
