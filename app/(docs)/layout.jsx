@@ -12,7 +12,7 @@ import ThemeToggle from "../../components/docs/ThemeToggle.jsx";
 
 export const metadata = {
   title: { default: "APM Docs", template: "%s · APM Docs" },
-  description: "Documentation for APM, the open source password manager: the desktop app, the pm command line, the Chrome extension and the MCP server."
+  description: "Documentation for APM, the password manager suite for everyone: the desktop app, the pm command line, the Chrome extension and the MCP server."
 };
 
 const REPO = "https://github.com/apms-org/cli";

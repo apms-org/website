@@ -11,8 +11,8 @@ import "../home-css/footer.css";
 import { THEME_SCRIPT } from "../theme-script.js";
 
 export const metadata = {
-  title: "APM — the open source password manager",
-  description: "APM is the open source password manager: one encrypted file on your computer, used from the desktop app, the terminal, Chrome and your AI tools."
+  title: "APM — the password manager suite for everyone",
+  description: "The password manager suite for everyone. APM is open source and keeps your secrets in one encrypted file on your computer, used from the desktop app, the terminal, Chrome and your AI tools."
 };
 
 export default function HomeLayout({ children }) {

@@ -146,7 +146,7 @@ export function Footer({ theme }) {
         <div className="foot-top">
           <div className="foot-brand">
             <a className="nav-brand" href={at("#top")} aria-label="APM home"><A.Mark size={26} tile /><span className="nav-word">APM</span></a>
-            <p className="small foot-tag">The open source password manager. One encrypted file, every surface.</p>
+            <p className="small foot-tag">The password manager suite for everyone.</p>
             <A.SegmentedControl
               label="Theme"
               value={theme.theme || "system"}
