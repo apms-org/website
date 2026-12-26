@@ -73,6 +73,13 @@ brew install aaravmaloo/tap/pm
 pm --version
 ```
 
+On Arch Linux, install [`pm-bin`](https://aur.archlinux.org/packages/pm-bin) from the AUR:
+
+```sh title="Terminal"
+yay -S pm-bin
+pm --version
+```
+
 You can also download it. Every `pm` release on [GitHub Releases](https://github.com/apms-org/cli/releases/latest) attaches two files per platform: an archive, and the same program as a bare file. Either one works. The program inside the archive has the same name as the archive, so rename it to `pm` (or `pm.exe`).
 
 | Platform | Archive | Bare file |
@@ -244,7 +251,7 @@ Keep the desktop app and `pm` on the same version.
 | Part | How to update |
 |------|---------------|
 | Desktop app | Download the new release and replace the app folder. On a Mac, a `pm` linked to the app points at the app's own copy, so it updates too |
-| `pm` | With Homebrew, run `brew upgrade pm`. Otherwise download the new release and replace the program, or build again from source. `pm update` checks for a newer release, see below |
+| `pm` | With Homebrew, run `brew upgrade pm`. From the AUR, run `yay -Syu`. Otherwise download the new release and replace the program, or build again from source. `pm update` checks for a newer release, see below |
 | APM for Chrome | Download the new zip from the [latest release](https://github.com/apms-org/extension/releases/latest), replace the files in the folder you loaded, then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
 
 `pm update` asks GitHub for the latest release and compares versions:
