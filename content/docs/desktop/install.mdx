@@ -66,6 +66,19 @@ Touch ID is macOS only. On Windows, read <Kbd>⌘</Kbd> as <Kbd>Ctrl</Kbd> and <
 </Tab>
 <Tab>
 
+**Debian and Ubuntu.** Add the [APM repository](https://github.com/apms-org/apt) once, then install the app. `apt upgrade` keeps it up to date:
+
+```sh title="Terminal"
+sudo apt install -y curl
+sudo install -d /etc/apt/keyrings
+sudo curl -fsSL https://github.com/apms-org/apt/releases/download/stable/apm.asc -o /etc/apt/keyrings/apm.asc
+echo "deb [signed-by=/etc/apt/keyrings/apm.asc] https://github.com/apms-org/apt/releases/download/stable ./" | sudo tee /etc/apt/sources.list.d/apm.list
+sudo apt update
+sudo apt install apm-desktop
+```
+
+**Any other distribution.** Use the release archive:
+
 <Steps>
 
 ### Extract the download

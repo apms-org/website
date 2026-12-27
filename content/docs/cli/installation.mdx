@@ -1,6 +1,6 @@
 ---
 title: Install pm
-description: Get the pm command with Homebrew, from the AUR, from the desktop app, from a release archive, or by building it from source.
+description: Get the pm command with Homebrew, with apt, from the AUR, from the desktop app, from a release archive, or by building it from source.
 order: 1
 sidebarTitle: Installation
 group: Get started
@@ -13,6 +13,7 @@ group: Get started
 | Method | Platforms | Keeps itself up to date |
 |---|---|---|
 | [Homebrew](#homebrew) | macOS, Linux | With `brew upgrade` |
+| [apt](#apt) | Debian, Ubuntu | With `apt upgrade` |
 | [AUR](#aur) | Arch Linux | With your AUR helper |
 | [From the desktop app](#from-the-desktop-app) | macOS | Yes, it follows the app |
 | [Release archive](#from-a-release-archive) | macOS, Linux, Windows | Download again. See [Update](#update) |
@@ -28,6 +29,21 @@ pm --version
 ```
 
 Use the full name. Plain `brew install apm` installs an unrelated tool. On Linux, install `xclip` too, because `pm` uses it to copy secrets.
+
+## apt
+
+On Debian, Ubuntu and distributions based on them, add the [APM repository](https://github.com/apms-org/apt) once, then install `pm`. It has builds for x64 and ARM64:
+
+```sh title="Terminal"
+sudo apt install -y curl
+sudo install -d /etc/apt/keyrings
+sudo curl -fsSL https://github.com/apms-org/apt/releases/download/stable/apm.asc -o /etc/apt/keyrings/apm.asc
+echo "deb [signed-by=/etc/apt/keyrings/apm.asc] https://github.com/apms-org/apt/releases/download/stable ./" | sudo tee /etc/apt/sources.list.d/apm.list
+sudo apt update
+sudo apt install pm
+```
+
+This also installs `xclip`, which `pm` uses to copy secrets. The desktop app is in the same repository, as `apm-desktop`.
 
 ## AUR
 
@@ -186,6 +202,7 @@ There is no one-line install script. The `install.sh` and `install.ps1` files in
 | You installed | Update with |
 |---|---|
 | With Homebrew | `brew upgrade pm`. Don't use `pm update`, Homebrew wouldn't know about the change |
+| With apt | `sudo apt update && sudo apt upgrade`. Don't use `pm update`, apt wouldn't know about the change |
 | From the AUR | `yay -Syu`, or pull and run `makepkg -si` again. Don't use `pm update`, pacman wouldn't know about the change |
 | From the desktop app | Update the app. The `pm` link follows it. |
 | A release archive | Download the new archive. `pm update` works only in some cases, see below |
@@ -195,7 +212,7 @@ There is no one-line install script. The `install.sh` and `install.ps1` files in
 
 ## Uninstall
 
-With Homebrew, run `brew uninstall pm`. From the AUR, run `sudo pacman -R pm-bin`. Otherwise delete the `pm` binary (or the `/usr/local/bin/pm` link). Your vault and settings stay where they are; delete them too only if you mean to lose them. [File locations](/docs/reference/file-locations) lists every file `pm` writes.
+With Homebrew, run `brew uninstall pm`. With apt, run `sudo apt remove pm`. From the AUR, run `sudo pacman -R pm-bin`. Otherwise delete the `pm` binary (or the `/usr/local/bin/pm` link). Your vault and settings stay where they are; delete them too only if you mean to lose them. [File locations](/docs/reference/file-locations) lists every file `pm` writes.
 
 <Callout type="danger" title="Back up before deleting">
 Deleting `vault.dat` without a backup loses every item for good. APM has no server copy.
