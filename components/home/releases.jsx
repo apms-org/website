@@ -205,7 +205,7 @@ export default function ReleasesPage() {
               <div className="rl-bar-title">
                 <A.Icon name={meta.icon} size={16} />
                 <span className="small-medium">{meta.name}</span>
-                <span className="caption rl-bar-count">{all.length} releases</span>
+                <span className="caption rl-bar-count">{all.length === 1 ? "1 release" : all.length + " releases"}</span>
               </div>
               <A.SegmentedControl
                 label="Change type"

@@ -1,6 +1,5 @@
-// The pm (CLI) entries are the real releases from github.com/apms-org/cli/releases, pre-releases left out.
+// Real releases from github.com/apms-org/{gui,cli,extension}/releases, pre-releases left out.
 // `tag` is the GitHub tag when it is not "v" + version.
-// Extension entries are real and start at 12.0.0. The desktop app entries are still DEMO DATA: it has not shipped yet.
 
 export const PRODUCTS = [
   { id: "gui", name: "Desktop app", short: "GUI", icon: "monitor", repo: "apms-org/gui", blurb: "macOS, Windows and Linux" },
@@ -18,55 +17,22 @@ export const TYPES = [
 export const RELEASES = {
   gui: [
     {
-      version: "12.0.0", date: "2026-09-28", kind: "major",
-      title: "The desktop app is here",
-      summary: "A demo entry for the first desktop release. The real notes will describe what shipped and why.",
+      version: "12.0.0", date: "2026-12-27", kind: "major",
+      title: "APM Desktop 12",
+      summary: "The first release of the APM desktop app for macOS, Windows and Linux, built on the pm 12 vault engine so the app, CLI and browser extension share one encrypted vault.",
       changes: [
-        { type: "new", text: "Demo: a three-pane window for spaces, items and details." },
-        { type: "new", text: "Demo: unlock with Touch ID after the first password unlock.", tag: "macOS" },
-        { type: "new", text: "Demo: import from another manager with a review step before anything is saved." },
-        { type: "improved", text: "Demo: search covers titles, usernames, URLs and notes." },
-        { type: "security", text: "Demo: the vault locks when the computer sleeps." }
-      ]
-    },
-    {
-      version: "11.4.0", date: "2026-08-19", kind: "minor",
-      title: "Watchtower and history",
-      summary: "Demo text. A minor release that adds a feature and polishes a few screens.",
-      changes: [
-        { type: "new", text: "Demo: Watchtower lists weak, reused and old passwords." },
-        { type: "new", text: "Demo: History shows every change with one-click undo." },
-        { type: "improved", text: "Demo: the item list keeps its scroll position after an edit." },
-        { type: "fixed", text: "Demo: a crash when closing the window during a sync.", tag: "Windows" }
-      ]
-    },
-    {
-      version: "11.3.2", date: "2026-07-30", kind: "patch",
-      title: "Fixes for passkeys and sync",
-      summary: "Demo text for a patch release.",
-      changes: [
-        { type: "fixed", text: "Demo: passkeys with long user names were cut off in the details pane." },
-        { type: "fixed", text: "Demo: sync status could stay on Syncing after the upload finished." },
-        { type: "security", text: "Demo: updated Electron to pick up upstream security fixes." }
-      ]
-    },
-    {
-      version: "11.3.0", date: "2026-07-08", kind: "minor",
-      title: "Spaces",
-      summary: "Demo text. Keep work and personal items apart in one vault.",
-      changes: [
-        { type: "new", text: "Demo: create spaces and move items between them." },
-        { type: "improved", text: "Demo: the sidebar remembers which spaces are collapsed." },
-        { type: "fixed", text: "Demo: dark theme contrast in the generator.", tag: "Linux" }
-      ]
-    },
-    {
-      version: "11.2.1", date: "2026-06-17", kind: "patch",
-      title: "Small fixes",
-      summary: "Demo text for a patch release.",
-      changes: [
-        { type: "fixed", text: "Demo: the window opened off screen after unplugging a display." },
-        { type: "improved", text: "Demo: faster start when the vault holds thousands of items." }
+        { type: "new", text: "Native installers for macOS (Apple silicon and Intel .dmg), Windows (x64 and ARM64 setup.exe) and Linux (.deb, AppImage and .tar.gz), plus Homebrew, WinGet, apt and the AUR." },
+        { type: "new", text: "Three-pane vault window with Spaces, All items, Favorites, Authenticator, Vault, Watchtower, History with undo, Trash, Quick Look and a ⌘K command menu." },
+        { type: "new", text: "Over 25 item types, including richer logins (multiple websites, embedded 2FA key, custom fields, passkeys and site logos) and Identity items." },
+        { type: "new", text: "Inline Touch ID inside the unlock button, arming automatically when the window is focused.", tag: "macOS" },
+        { type: "new", text: "Vault for encrypted photos, videos, audio and documents, with a full-window viewer, streaming media player, optional Vault lock and per-file passwords." },
+        { type: "new", text: "Watchtower with a 0–100 vault score, prioritized fixes, setup checks, per-item trust scores and an unusual activity feed." },
+        { type: "new", text: "Three-step import review for 1Password, Bitwarden, KeePass/KeePassXC, FIDO Credential Exchange, browser CSVs and otpauth links, plus encrypted export." },
+        { type: "new", text: "Browser extension pairing and loopback bridge for APM for Chrome, Edge, Brave, Arc, Vivaldi and Chromium." },
+        { type: "new", text: "AI assistant setup and system-wide approval prompts over MCP — approve every add, edit or delete with Touch ID or Space." },
+        { type: "new", text: "Optional APM Sync, off by default: end-to-end encrypted cloud sync with 4-word or QR device approval and native sign-in notifications." },
+        { type: "new", text: "Searchable, customizable keyboard shortcuts and ten built-in light and dark themes." },
+        { type: "security", text: "Standard, Hardened and Paranoid Argon2id encryption profiles with AES-256-GCM or XChaCha20-Poly1305, shared auto-lock timers, escalating wrong-password waits, recovery methods and security email notices." }
       ]
     }
   ],
@@ -82,6 +48,7 @@ export const RELEASES = {
         { type: "new", text: "pm watchtower scores your vault and lists what to fix." },
         { type: "new", text: "Approve every change an AI assistant makes, and add assistants with pm mcp add." },
         { type: "new", text: "New import and export, including 1Password, Bitwarden, KeePass and passkeys." },
+        { type: "new", text: "Prebuilt packages on Homebrew (brew install aaravmaloo/tap/pm), apt (sudo apt install pm) and the AUR (pm-bin)." },
         { type: "improved", text: "Wrong master passwords add a wait instead of locking the vault." },
         { type: "security", text: "The decoy vault and the mail login built into pm are gone." },
         { type: "improved", text: "Breaking: plugins, password policies, pm health, pm trust and the old cloud sync were removed." }

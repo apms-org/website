@@ -62,7 +62,7 @@ const MENUS = [
         ]
       }
     ],
-    feature: { kind: "install", title: "pm in your terminal", body: "The desktop app installs the pm command on macOS. Builds for every platform are on GitHub Releases.", cta: "GitHub Releases", href: LINKS.releases }
+    feature: { kind: "install", title: "pm in your terminal", body: "Install pm with Homebrew, apt or the AUR, or download a release build from GitHub.", cta: "GitHub Releases", href: LINKS.releases }
   }
 ];
 

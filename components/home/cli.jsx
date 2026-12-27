@@ -26,7 +26,7 @@ function GetPm() {
     <div className="cx-get">
       <div className="cx-get-row">
         <span className="cx-get-icon"><A.Icon name="laptop" size={16} /></span>
-        <span className="cx-get-text"><span className="small-medium">From the desktop app</span><span className="caption">On macOS, APM installs the pm command for you, the way VS Code installs code.</span></span>
+        <span className="cx-get-text"><span className="small-medium">Package managers</span><span className="caption">Install pm with Homebrew, apt or the AUR, or link the copy inside the Mac app.</span></span>
       </div>
       <div className="cx-get-row">
         <span className="cx-get-icon"><A.Icon name="package" size={16} /></span>

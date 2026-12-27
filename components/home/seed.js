@@ -1,6 +1,7 @@
 export const LINKS = {
   repo: "https://github.com/apms-org/cli",
   releases: "https://github.com/apms-org/cli/releases/latest",
+  guiReleases: "https://github.com/apms-org/gui/releases/latest",
   changelog: "/releases",
   gui: "https://github.com/apms-org/gui",
   extension: "https://github.com/apms-org/extension",
@@ -16,9 +17,9 @@ export const OS_LABEL = { macos: "macOS", windows: "Windows", linux: "Linux" };
 
 
 export const DOWNLOADS = [
-  { os: "macos", icon: "laptop", title: "macOS", sub: "Apple silicon and Intel", file: "APM for macOS, zipped app" },
-  { os: "windows", icon: "monitor", title: "Windows", sub: "x64", file: "APM for Windows, zipped app" },
-  { os: "linux", icon: "terminal-square", title: "Linux", sub: "x64", file: "APM for Linux, tar.gz" }
+  { os: "macos", icon: "laptop", title: "macOS", sub: "Apple silicon and Intel · .dmg", href: "https://github.com/apms-org/gui/releases/download/v12.0.0/APM-12.0.0-universal.dmg" },
+  { os: "windows", icon: "monitor", title: "Windows", sub: "x64 and ARM64 · setup.exe", href: "https://github.com/apms-org/gui/releases/download/v12.0.0/APM-12.0.0-setup.exe" },
+  { os: "linux", icon: "terminal-square", title: "Linux", sub: "x64 · .deb, AppImage and .tar.gz", href: "https://github.com/apms-org/gui/releases/latest" }
 ];
 
 export const CHAPTERS = [
@@ -31,7 +32,7 @@ export const CHAPTERS = [
 export const COMPAT = [
   { label: "Runs on", names: ["macOS", "Windows", "Linux"], note: "Desktop app and pm" },
   { label: "Fills in", names: ["Chrome", "Edge", "Brave", "Arc", "Vivaldi", "Chromium"], note: "APM for Chrome" },
-  { label: "Answers", names: ["Claude Desktop", "Cursor", "VS Code", "Cline"], note: "Over MCP, with scoped tokens" },
+  { label: "Answers", names: ["Claude Desktop", "Cursor", "VS Code", "Cline"], note: "Over MCP, with your approval" },
   { label: "Moves in from", names: ["Bitwarden", "1Password", "KeePassXC", "KeePass", "Chrome CSV"], note: "Passkeys included" },
   { label: "Exports to", names: ["APM", "Bitwarden", "FIDO CXF", "CSV", "Text"], note: "Whenever you like" }
 ];
@@ -450,7 +451,7 @@ export const FAQ = [
   { q: "Where is my data stored?", a: "In one encrypted file, ~/.apm/vault.dat, on your computer. APM never uploads it. Copy it to back it up, or move it to another computer with pm export and pm import." },
   { q: "What happens if I forget my master password?", a: "Nobody can reset it for you. Set up recovery ahead of time: a recovery key with an emailed code, one-time recovery codes, a passkey, or shares split between people you trust." },
   { q: "Can the browser extension read my vault?", a: "No. APM for Chrome never opens vault.dat and never stores your master password. It asks the APM app, or pm when the app is closed, for what a page needs, after you pair it with a 6-character code." },
-  { q: "How do AI agents get access?", a: "Through APM's MCP server, with a token you create for each client. A token carries only the scopes you grant, can expire and can be revoked with pm mcp revoke. Adds, edits and deletes start as a preview and only commit on a second, explicit call." },
+  { q: "How do AI agents get access?", a: "Through APM's MCP server, set up with pm mcp add or Settings → AI access. You allow each assistant once and control its permissions, and every add, edit or delete opens an approval prompt that only you can confirm with Touch ID or Space." },
   { q: "Can I bring my passwords from another manager?", a: "Yes. APM imports from Bitwarden, 1Password, KeePass and KeePassXC, FIDO Credential Exchange, browser CSV files and otpauth links, passkeys included. You review every item first, and the whole import can be undone." },
   { q: "Which platforms does APM run on?", a: "The desktop app and pm run on macOS, Windows and Linux. APM for Chrome works in Chrome, Edge, Brave, Arc, Vivaldi and Chromium." }
 ];

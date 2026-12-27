@@ -104,7 +104,7 @@ export default function DocsHome() {
         <span className="dx-foot-links">
           <a href="https://github.com/apms-org/cli" target="_blank" rel="noreferrer">GitHub</a>
           <a href="https://github.com/apms-org/cli/issues" target="_blank" rel="noreferrer">Report an issue</a>
-          <a href="https://github.com/apms-org/cli/releases/latest" target="_blank" rel="noreferrer">Releases</a>
+          <Link href="/releases">Releases</Link>
         </span>
       </footer>
     </main>

@@ -116,7 +116,7 @@ export function Download() {
         <p className="cta-body">Download the desktop app for free. It opens the same vault as pm and APM for Chrome.</p>
         <div className="dl">
           {DOWNLOADS.map((d) => (
-            <a key={d.os} className={cx("dl-item", d.os === os && "is-mine")} href={LINKS.releases} target="_blank" rel="noreferrer" onPointerMove={spot}>
+            <a key={d.os} className={cx("dl-item", d.os === os && "is-mine")} href={d.href || LINKS.guiReleases} target="_blank" rel="noreferrer" onPointerMove={spot}>
               <span className="cell-glow" aria-hidden="true" />
               <span className="dl-icon"><A.Icon name={d.icon} size={20} /></span>
               <span className="dl-text"><span className="dl-title">{d.title}</span><span className="caption">{d.sub}</span></span>
@@ -125,7 +125,7 @@ export function Download() {
             </a>
           ))}
         </div>
-        <p className="caption cta-meta">Version 12.0.0 · On macOS the app also installs pm for your terminal · <a className="link" href={LINKS.changelog}>Release notes</a></p>
+        <p className="caption cta-meta">Version 12.0.0 · Also on Homebrew, WinGet, apt and the AUR · <a className="link" href={LINKS.changelog}>Release notes</a></p>
       </div>
     </section>
   );
