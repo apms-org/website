@@ -1,18 +1,18 @@
 ---
 title: Privacy and permissions
-description: What APM for Chrome can see, what it sends to APM and nowhere else, what it stores, and why it asks for each browser permission.
+description: What the browser extension can see, what it sends to APM and nowhere else, what it stores, and why it asks for each browser permission.
 order: 8
 group: Reference
 ---
 
-APM for Chrome is a thin client. It has no vault, no key and no server of its own. It reads forms on the pages you visit so it can fill them, and it asks APM on your computer for everything else.
+The browser extension is a thin client. It has no vault, no key and no server of its own. It reads forms on the pages you visit so it can fill them, and it asks APM on your computer for everything else.
 
 ## Where data goes
 
 The extension talks to exactly two places, both on your computer:
 
 - APM's bridge at `http://127.0.0.1:41417` (or the port you set), served by the desktop app or `pm extension serve`.
-- `pm`, started by the browser through native messaging, after you run `pm extension link`.
+- `pm`, started by the browser through native messaging, after you run `pm extension link` (Chromium browsers only).
 
 It sends no analytics and calls no server of its own. Its interface, fonts and scripts are bundled inside it, so nothing is fetched from the network. Website logos in the popup and menus are fetched by APM (the desktop app or `pm extension serve`) from each site itself, never through a third-party favicon service, and the extension keeps a local copy. Switching off **Show website icons** in the desktop app's **Settings**, **Appearance** stops APM fetching new logos; logos already cached keep showing. Setting `APM_ICONS_OFFLINE` in APM's environment does the same. APM fetches logos only while the vault is unlocked. See [No website logos](/docs/reference/environment-variables#no-website-logos).
 
@@ -20,7 +20,7 @@ It sends no analytics and calls no server of its own. Its interface, fonts and s
 
 | When | The extension sends | APM sends back |
 |------|---------------------|----------------|
-| Every request | The pairing token and a client name such as "Chrome 129 on macOS" | — |
+| Every request | The pairing token and a client name such as "Chrome 129 on macOS" | Depends on the request, as below |
 | Checking status | Nothing else | Whether the vault exists and is unlocked, its name and item count, the APM version, Touch ID availability and your spaces |
 | Listing items | Nothing else | For each item: name, type, subtitle, username, space, favorite, websites, created, changed and last-used times, passkey count, and password health (weak, reused with which items). **No secret values** |
 | Opening an item | The item's ID | Its fields, with the secret fields (passwords, keys, tokens, card numbers, note text and similar) blanked and only their length kept. A login's two-factor setup key, notes and custom fields, hidden ones included, are not blanked |
@@ -159,16 +159,16 @@ These are every permission in the extension's manifest, and why each is there.
 | `storage` | Keeps the pairing token, your settings, excluded sites and the logo cache, and holds pending prompts in memory |
 | `activeTab` | Lets the toolbar popup and keyboard shortcuts work on the page you are on |
 | `contextMenus` | Adds **APM** to the right-click menu on text fields |
-| `offscreen` | A service worker cannot use the clipboard, so the extension copies from a hidden offscreen page |
+| `offscreen` | A service worker cannot use the clipboard, so the extension copies from a hidden offscreen page. Not in the Firefox version |
 | `clipboardWrite` | Copies passwords, usernames and codes you ask for |
 | `alarms` | Checks once a minute whether APM is running and locked |
-| `nativeMessaging` | Starts `pm` when the app is closed, after `pm extension link` |
+| `nativeMessaging` | Starts `pm` when the app is closed, after `pm extension link`. Not in the Firefox version |
 | Host `http://127.0.0.1/*` | Talks to APM's bridge on this computer. No other host is contacted |
 | Content scripts on all sites | Find login forms so APM can fill them, and answer passkey requests. One small script runs in the page's own JavaScript world to wrap `navigator.credentials`; the rest run isolated from the page |
 | Web-accessible `inline.html` and `prompt.html` | The field menu and the prompts are these extension pages, framed into the site |
 | Commands | The keyboard shortcuts |
 
-The extension requires Chrome 116 or later. It does not ask for access to your tabs list, cookies, history, downloads or network requests.
+The extension requires Chrome 116 or later, or Firefox 128 or later. Firefox also lists access to all sites as a host permission, because it only runs content scripts where host permissions reach. It does not ask for access to your tabs list, cookies, history, downloads or network requests.
 
 <Callout type="note" title="Sites can tell APM is installed">
 Because the menu and prompt pages must be loadable from any site, a page can detect that the APM extension is installed. It cannot read anything from it.

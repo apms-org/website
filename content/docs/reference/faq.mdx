@@ -100,17 +100,21 @@ It is now `pm logs`, which shows the vault's item history, the signed audit log 
 
 ### Can I use the same vault on two computers?
 
-The vault is a single encrypted file stored locally, and APM doesn't copy it between computers. Copy `vault.dat` to the other computer, or export it with `pm export` and bring it in with `pm import`. A change made on one computer reaches the other only when you move the file again. See [Back up and move](/docs/reference/file-locations#back-up-and-move).
+Yes. APM Sync keeps it up to date on both. It is optional, end-to-end encrypted and off by default, and you turn it on in the desktop app under **Settings** → **Account and sync**. Without it, the vault is a single encrypted file stored locally. Copy `vault.dat` to the other computer, or export it with `pm export` and bring it in with `pm import`. A change made on one computer then reaches the other only when you move the file again. See [Back up and move](/docs/reference/file-locations#back-up-and-move).
 
 ### What does APM send over the network?
 
-Only what you set up: recovery and verification emails for `pm auth email` and `pm auth recover`, website logos fetched from each site itself (turn off with **Show website icons** or `APM_ICONS_OFFLINE`), and the release check of `pm update`. The browser extension talks to the app or `pm` on your own computer only.
+Only what you set up: recovery and verification emails for `pm auth email` and `pm auth recover`, website logos fetched from each site itself (turn off with **Show website icons** or `APM_ICONS_OFFLINE`), the release check of `pm update`, and your end-to-end encrypted vault if you turn on APM Sync. The browser extension talks to the app or `pm` on your own computer only.
 
 ## The browser extension
 
+### Does it work in Firefox?
+
+Yes, in Firefox 128 or later. [Add it from Mozilla's add-ons site](https://addons.mozilla.org/en-US/firefox/addon/apm-password-manager/). Keep the desktop app open or `pm extension serve` running while you use it, because `pm extension link` works with Chromium browsers only. See [Install the extension](/docs/extension/install#firefox).
+
 ### Does the extension need the desktop app?
 
-No. It works with whichever is available: the desktop app, `pm extension serve` running in a terminal, or `pm` started by the browser itself after `pm extension link`. See [Browser extension](/docs/cli/browser-extension) and [Pairing](/docs/extension/pairing).
+No. It works with whichever is available: the desktop app, `pm extension serve` running in a terminal, or `pm` started by the browser itself after `pm extension link` (Chromium browsers only). See [Browser extension](/docs/cli/browser-extension) and [Pairing](/docs/extension/pairing).
 
 ### The extension says it can't reach APM.
 

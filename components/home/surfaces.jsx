@@ -209,8 +209,8 @@ export function Surfaces() {
     <section className="sec surfaces" id="surfaces" aria-labelledby="surfaces-title">
       <div className="frame sec-in">
         <Ticks />
-        <Heading index="01" label="Surfaces" id="surfaces-title" title="One vault. Every place you work.">
-          The desktop app, pm, APM for Chrome and your AI tools all open the same encrypted file on your computer. Each one gets exactly the access it needs.
+        <Heading id="surfaces-title" title="One vault. Every place you work.">
+          The desktop app, pm, the browser extension and your AI tools all open the same encrypted file on your computer. Each one gets exactly the access it needs.
         </Heading>
         <div ref={wrap} className="sx">
           <div className="sx-steps">

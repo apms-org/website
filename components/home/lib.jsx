@@ -211,10 +211,9 @@ export function Copy({ text, label = "Copy", className }) {
   );
 }
 
-export function Heading({ index, label, title, children, id, center }) {
+export function Heading({ title, children, id, center }) {
   return (
     <div className={cx("sh", center && "is-center")}>
-      <div className="sh-label"><span className="sh-index">{index}</span><span className="sh-rule" aria-hidden="true" /><span>{label}</span></div>
       <div className="sh-grid">
         <h2 className="sh-title" id={id}>{title}</h2>
         {children ? <p className="sh-body">{children}</p> : null}
@@ -234,11 +233,4 @@ export function Ticks() {
 
 export function Lights() {
   return <span className="lights" aria-hidden="true"><i /><i /><i /></span>;
-}
-
-export function detectOS() {
-  const p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "").toLowerCase();
-  if (p.includes("win")) return "windows";
-  if (p.includes("linux") || p.includes("x11")) return "linux";
-  return "macos";
 }

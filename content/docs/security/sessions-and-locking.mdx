@@ -253,7 +253,7 @@ macOS shows the reason for each fingerprint check: "Set up Touch ID for APM", "U
 | `Touch ID is not available on this Mac` | No Touch ID hardware, or it is turned off |
 | `Touch ID is only available on macOS` | Windows or Linux |
 
-Once it is set up, `pm` tries Touch ID before asking for the password, and prints `  Unlocked via Touch ID` when it works. If you cancel the prompt or the fingerprint does not match, it asks for the password. Any other failure prints `Touch ID error: … — falling back to password` first. Set `APM_DESKTOP_NO_TOUCHID` to any value to skip Touch ID.
+Once it is set up, `pm` tries Touch ID before asking for the password, and prints `  Unlocked via Touch ID` when it works. If you cancel the prompt or the fingerprint does not match, it asks for the password. Any other failure prints a line starting with `Touch ID error:` first, then asks for the password. Set `APM_DESKTOP_NO_TOUCHID` to any value to skip Touch ID.
 
 Changing your master password with `pm auth change`, in the app, or through recovery updates the keychain item. If the stored password no longer opens the vault, for example after a change on another computer, `pm` prints `Touch ID password is outdated. Run 'pm auth touchid setup' to refresh it.` and asks for the password once. It never rewrites the keychain item on its own.
 

@@ -41,9 +41,6 @@ importers:
       shiki:
         specifier: ^4.5.0
         version: 4.5.0
-      three:
-        specifier: ^0.186.1
-        version: 0.186.1
 
 packages:
 
@@ -911,9 +908,6 @@ packages:
         optional: true
       babel-plugin-macros:
         optional: true
-
-  three@0.186.1:
-    resolution: {integrity: sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==}
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
@@ -2203,8 +2197,6 @@ snapshots:
     dependencies:
       client-only: 0.0.1
       react: 19.3.0
-
-  three@0.186.1: {}
 
   trim-lines@3.0.1: {}
 

@@ -11,8 +11,8 @@ import Search from "../../components/docs/Search.jsx";
 import ThemeToggle from "../../components/docs/ThemeToggle.jsx";
 
 export const metadata = {
-  title: { default: "APM Docs", template: "%s · APM Docs" },
-  description: "Documentation for APM, the password manager suite for everyone: the desktop app, the pm command line, the Chrome extension and the MCP server."
+  title: { default: "Docs | APM", template: "%s | APM" },
+  description: "Documentation for APM, the password manager suite for everyone: the desktop app, the pm command line, the browser extension and the MCP server."
 };
 
 const REPO = "https://github.com/apms-org/cli";

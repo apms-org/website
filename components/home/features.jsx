@@ -1,5 +1,5 @@
 import { A, useState, useEffect, useRef, useMemo, cx, REDUCED, sleep, spot, Heading, Ticks, Roll, useSeen, useLive, generate, entropy, scoreBits, Colored, useScramble, Copy } from "./lib.jsx";
-import { CODES, WATCH, COMMITS, PASSKEYS, SPACES, TYPES, POLICY } from "./seed.js";
+import { CODES, WATCH, COMMITS, PASSKEYS, SPACES, TYPES, AUTOLOCK } from "./seed.js";
 
 function Cell({ className, icon, title, body, children, foot }) {
   return (
@@ -213,33 +213,18 @@ function Spaces() {
   );
 }
 
-function check(pw) {
-  if (pw.length < 16) return "password too short (min 16)";
-  if (!/[A-Z]/.test(pw)) return "password must contain an uppercase letter";
-  if (!/[0-9]/.test(pw)) return "password must contain a number";
-  if (!/[^A-Za-z0-9]/.test(pw)) return "password must contain a symbol";
-  return null;
-}
-
-function Policy() {
-  const [pw, setPw] = useState("Sunflower2019!");
-  const err = check(pw);
+function AutoLock() {
+  const [rules, setRules] = useState({ idle: "15m", max: "1h", sleep: "on" });
+  const command = "pm autolock " + AUTOLOCK.map((r) => `--${r.id} ${rules[r.id]}`).join(" ");
   return (
-    <div className="pol">
-      <pre className="pol-yaml mono-small"><code>
-        {POLICY.map((l, i) => (
-          <span key={i} className="pol-line" style={{ "--in": l.i || 0 }}>
-            <span className="tk-k">{l.k}</span>:{l.v ? " " : ""}{l.v ? <span className={l.n ? "tk-n" : "tk-v"}>{l.v}</span> : null}
-          </span>
-        ))}
-      </code></pre>
-      <label className="pol-try">
-        <span className="caption">Try a password</span>
-        <input className="pol-input mono-small" value={pw} onChange={(e) => setPw(e.target.value)} spellCheck="false" autoComplete="off" aria-label="Password to check against the policy" />
-      </label>
-      <div className={cx("pol-out mono-small", err ? "is-bad" : "is-ok")} aria-live="polite">
-        <A.Icon name={err ? "circle-x" : "circle-check"} size={14} />{err || "passes engineering"}
-      </div>
+    <div className="lockr">
+      {AUTOLOCK.map((r) => (
+        <div key={r.id} className="lockr-row">
+          <span className="small">{r.label}</span>
+          <A.SegmentedControl label={r.label} value={rules[r.id]} onChange={(v) => setRules((now) => ({ ...now, [r.id]: v }))} options={r.options} />
+        </div>
+      ))}
+      <code className="lockr-cmd mono-small">{command}</code>
     </div>
   );
 }
@@ -262,14 +247,14 @@ export function Features() {
     <section className="sec features" id="features" data-spy="features" aria-labelledby="features-title">
       <div className="frame sec-in">
         <Ticks />
-        <Heading index="02" label="Features" id="features-title" title="Everything you expect. Done carefully.">
+        <Heading id="features-title" title="Everything you expect. Done carefully.">
           Codes, passkeys, a generator, health checks and a full history, all inside the same encrypted file. Try them here, nothing leaves this page.
         </Heading>
         <div className="bento">
           <Cell className="c-auth" icon="timer" title="Authenticator" body="Add a setup key and APM generates the six-digit codes. Link a code to its login and autofill or pm totp picks the right one." foot="These codes are live, computed in your browser from example keys.">
             <Authenticator />
           </Cell>
-          <Cell className="c-watch" icon="radar" title="Watchtower" body="Finds reused, weak and aging passwords on your device. Nothing is sent anywhere to check.">
+          <Cell className="c-watch" icon="radar" title="Watchtower" body="Finds reused, weak and aging passwords on your device. The breach check stays off until you turn it on.">
             <Watchtower />
           </Cell>
           <Cell className="c-pwgen" icon="dices" title="Generator" body="Random characters, word phrases or PINs from your system's secure random source.">
@@ -278,14 +263,14 @@ export function Features() {
           <Cell className="c-hist" icon="history" title="History and undo" body="Every change to the vault is a commit. Undo an edit, a delete or a whole import with one click or one command.">
             <History />
           </Cell>
-          <Cell className="c-pkx" icon="fingerprint" title="Passkeys" body="Create passkeys and sign in with them in Chrome. They're stored encrypted in the vault, next to everything else.">
+          <Cell className="c-pkx" icon="fingerprint" title="Passkeys" body="Create passkeys and sign in with them in your browser. They're stored encrypted in the vault, next to everything else.">
             <Passkeys />
           </Cell>
           <Cell className="c-spaces" icon="layers" title="Spaces" body="Keep personal, work and family items apart inside one vault, each with its own list.">
             <Spaces />
           </Cell>
-          <Cell className="c-pol" icon="scroll-text" title="Policy as code" body="Write password rules in YAML and turn them on with pm policy load. pm checks them on every add and edit." foot="pm reads policies from a folder next to your vault.">
-            <Policy />
+          <Cell className="c-lock" icon="lock" title="Auto-lock" body="Lock when you step away, after a set time, or when the computer sleeps. The app, pm and the browser follow the same rule.">
+            <AutoLock />
           </Cell>
         </div>
         <div className="types">

@@ -12,7 +12,7 @@ const MENUS = [
         items: [
           { icon: "monitor", title: "Desktop app", sub: "macOS, Windows and Linux", href: "#desktop" },
           { icon: "terminal", title: "Terminal", sub: "pm, the whole vault in your shell", href: "#cli" },
-          { icon: "globe", title: "APM for Chrome", sub: "Logins, codes and passkeys on any site", href: "#browser" },
+          { icon: "globe", title: "Browser extension", sub: "Chrome, Edge, Brave, Firefox and more", href: "#browser" },
           { icon: "bot", title: "AI agents", sub: "Scoped access over MCP", href: "#agents" }
         ]
       },
@@ -30,7 +30,7 @@ const MENUS = [
         ]
       }
     ],
-    feature: { kind: "release", tag: "v12.0.0", title: "APM 12 is out", body: "The desktop app and APM for Chrome are here. The app and pm share version 12.", cta: "Read the release notes", href: LINKS.changelog }
+    feature: { kind: "release", tag: "v12.0.0", title: "APM 12 is out", body: "The desktop app and the browser extension are here. The app and pm share version 12.", cta: "Read the release notes", href: LINKS.changelog }
   },
   {
     id: "security",
@@ -62,7 +62,7 @@ const MENUS = [
         ]
       }
     ],
-    feature: { kind: "install", title: "pm in your terminal", body: "Install pm with Homebrew, apt or the AUR, or download a release build from GitHub.", cta: "GitHub Releases", href: LINKS.releases }
+    feature: { kind: "install", title: "pm in your terminal", body: "Install pm with Homebrew, apt or the AUR, or download a release build.", cta: "Install pm", href: "#download-pm" }
   }
 ];
 
@@ -88,7 +88,7 @@ function useTheme() {
 
 export const ThemeContext = React.createContext(null);
 
-function Feature({ f }) {
+function Feature({ f, onPick }) {
   if (f.kind === "install") {
     return (
       <div className="mm-feature">
@@ -101,7 +101,7 @@ function Feature({ f }) {
           <span className="mm-feature-title">{f.title}</span>
           <span className="mm-feature-body">{f.body}</span>
         </div>
-        <a className="mm-feature-cta" href={f.href} target="_blank" rel="noreferrer">{f.cta}<A.Icon name="arrow-up-right" size={14} /></a>
+        <a className="mm-feature-cta" href={at(f.href)} onClick={onPick}>{f.cta}<A.Icon name="arrow-right" size={14} /></a>
       </div>
     );
   }
@@ -148,7 +148,7 @@ function MenuBody({ m, onPick }) {
           </ul>
         </div>
       ))}
-      <Feature f={m.feature} />
+      <Feature f={m.feature} onPick={onPick} />
     </div>
   );
 }

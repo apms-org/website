@@ -206,7 +206,7 @@ When a shortcut runs, a small notice appears in the top right corner of the page
 | Fill the best login | None, unless the login has a one-time code: then "Filled" and the username, with "One-time code copied" | "APM is locked" or, before pairing, "Connect APM first", each with "Open APM from the toolbar."; "No saved logins match this page."; "There is no login form on this page." |
 | Generate and fill | "Filled a strong password", "Copied too. APM offers to save it when you submit." | "Click a password field on the page first." |
 | Copy the one-time code | "Copied one-time code" and the login's name | "APM is locked"; "No one-time code is saved for this site." |
-| Lock the vault | "APM locked", "Unlock it from the toolbar." | — |
+| Lock the vault | "APM locked", "Unlock it from the toolbar." | None |
 
 A shortcut that fills a login can also stop with the messages in [Filling does nothing](/docs/extension/troubleshooting#filling-does-nothing).
 
@@ -217,7 +217,7 @@ A shortcut that fills a login can also stop with the messages in [Filling does n
 | An `http://` page | Unencrypted pages can be read on the network. `localhost`, `127.0.0.1` and `*.localhost` are always allowed | Turn off **Never fill on http:// pages** |
 | A form in a frame from another site | A frame from another site could be hidden over the real form. "Another site" means a different base domain from the page in the address bar | Turn on **Fill inside frames from other sites** |
 | A site you paused or excluded | You chose **Pause APM on** this site in the popup, or added it to **Excluded sites** with **Never fill** or **Never fill or save** | Choose **Resume** in the popup, or edit **Excluded sites** |
-| A browser page, a `file://` page or the extension store | The extension only runs on `http://` and `https://` pages | — |
+| A browser page, a `file://` page or the extension store | The extension only runs on `http://` and `https://` pages | You can't change this |
 
 The first three settings are in the extension's [settings](/docs/extension/options).
 

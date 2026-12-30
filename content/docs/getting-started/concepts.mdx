@@ -14,7 +14,7 @@ Everything you keep in APM lives in one encrypted file, `vault.dat`. By default 
 
 The file holds every item, field and passkey, earlier versions of items, and vault-wide settings such as the auto-lock policy. The whole-vault history (lgit) and the audit log are kept in APM's data folder on each computer, not in the file. There is no APM account: the file is the vault. Copy it, back it up or carry it to another computer.
 
-The desktop app, `pm`, APM for Chrome and AI tools all work on this same file. The app and `pm` share one engine and one version, so they always read and write the vault, history and audit log the same way.
+The desktop app, `pm`, the browser extension and AI tools all work on this same file. The app and `pm` share one engine and one version, so they always read and write the vault, history and audit log the same way.
 
 <Callout type="warning">
 A vault written by a newer `pm` that changed the vault format opens read-only in an older one, with "This vault was updated by a newer version of pm. Update pm to edit it." Keep every copy of APM on the same version.
@@ -29,7 +29,7 @@ Desktop app ── JSON-RPC over stdio ──► pm desktop (the app's engine) �
                                          ▲                             │
                                          │ HTTP to 127.0.0.1:41417     │
                                          │                             │
-APM for Chrome ──────────────────────────┤                             │
+Browser extension ───────────────────────┤                             │
                                          │ native messaging,           │
                                          ▼ when the app is closed      │
                                        pm, started by the browser ─────┤
@@ -45,11 +45,11 @@ Terminal ───────────────────────�
 |------|--------------|---------------|
 | Desktop app and its engine | The app runs `pm desktop` with your vault's path and talks to it over its standard input and output | The app, when it opens |
 | Browser and the bridge | HTTP on `127.0.0.1:41417`, loopback only, with the pairing token on every request except pairing and the version check | The desktop app, or `pm extension serve` in a terminal |
-| Browser and `pm` | Chrome native messaging, host `com.aaravmaloo.apm.bridge`, carrying the same requests | The browser, on demand, after `pm extension link` |
+| Browser and `pm` | Chrome native messaging, host `com.aaravmaloo.apm.bridge`, carrying the same requests | A Chromium browser, on demand, after `pm extension link` |
 | AI client and the MCP server | `pm mcp serve --token …` over standard input and output | The AI client |
 | Terminal | Each `pm` command opens the file itself | You |
 
-The extension tries the bridge first and falls back to native messaging. While it talks to `pm`, it checks for the app at most every 5 seconds and moves back to it as soon as it answers. See [How it reaches your vault](/docs/extension#how-it-reaches-your-vault).
+The extension tries the bridge first and falls back to native messaging. While it talks to `pm`, it checks for the app at most every 5 seconds and moves back to it as soon as it answers. Firefox uses only the bridge. See [How it reaches your vault](/docs/extension#how-it-reaches-your-vault).
 
 ## Items and types
 
@@ -84,7 +84,7 @@ What stays unlocked, and where, depends on the surface:
 
 - **`pm unlock`** starts a session for your terminal, so later `pm` commands do not ask for the password. The session keeps your master password, encrypted with a key stored in APM's data folder, in a temporary file until it ends.
 - **The desktop app** holds the key while it is unlocked. Unlocking in the app also starts a `pm` session, and the app opens unlocked when a `pm` session is already active.
-- **APM for Chrome** holds no keys. It asks the app, or `pm` when the app is closed, which holds them.
+- **The browser extension** holds no keys. It asks the app, or `pm` when the app is closed, which holds them.
 
 | Surface | Where the unlock lives | It ends when |
 |---------|------------------------|--------------|
@@ -92,7 +92,7 @@ What stays unlocked, and where, depends on the surface:
 | Desktop app | The engine's memory | You lock, the auto-lock policy locks it, or you quit the app |
 | `pm extension serve` | Its own memory | The vault locks, or you press <Kbd>Ctrl</Kbd><Kbd>C</Kbd> |
 | `pm` started by the browser | Its own memory | The vault locks. The browser then lets it exit 30 seconds after its last request |
-| APM for Chrome | Nothing but its pairing token | — |
+| Browser extension | Nothing but its pairing token | The app or `pm` it talks to locks |
 | MCP server | Your `pm` session, or an ephemeral session passed in `APM_EPHEMERAL_ID` | That session ends |
 
 Any `pm` command that has to ask for your master password also starts a session, so the next command does not ask again.
@@ -133,7 +133,7 @@ An import is one commit, so you can undo a whole import at once.
 
 ## Backups and other computers
 
-The vault is a single encrypted file stored locally on your computer, and APM never uploads it. Back it up by copying `vault.dat` somewhere safe, or with **Save a backup** in the app's **Settings**, **Import and export**. To use the vault on another computer, copy `vault.dat` there, or export it with `pm export` and bring it in with `pm import`. See [Import and export](/docs/cli/import-export).
+The vault is a single encrypted file stored locally on your computer. APM uploads it only if you turn on APM Sync, which is optional, end-to-end encrypted and off by default. Back it up by copying `vault.dat` somewhere safe, or with **Save a backup** in the app's **Settings**, **Import and export**. To use the vault on another computer, copy `vault.dat` there, or export it with `pm export` and bring it in with `pm import`. See [Import and export](/docs/cli/import-export).
 
 ## Recovery
 
@@ -141,7 +141,7 @@ If you forget your master password, recovery is the only way back in. APM suppor
 
 ## The browser bridge
 
-APM for Chrome reaches the vault through a small bridge on your own computer: the desktop app (or `pm extension serve`) listens on `127.0.0.1:41417`, and when the app is closed the browser can start `pm` through native messaging. A browser must pair once by confirming a 6-character code. See [APM for Chrome](/docs/extension).
+The browser extension reaches the vault through a small bridge on your own computer: the desktop app (or `pm extension serve`) listens on `127.0.0.1:41417`, and when the app is closed a Chromium browser can start `pm` through native messaging. A browser must pair once by confirming a 6-character code. See [Browser extension](/docs/extension).
 
 ## AI access
 

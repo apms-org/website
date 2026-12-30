@@ -4,7 +4,7 @@
 export const PRODUCTS = [
   { id: "gui", name: "Desktop app", short: "GUI", icon: "monitor", repo: "apms-org/gui", blurb: "macOS, Windows and Linux" },
   { id: "cli", name: "pm", short: "CLI", icon: "terminal", repo: "apms-org/cli", blurb: "The engine and the command line" },
-  { id: "extension", name: "Chrome Extension", short: "Extension", icon: "globe", repo: "apms-org/extension", blurb: "Chrome, Edge, Brave, Arc and Vivaldi" }
+  { id: "extension", name: "Browser extension", short: "Extension", icon: "globe", repo: "apms-org/extension", blurb: "Chrome, Firefox and more" }
 ];
 
 export const TYPES = [
@@ -21,15 +21,15 @@ export const RELEASES = {
       title: "APM Desktop 12",
       summary: "The first release of the APM desktop app for macOS, Windows and Linux, built on the pm 12 vault engine so the app, CLI and browser extension share one encrypted vault.",
       changes: [
-        { type: "new", text: "Native installers for macOS (Apple silicon and Intel .dmg), Windows (x64 and ARM64 setup.exe) and Linux (.deb, AppImage and .tar.gz), plus Homebrew, WinGet, apt and the AUR." },
+        { type: "new", text: "Native installers for macOS (Apple silicon and Intel .dmg), Windows (x64 and ARM64 setup.exe) and Linux (.deb, AppImage and .tar.gz), plus Homebrew, apt and the AUR." },
         { type: "new", text: "Three-pane vault window with Spaces, All items, Favorites, Authenticator, Vault, Watchtower, History with undo, Trash, Quick Look and a ⌘K command menu." },
         { type: "new", text: "Over 25 item types, including richer logins (multiple websites, embedded 2FA key, custom fields, passkeys and site logos) and Identity items." },
         { type: "new", text: "Inline Touch ID inside the unlock button, arming automatically when the window is focused.", tag: "macOS" },
         { type: "new", text: "Vault for encrypted photos, videos, audio and documents, with a full-window viewer, streaming media player, optional Vault lock and per-file passwords." },
         { type: "new", text: "Watchtower with a 0–100 vault score, prioritized fixes, setup checks, per-item trust scores and an unusual activity feed." },
         { type: "new", text: "Three-step import review for 1Password, Bitwarden, KeePass/KeePassXC, FIDO Credential Exchange, browser CSVs and otpauth links, plus encrypted export." },
-        { type: "new", text: "Browser extension pairing and loopback bridge for APM for Chrome, Edge, Brave, Arc, Vivaldi and Chromium." },
-        { type: "new", text: "AI assistant setup and system-wide approval prompts over MCP — approve every add, edit or delete with Touch ID or Space." },
+        { type: "new", text: "Browser extension pairing and loopback bridge for Chrome, Edge, Brave, Arc, Vivaldi, Chromium and Firefox." },
+        { type: "new", text: "AI assistant setup and system-wide approval prompts over MCP. Approve every add, edit or delete with Touch ID or Space." },
         { type: "new", text: "Optional APM Sync, off by default: end-to-end encrypted cloud sync with 4-word or QR device approval and native sign-in notifications." },
         { type: "new", text: "Searchable, customizable keyboard shortcuts and ten built-in light and dark themes." },
         { type: "security", text: "Standard, Hardened and Paranoid Argon2id encryption profiles with AES-256-GCM or XChaCha20-Poly1305, shared auto-lock timers, escalating wrong-password waits, recovery methods and security email notices." }
@@ -269,9 +269,11 @@ export const RELEASES = {
   extension: [
     {
       version: "12.0.0", date: "2026-12-23", kind: "major",
-      title: "Chrome Extension",
+      title: "Browser extension",
+      firefox: "https://addons.mozilla.org/en-US/firefox/addon/apm-password-manager/",
       summary: "The first release of the browser extension. It works with APM 12, through the desktop app or pm.",
       changes: [
+        { type: "new", text: "Works in Chrome, Edge, Brave, Arc, Vivaldi and Chromium 116 or later, and in Firefox 128 or later." },
         { type: "new", text: "Fill logins and one-time codes from a menu under the field or from the right-click menu." },
         { type: "new", text: "Create passkeys and sign in with them. The keys stay in your vault." },
         { type: "new", text: "Save or update a login after you sign in." },

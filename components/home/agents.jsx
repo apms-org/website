@@ -7,9 +7,9 @@ function AskCard() {
       <div className="ag-who"><A.ItemIcon icon="terminal-square" size="sm" /><span className="small-medium">Cursor</span><span className="ag-tool mono-small">edit_entry</span></div>
       <p className="ag-msg small">Rotate the Postmark token used by the staging deploy.</p>
       <div className="ag-reply mono-small">
-        <span>Preview: new token for Postmark server token</span>
-        <span>Transaction created: tx_8c1f42</span>
-        <span className="is-dim">Re-run with tx_id and approve to commit.</span>
+        <span>Edit Postmark server token</span>
+        <span>Waiting for approval in APM</span>
+        <span className="is-dim">Nothing has changed yet.</span>
       </div>
     </div>
   );
@@ -21,8 +21,8 @@ function ApproveCard({ on }) {
       <div className="ag-who"><A.Mark size={20} tile /><span className="small-medium">Approve this change?</span></div>
       <div className="ag-item"><A.ItemIcon icon="key-round" size="sm" /><span className="ag-item-text"><span className="small-medium">Postmark server token</span><span className="caption">API key · Personal</span></span></div>
       <div className="ag-diff mono-small">
-        <span className="is-del">- a3f8c2d1-7e4b-…-2d8e1f0a9b37</span>
-        <span className="is-add">+ 7d1e09b4-52aa-…-91f3c08bc2a6</span>
+        <span className="is-del">- ••••••••••••••••</span>
+        <span className="is-add">+ ••••••••••••••••</span>
       </div>
       <div className="ag-acts">
         <span className="caption ag-exp"><A.Icon name="clock" size={12} />Expires in 15 min</span>
@@ -91,7 +91,7 @@ export function Agents() {
     <section className="sec agents" id="agents" data-spy="agents" aria-labelledby="agents-title">
       <div className="frame sec-in">
         <Ticks />
-        <Heading index="04" label="AI agents" id="agents-title" title="Let agents use secrets without handing over the vault.">
+        <Heading id="agents-title" title="Let agents use secrets without handing over the vault.">
           APM speaks MCP. Give Claude Desktop, Cursor or VS Code a token with only the scopes it needs. Tokens can expire, can be revoked at any time and only work while your vault is unlocked.
         </Heading>
         <div ref={ref} className="ag-flow" style={{ "--step": step }}>

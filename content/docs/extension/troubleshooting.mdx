@@ -60,7 +60,7 @@ In the extension itself, the settings page's **Connection** section shows the sa
 The extension is paired, but nothing answered on the bridge and `pm` is not linked (or did not start).
 
 - Open the desktop app, or run `pm extension serve` in a terminal.
-- To work without the app, run `pm extension link` once. See [Pairing](/docs/extension/pairing#use-the-extension-without-the-app).
+- To work without the app in a Chromium browser, run `pm extension link` once. Firefox needs the app or `pm extension serve` running. See [Pairing](/docs/extension/pairing#use-the-extension-without-the-app).
 - If you set `APM_BRIDGE_PORT`, give the extension the same port: settings, **Connection**, **Bridge**, **Address**.
 - If the desktop app's **Settings**, **Browser extension** says "Not running. Another app may be using port 41417", quit the other program (or a stray `pm extension serve`) and restart APM.
 

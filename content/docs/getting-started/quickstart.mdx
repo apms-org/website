@@ -1,16 +1,16 @@
 ---
 title: Quickstart
-description: Create a vault, add a login, use it from the terminal and fill it in Chrome, in about ten minutes.
+description: Create a vault, add a login, use it from the terminal and fill it in your browser, in about ten minutes.
 order: 2
 group: Set up
 ---
 
-This walks you through APM end to end: you create a vault in the desktop app, save a login, read it from the terminal with `pm`, and fill it on a website with APM for Chrome. Every step uses the same vault file. If you would rather not use the app, see [Prefer the terminal](#prefer-the-terminal).
+This walks you through APM end to end: you create a vault in the desktop app, save a login, read it from the terminal with `pm`, and fill it on a website with the browser extension. Every step uses the same vault file. If you would rather not use the app, see [Prefer the terminal](#prefer-the-terminal).
 
 ## What you need
 
 - A Mac, Windows PC or Linux machine. See [Before you start](/docs/getting-started/installation#before-you-start).
-- A Chromium browser, version 116 or later, and Node.js 20.19 or a later 20.x release, or 22.12 or newer, for the browser steps.
+- For the browser steps, a Chromium browser (version 116 or later) or Firefox (128 or later).
 - A master password you will remember. Nobody can reset it for you.
 
 <Steps>
@@ -51,7 +51,7 @@ Choose **New item** (<Kbd>⌘</Kbd><Kbd>N</Kbd> on a Mac, <Kbd>Ctrl</Kbd><Kbd>N<
 
 - **Name**, such as GitHub.
 - **Username** and **Password**. The password field can suggest a strong one.
-- **Website**, such as `github.com`. This is how APM for Chrome knows where to offer the login.
+- **Website**, such as `github.com`. This is how the browser extension knows where to offer the login.
 
 Choose **Save login** (<Kbd>⌘</Kbd><Kbd>↵</Kbd> on a Mac).
 
@@ -87,9 +87,11 @@ pm lock          # end the session
 
 `pm lock` answers "Vault locked." See [pm commands](/docs/cli/commands) for everything else.
 
-### Connect Chrome
+### Connect your browser
 
-Download and load APM for Chrome:
+**Firefox.** Open [APM Password Manager on Mozilla's add-ons site](https://addons.mozilla.org/en-US/firefox/addon/apm-password-manager/) and choose **Add to Firefox**. Keep the desktop app open while you use it.
+
+**Chrome, Edge, Brave and other Chromium browsers.** Download the extension and load it:
 
 1. Download `apm-extension-<version>.zip` from the [latest release](https://github.com/apms-org/extension/releases/latest) and unzip it into a folder you will keep. The browser loads the extension from that folder every time it starts.
 2. Open `chrome://extensions` (or your browser's own extensions page, such as `edge://extensions`) and turn on **Developer mode**.
@@ -169,10 +171,10 @@ Entry saved.
 `pm setup` does not leave the vault unlocked, so the first command after it asks for the master password and starts a session; the commands after that don't ask again until the session ends. Leave the password blank and `pm` generates a 16-character one and prints "Generated password created and saved." before "Entry saved."
 
 <Callout type="note" title="Logins added with pm add have no website">
-`pm add login` asks for a name, a username and a password only. APM for Chrome offers a login only on the websites saved in it, so add the site before you expect it in the browser: open the popup on the site and choose **Use a saved login on** followed by the site, or set **Website** in the desktop app. See [Use a login on another site](/docs/extension/autofill#use-a-login-on-another-site).
+`pm add login` asks for a name, a username and a password only. The extension offers a login only on the websites saved in it, so add the site before you expect it in the browser: open the popup on the site and choose **Use a saved login on** followed by the site, or set **Website** in the desktop app. See [Use a login on another site](/docs/extension/autofill#use-a-login-on-another-site).
 </Callout>
 
-To use the browser without the app, build the extension as above, then run `pm extension link` once and confirm the code in the terminal. See [Use the extension without the app](/docs/extension/pairing#use-the-extension-without-the-app).
+To use a Chromium browser without the app, install the extension as above, then run `pm extension link` once and confirm the code in the terminal. In Firefox, keep `pm extension serve` running instead. See [Use the extension without the app](/docs/extension/pairing#use-the-extension-without-the-app).
 
 ## If something goes wrong
 
@@ -181,7 +183,7 @@ To use the browser without the app, build the extension as above, then run `pm e
 | Your shell says it cannot find `pm` | `pm` is not on your `PATH` yet. Open a new terminal after installing, or check the folder you put it in |
 | "Vault not found. Run 'pm setup'." | `pm` is looking in a different place from the app. Run `pm info` to see which vault it opens, and set `APM_VAULT_PATH` to the path in the app's **Settings**, **General**, **Vault file** |
 | "Invalid password: …" during `pm setup` | The master password breaks one of the rules above. Choose one that meets all five |
-| The popup says "APM isn't connected" | Open the desktop app, or run `pm extension link` once. See [Pairing](/docs/extension/pairing) |
+| The popup says "APM isn't connected" | Open the desktop app, or run `pm extension link` once (Chromium browsers only). See [Pairing](/docs/extension/pairing) |
 | No menu under the username field | Reload the tab: pages that were open before you installed the extension don't have it yet. Also check that the login's **Website** matches the site. See [Troubleshooting](/docs/extension/troubleshooting) |
 
 ## Where to go next

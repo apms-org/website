@@ -6,37 +6,41 @@ sidebarTitle: Install
 group: Get started
 ---
 
-Each APM release publishes the desktop app for macOS (Apple silicon and Intel), Windows (x64) and Linux (x64). The app and `pm` share one version number, and every build carries its own copy of `pm` with that same version. You do not need to install the CLI first.
+Each APM release publishes the desktop app for macOS (Apple silicon and Intel), Windows (x64 and ARM64) and Linux (x64). The app and `pm` share one version number, and every build carries its own copy of `pm` with that same version. You do not need to install the CLI first.
 
 ## Download a release build
 
-Release builds are attached to each tagged release of the desktop app on GitHub ([apms-org/gui releases](https://github.com/apms-org/gui/releases)). Pick the file for your platform:
+Get the file for your system from the [latest release](https://github.com/apms-org/gui/releases/latest), or use a package manager.
 
-| Platform | File | What is inside |
-|---|---|---|
-| macOS, Apple silicon | `APM-vX.Y.Z-darwin_arm64.zip` | `APM.app` |
-| macOS, Intel | `APM-vX.Y.Z-darwin_amd64.zip` | `APM.app` |
-| Windows, x64 | `APM-vX.Y.Z-windows_amd64.zip` | The app's files, with `APM.exe` at the top |
-| Linux, x64 | `APM-vX.Y.Z-linux_amd64.tar.gz` | A `linux-unpacked` folder with the `apm-desktop` program |
+| Platform | File |
+|---|---|
+| macOS, Apple silicon and Intel | `APM-X.Y.Z-universal.dmg` |
+| Windows, x64 and ARM64 | `APM-X.Y.Z-setup.exe` |
+| Debian and Ubuntu, x64 | `APM-X.Y.Z-linux-amd64.deb` |
+| Other Linux, x64 | `APM-X.Y.Z-linux-x86_64.AppImage` or `APM-X.Y.Z-linux-x64.tar.gz` |
 
-The builds are plain app folders. There is no installer.
+`SHA256SUMS` in the same release lists the checksum of each file.
 
 <Tabs items={["macOS", "Windows", "Linux"]}>
 <Tab>
 
+With Homebrew:
+
+```sh title="Terminal"
+brew install --cask aaravmaloo/tap/apm
+```
+
+Or by hand:
+
 <Steps>
 
-### Unzip the download
+### Open the disk image
 
-Double-click the `.zip`. You get `APM.app`.
-
-### Move it to Applications
-
-Drag `APM.app` into your **Applications** folder.
+Double-click `APM-X.Y.Z-universal.dmg`, then drag **APM** onto **Applications**.
 
 ### Open it
 
-Open APM from Applications or Launchpad. The release builds are not notarized by Apple, so macOS may refuse to open the app the first time. If it does, open **System Settings → Privacy & Security**, scroll to the message about APM and choose **Open Anyway**. You only need to do this once.
+Open APM from Applications. The release builds are not notarized by Apple, so macOS blocks the first launch. Open **System Settings → Privacy & Security**, scroll to the message about APM and choose **Open Anyway**.
 
 </Steps>
 
@@ -45,21 +49,7 @@ The macOS build includes the native module that draws the Touch ID prompt inside
 </Tab>
 <Tab>
 
-<Steps>
-
-### Extract the download
-
-Right-click `APM-vX.Y.Z-windows_amd64.zip` and choose **Extract All**. Put the folder somewhere permanent, for example `%LOCALAPPDATA%\Programs\APM`.
-
-### Run APM.exe
-
-Open `APM.exe` in that folder. The build is not code-signed, so Windows SmartScreen may show **Windows protected your PC**. Choose **More info**, then **Run anyway**.
-
-### Pin it
-
-Right-click APM in the taskbar and pin it, or create a shortcut to `APM.exe` on the Start menu.
-
-</Steps>
+Download `APM-X.Y.Z-setup.exe` and open it. It installs APM for your user account, so it does not ask for an administrator, adds it to the Start menu and opens it. The installer is not code-signed, so Windows SmartScreen may show **Windows protected your PC**. Choose **More info**, then **Run anyway**.
 
 Touch ID is macOS only. On Windows, read <Kbd>⌘</Kbd> as <Kbd>Ctrl</Kbd> and <Kbd>⌥</Kbd> as <Kbd>Alt</Kbd> in every shortcut.
 
@@ -77,30 +67,26 @@ sudo apt update
 sudo apt install apm-desktop
 ```
 
-**Any other distribution.** Use the release archive:
-
-<Steps>
-
-### Extract the download
+Or download the `.deb` and install it once, without updates:
 
 ```sh title="Terminal"
-mkdir -p ~/.local/opt
-tar -xzf APM-vX.Y.Z-linux_amd64.tar.gz -C ~/.local/opt
+sudo apt install ./APM-X.Y.Z-linux-amd64.deb
 ```
 
-This creates a `linux-unpacked` folder.
-
-### Run the app
+**Arch Linux.** Install [apm-desktop-bin](https://aur.archlinux.org/packages/apm-desktop-bin) from the AUR:
 
 ```sh title="Terminal"
-~/.local/opt/linux-unpacked/apm-desktop
+yay -S apm-desktop-bin
 ```
 
-### Add it to your launcher (optional)
+**Any other distribution.** Download the AppImage, make it executable and run it:
 
-Create a `.desktop` file that points at `apm-desktop`, or add an alias in your shell profile.
+```sh title="Terminal"
+chmod +x APM-X.Y.Z-linux-x86_64.AppImage
+./APM-X.Y.Z-linux-x86_64.AppImage
+```
 
-</Steps>
+If it does not start, install FUSE 2 (`libfuse2` or `fuse2`), or use the `.tar.gz` and run `apm-desktop` from the folder it extracts to.
 
 Touch ID is macOS only. On Linux, read <Kbd>⌘</Kbd> as <Kbd>Ctrl</Kbd> and <Kbd>⌥</Kbd> as <Kbd>Alt</Kbd> in every shortcut.
 
@@ -212,7 +198,9 @@ The individual steps, if you want them. Run each with `pnpm <script>`, `npm run 
 | `build:watch` | Rebuilds the renderer on every change |
 | `start` | Opens the app with what is already built |
 | `test` | Runs the shell tests |
-| `dist` | Builds a release app for this machine into `release/` |
+| `test:engine` | Tests a real `pm` on a throwaway vault |
+| `test:app` | Tests the real window on a throwaway vault |
+| `dist` | Builds the release files for this system into `release/` |
 | `web` | Serves the app on `http://127.0.0.1:4417` for a browser, with a throwaway vault |
 
 ### Where the dev build gets pm
@@ -221,11 +209,11 @@ The `build:backend` script compiles `pm` from the first source it finds:
 
 1. `APM_SRC=<path>` or `--src <path>`.
 2. A `CLI` folder next to the app folder, as it is (uncommitted changes included).
-3. Otherwise it clones the CLI from `APM_CLI_REPO` (default `https://github.com/apms-org/apm.git`) at `APM_CLI_REF` (default `master`) into `.cache/cli`.
+3. Otherwise it clones the CLI from `APM_CLI_REPO` (default `https://github.com/apms-org/cli.git`) at `APM_CLI_REF` (default `master`) into `.cache/cli`.
 
 Without Go, a dev build keeps an existing `bin/pm`, `APM_PM_PATH`, or a `pm` on your `PATH`, and tells you which one the app will use. An unpackaged app (the `start` script) looks for `pm` in that same order: `APM_PM_PATH`, then `bin/pm`, then your `PATH`.
 
-The `dist` script makes a release build for this computer's processor into `release/`, for example `release/arm64/APM.app` on a Mac with Apple silicon. On a Mac, `pnpm dist --all` (`npm run dist -- --all` with npm) builds both `arm64` and `amd64`, and `--arch x64` picks one. It builds `pm` from the CLI tag that matches the app's version (`vX.Y.Z`) and never from `master`. A `CLI` folder next to the app is used only when it is exactly at that tag with no uncommitted changes. If the tag is not published yet, it stops.
+The `dist` script builds the release files for the system you are on into `release/`: the universal disk image on a Mac, the installer on Windows, and the AppImage, `.deb` and `.tar.gz` on Linux. It builds `pm` from the CLI tag that matches the app's version (`vX.Y.Z`) and never from `master`. A `CLI` folder next to the app is used only when it is exactly at that tag with no uncommitted changes. If the tag is not published yet, it stops.
 
 ### If the build stops
 

@@ -139,7 +139,7 @@ export function Security() {
     <section className="sec security" id="security" data-spy="security" aria-labelledby="security-title">
       <div className="frame sec-in">
         <Ticks />
-        <Heading index="03" label="Security" id="security-title" title="Encrypted on your computer. Signed against tampering.">
+        <Heading id="security-title" title="Encrypted on your computer. Signed against tampering.">
           Your master password runs through Argon2id to make three keys. One seals a random data key, one signs the file and one checks your password before anything is decrypted. Change a single byte of the file and it won't open.
         </Heading>
         <div className="vx">

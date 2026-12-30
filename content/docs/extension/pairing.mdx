@@ -1,6 +1,6 @@
 ---
 title: Pairing
-description: Connect APM for Chrome to the desktop app, to pm extension serve, or to pm through native messaging.
+description: Connect the browser extension to the desktop app, to pm extension serve, or to pm through native messaging.
 order: 2
 group: Set up
 ---
@@ -13,7 +13,7 @@ You can pair with any of three things. Pick the one you use.
 |---------|------------------------|-------------------------|
 | The desktop app | The app, over `127.0.0.1:41417` | A dialog in the app |
 | `pm` only, with a terminal open | `pm extension serve`, over `127.0.0.1:41417` | The terminal running `pm extension serve` |
-| `pm`, with no terminal or app open | `pm`, started by the browser through native messaging | The terminal running `pm extension link` |
+| `pm`, with no terminal or app open (Chromium browsers only) | `pm`, started by the browser through native messaging | The terminal running `pm extension link` |
 
 All three use the same pairing token, so a browser paired once keeps working when you switch between them.
 
@@ -124,6 +124,10 @@ See [`pm extension serve`](/docs/cli/commands-integrations#pm-extension-serve) f
 ## Use the extension without the app
 
 `pm extension link` lets the browser start `pm` on its own whenever the app is closed, so you do not need the app or a terminal open. You run it once.
+
+<Callout type="note" title="Not for Firefox">
+`pm extension link` registers `pm` with Chromium browsers only. In Firefox, keep the desktop app open or run `pm extension serve`.
+</Callout>
 
 <Steps>
 

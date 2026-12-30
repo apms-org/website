@@ -1,18 +1,18 @@
 ---
 title: Install APM
-description: Install the desktop app, the pm command, APM for Chrome and the MCP server on macOS, Windows or Linux.
+description: Install the desktop app, the pm command, the browser extension and the MCP server on macOS, Windows or Linux.
 order: 1
 sidebarTitle: Installation
 group: Set up
 ---
 
-APM has four parts, and you only need the ones you use. Most people start with the desktop app, add `pm` for the terminal, and add APM for Chrome for the browser. The desktop app and `pm` share one version number (12), and every part opens the same vault.
+APM has four parts, and you only need the ones you use. Most people start with the desktop app, add `pm` for the terminal, and add the extension for the browser. The desktop app and `pm` share one version number (12), and every part opens the same vault.
 
 | Part | What it is | Platforms |
 |------|------------|-----------|
 | Desktop app | The APM app, with `pm` bundled inside as its engine | macOS (Apple silicon and Intel), Windows x64, Linux x64 |
 | `pm` | The command line, and the engine under everything else | macOS, Windows and Linux, on Intel and ARM |
-| APM for Chrome | The browser extension | Chrome, Edge, Brave, Arc, Vivaldi and Chromium, version 116 or later |
+| Browser extension | Fills logins, codes and passkeys on websites | Chrome, Edge, Brave, Arc, Vivaldi and Chromium, version 116 or later. Firefox 128 or later |
 | MCP server | `pm mcp serve`, for AI tools | Wherever `pm` runs |
 
 ## Before you start
@@ -22,40 +22,35 @@ APM has four parts, and you only need the ones you use. Most people start with t
 | The desktop app | Nothing else. The download carries its own copy of `pm` |
 | `pm` from a release | A 64-bit Mac, PC or Linux machine. Builds exist for `amd64` (Intel and AMD) and `arm64` (Apple silicon and other ARM chips) |
 | `pm` from source | Go 1.25 or newer, and `git` |
-| APM for Chrome | A Chromium browser, version 116 or later. Node.js 20.19 or a later 20.x release, or 22.12 or newer, with pnpm, npm or Yarn, and `git`, to build it. The desktop app or `pm` on the same computer, to use it |
+| The browser extension | A Chromium browser, version 116 or later, or Firefox 128 or later. The desktop app or `pm` on the same computer |
 | Copying secrets with `pm` on Linux | `xclip`. See [Linux clipboard](#linux-clipboard) |
 
 There is no APM account to create and nothing to sign up for. There is no mobile app.
 
 ## The desktop app
 
-Download the app for your system from the desktop app's [GitHub Releases](https://github.com/apms-org/gui/releases).
-
-| Platform | File |
-|----------|------|
-| macOS, Apple silicon | `APM-vX.Y.Z-darwin_arm64.zip` |
-| macOS, Intel | `APM-vX.Y.Z-darwin_amd64.zip` |
-| Windows, x64 | `APM-vX.Y.Z-windows_amd64.zip` |
-| Linux, x64 | `APM-vX.Y.Z-linux_amd64.tar.gz` |
-
-Each file is a plain app folder. There is no installer.
+Download the app for your system from the desktop app's [GitHub Releases](https://github.com/apms-org/gui/releases/latest), or use a package manager. [Install the desktop app](/docs/desktop/install) has every option.
 
 <Tabs items={["macOS", "Windows", "Linux"]}>
 <Tab>
 
-Download `APM-vX.Y.Z-darwin_arm64.zip` for Apple silicon or `APM-vX.Y.Z-darwin_amd64.zip` for an Intel Mac. Unzip it, move **APM** to your Applications folder and open it.
+```sh title="Terminal"
+brew install --cask aaravmaloo/tap/apm
+```
+
+Or open `APM-X.Y.Z-universal.dmg` and drag **APM** onto **Applications**. It runs on Apple silicon and Intel.
 
 The Mac app can also install the `pm` command for your terminal. See [pm](#pm) below.
 
 </Tab>
 <Tab>
 
-Download `APM-vX.Y.Z-windows_amd64.zip`, a zipped app for x64. Unzip it and open `APM.exe` from the unzipped folder.
+Open `APM-X.Y.Z-setup.exe`. It runs on x64 and ARM64, and does not need an administrator.
 
 </Tab>
 <Tab>
 
-On Debian and Ubuntu, install `apm-desktop` from the [APM apt repository](/docs/desktop/install#download-a-release-build). On any other distribution, download `APM-vX.Y.Z-linux_amd64.tar.gz`, for x64. Extract it and run `apm-desktop` from the `linux-unpacked` folder it creates.
+On Debian and Ubuntu, install `apm-desktop` from the [APM apt repository](/docs/desktop/install#download-a-release-build). Arch Linux has `apm-desktop-bin` in the AUR. On any other x64 distribution, download `APM-X.Y.Z-linux-x86_64.AppImage`, make it executable and run it.
 
 </Tab>
 </Tabs>
@@ -224,7 +219,15 @@ Install `pm` with Homebrew, from GitHub Releases or from source, as above. The i
 
 Releases tagged `can…` are canary builds: early test versions, published to the same releases page as regular `v…` releases. Their files follow the same pattern with the canary tag in place of the version, such as `apm-can-v10.2.0-darwin_arm64.tar.gz` for the tag `can-v10.2.0`. Use them only to try a fix before it ships. Back up `vault.dat` first, and remember that a vault saved by a newer `pm` opens read-only in an older one when the newer version changed the vault format.
 
-## APM for Chrome
+## Browser extension
+
+### Firefox
+
+Open [APM Password Manager on Mozilla's add-ons site](https://addons.mozilla.org/en-US/firefox/addon/apm-password-manager/) and choose **Add to Firefox**. It needs Firefox 128 or later, and Firefox keeps it up to date.
+
+Firefox reaches APM only while the desktop app is open or `pm extension serve` is running. `pm extension link` works with Chromium browsers only.
+
+### Chrome, Edge, Brave and other Chromium browsers
 
 The extension is not on the Chrome Web Store. Load the released zip as an unpacked extension:
 
@@ -234,7 +237,7 @@ The extension is not on the Chrome Web Store. Load the released zip as an unpack
 
 Pin **APM** to the toolbar.
 
-The extension works through the desktop app, or through `pm` when the app is closed. Pair it once: see [Install the extension](/docs/extension/install) and [Pairing](/docs/extension/pairing).
+In every browser, the extension fills from the APM on your own computer. Pair it once: see [Install the extension](/docs/extension/install) and [Pairing](/docs/extension/pairing).
 
 ## The MCP server for AI tools
 
@@ -263,7 +266,7 @@ Keep the desktop app and `pm` on the same version.
 |------|---------------|
 | Desktop app | Download the new release and replace the app folder. On a Mac, a `pm` linked to the app points at the app's own copy, so it updates too |
 | `pm` | With Homebrew, run `brew upgrade pm`. With apt, run `sudo apt update && sudo apt upgrade`. From the AUR, run `yay -Syu`. Otherwise download the new release and replace the program, or build again from source. `pm update` checks for a newer release, see below |
-| APM for Chrome | Download the new zip from the [latest release](https://github.com/apms-org/extension/releases/latest), replace the files in the folder you loaded, then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
+| Browser extension | Firefox updates it for you. In a Chromium browser, download the new zip from the [latest release](https://github.com/apms-org/extension/releases/latest), replace the files in the folder you loaded, then choose the reload button on the extension's card in `chrome://extensions`. See [Update it](/docs/extension/install#update-it) |
 
 `pm update` asks GitHub for the latest release and compares versions:
 
@@ -278,7 +281,7 @@ On Windows it then downloads the first `.exe` in the release, without checking y
 ## Next
 
 <Cards>
-  <Card title="Quickstart" href="/docs/getting-started/quickstart" icon="rocket">Create a vault, add a login, use it from the terminal and fill it in Chrome.</Card>
+  <Card title="Quickstart" href="/docs/getting-started/quickstart" icon="rocket">Create a vault, add a login, use it from the terminal and fill it in your browser.</Card>
   <Card title="Concepts" href="/docs/getting-started/concepts" icon="book-open">How the vault, sessions, spaces and backups fit together.</Card>
   <Card title="Get help" href="/docs/getting-started/getting-help" icon="life-buoy">Built-in help, what to put in a bug report, and where to send it.</Card>
 </Cards>

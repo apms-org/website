@@ -1,10 +1,11 @@
+export const VERSION = "12.0.0";
+
 export const LINKS = {
   repo: "https://github.com/apms-org/cli",
-  releases: "https://github.com/apms-org/cli/releases/latest",
-  guiReleases: "https://github.com/apms-org/gui/releases/latest",
   changelog: "/releases",
   gui: "https://github.com/apms-org/gui",
   extension: "https://github.com/apms-org/extension",
+  firefox: "https://addons.mozilla.org/en-US/firefox/addon/apm-password-manager/",
   designSystem: "https://github.com/apms-org/design-system",
   docs: "/docs",
   install: "/docs/getting-started/installation",
@@ -12,26 +13,83 @@ export const LINKS = {
   issues: "https://github.com/apms-org/cli/issues"
 };
 
-export const OS_LABEL = { macos: "macOS", windows: "Windows", linux: "Linux" };
+const APP = LINKS.gui + "/releases/download/v" + VERSION + "/APM-" + VERSION + "-";
+const PM = LINKS.repo + "/releases/download/v" + VERSION + "/apm-v" + VERSION + "-";
+const PM_ARCHIVE = "/docs/cli/installation#from-a-release-archive";
 
-
-
+// One plan per answer in the download section: a file to download or a command to copy, then the quieter ways.
 export const DOWNLOADS = [
-  { os: "macos", icon: "laptop", title: "macOS", sub: "Apple silicon and Intel · .dmg", href: "https://github.com/apms-org/gui/releases/download/v12.0.0/APM-12.0.0-universal.dmg" },
-  { os: "windows", icon: "monitor", title: "Windows", sub: "x64 and ARM64 · setup.exe", href: "https://github.com/apms-org/gui/releases/download/v12.0.0/APM-12.0.0-setup.exe" },
-  { os: "linux", icon: "terminal-square", title: "Linux", sub: "x64 · .deb, AppImage and .tar.gz", href: "https://github.com/apms-org/gui/releases/latest" }
+  {
+    what: "desktop", on: "macos", button: "Download for macOS", href: APP + "universal.dmg", fits: "Apple silicon and Intel",
+    other: [{ label: "Homebrew", cmd: "brew install --cask aaravmaloo/tap/apm" }],
+    help: "macOS blocks the first launch because the app isn't notarized by Apple. Open System Settings, Privacy & Security, and choose Open Anyway.",
+    guide: { label: "Install guide", href: "/docs/desktop/install#open-it" }
+  },
+  {
+    what: "desktop", on: "windows", button: "Download for Windows", href: APP + "setup.exe", fits: "x64 and ARM64, no administrator needed",
+    // Once microsoft/winget-pkgs#518410 is merged: { label: "WinGet", cmd: "winget install aaravmaloo.apm" }
+    other: [],
+    help: "The installer isn't code-signed, so Windows may show a warning. Choose More info, then Run anyway.",
+    guide: { label: "Install guide", href: "/docs/desktop/install" }
+  },
+  {
+    what: "desktop", on: "linux", button: "Download for Linux (.deb)", href: APP + "linux-amd64.deb", fits: "Debian and Ubuntu, x64",
+    other: [
+      { label: "Other distros", links: [{ label: "AppImage", href: APP + "linux-x86_64.AppImage" }, { label: ".tar.gz", href: APP + "linux-x64.tar.gz" }] },
+      { label: "Arch Linux", cmd: "yay -S apm-desktop-bin" }
+    ],
+    help: "To get updates with apt upgrade, add the APM apt repository instead.",
+    guide: { label: "Set up apt", href: "/docs/desktop/install#download-a-release-build" }
+  },
+  {
+    what: "pm", on: "macos", cmd: "brew install aaravmaloo/tap/pm", fits: "Apple silicon and Intel, with Homebrew",
+    other: [{ label: "Archives", links: [{ label: "Apple silicon .tar.gz", href: PM + "darwin_arm64.tar.gz" }, { label: "Intel .tar.gz", href: PM + "darwin_amd64.tar.gz" }] }],
+    help: "Have the Mac app already? It can add pm for you in Settings, General, Terminal.",
+    guide: { label: "Install guide", href: "/docs/cli/installation#from-the-desktop-app" }
+  },
+  {
+    what: "pm", on: "windows", button: "Download pm for Windows", href: PM + "windows_amd64.zip", fits: "x64, as a .zip",
+    // Once microsoft/winget-pkgs#516585 is merged: { label: "WinGet", cmd: "winget install aaravmaloo.pm" }
+    other: [{ label: "On ARM", links: [{ label: "ARM64 .zip", href: PM + "windows_arm64.zip" }] }],
+    help: "Unzip it, rename the program to pm.exe and add its folder to your PATH.",
+    guide: { label: "Commands to run", href: PM_ARCHIVE }
+  },
+  {
+    what: "pm", on: "linux", cmd: "brew install aaravmaloo/tap/pm", fits: "x64 and ARM64, with Homebrew",
+    other: [
+      { label: "Arch Linux", cmd: "yay -S pm-bin" },
+      { label: "Debian, Ubuntu", links: [{ label: "Set up apt", href: "/docs/cli/installation#apt" }] },
+      { label: "Archives", links: [{ label: "x64 .tar.gz", href: PM + "linux_amd64.tar.gz" }, { label: "ARM64 .tar.gz", href: PM + "linux_arm64.tar.gz" }] }
+    ],
+    help: "pm copies secrets with xclip, so install that too.",
+    guide: { label: "Install guide", href: "/docs/cli/installation" }
+  },
+  {
+    what: "extension", on: "firefox", button: "Add to Firefox", href: LINKS.firefox, fits: "Firefox 128 or later, from Mozilla's add-ons site",
+    other: [],
+    help: "It fills from the APM app on the same computer, so keep the app open or run pm extension serve.",
+    guide: { label: "Setup guide", href: "/docs/extension/install#firefox" }
+  },
+  {
+    what: "extension", on: "chromium", button: "Download the extension", href: LINKS.extension + "/releases/download/v" + VERSION + "/apm-extension-" + VERSION + ".zip",
+    fits: "Chrome, Edge, Brave, Arc, Vivaldi and Chromium, version 116 or later",
+    steps: ["Unzip it into a folder you'll keep.", "Open chrome://extensions and turn on Developer mode.", "Choose Load unpacked and pick that folder."],
+    other: [],
+    help: "It isn't in the Chrome Web Store, so you load it yourself. It needs the APM app or pm on the same computer.",
+    guide: { label: "Setup guide", href: "/docs/extension/install" }
+  }
 ];
 
 export const CHAPTERS = [
   { id: "unlock", title: "Unlock", sub: "Argon2id turns your master password into keys", dur: 6000, win: "app" },
   { id: "copy", title: "Copy", sub: "One click, straight to the clipboard", dur: 2700, win: "app" },
-  { id: "fill", title: "Autofill", sub: "APM for Chrome offers the login on github.com", dur: 3700, win: "browser" },
+  { id: "fill", title: "Autofill", sub: "The browser extension offers the login on github.com", dur: 3700, win: "browser" },
   { id: "term", title: "Terminal", sub: "pm reads the same vault from your shell", dur: 2900, win: "term" }
 ];
 
 export const COMPAT = [
   { label: "Runs on", names: ["macOS", "Windows", "Linux"], note: "Desktop app and pm" },
-  { label: "Fills in", names: ["Chrome", "Edge", "Brave", "Arc", "Vivaldi", "Chromium"], note: "APM for Chrome" },
+  { label: "Fills in", names: ["Chrome", "Firefox", "Edge", "Brave", "Arc", "Vivaldi", "Chromium"], note: "Browser extension" },
   { label: "Answers", names: ["Claude Desktop", "Cursor", "VS Code", "Cline"], note: "Over MCP, with your approval" },
   { label: "Moves in from", names: ["Bitwarden", "1Password", "KeePassXC", "KeePass", "Chrome CSV"], note: "Passkeys included" },
   { label: "Exports to", names: ["APM", "Bitwarden", "FIDO CXF", "CSV", "Text"], note: "Whenever you like" }
@@ -145,10 +203,10 @@ export const SURFACES = [
     points: ["All 25 item types, with Quick Look", "Watchtower for reused, weak and aging passwords", "History with undo, Spaces and Trash"]
   },
   {
-    id: "browser", anchor: "browser", icon: "globe", kicker: "APM for Chrome",
+    id: "browser", anchor: "browser", icon: "globe", kicker: "Browser extension",
     title: "Autofill that never touches the vault file.",
-    body: "APM for Chrome fills logins and one-time codes, creates and signs in with passkeys and offers to save what you type. It pairs with the app over 127.0.0.1 using a 6-character code.",
-    points: ["Chrome, Edge, Brave, Arc, Vivaldi and Chromium", "Never opens vault.dat or stores your master password", "Menus render in closed shadow roots on every page"]
+    body: "The extension fills logins and one-time codes, creates and signs in with passkeys and offers to save what you type. It pairs with the app over 127.0.0.1 using a 6-character code.",
+    points: ["Chrome, Edge, Brave, Arc, Vivaldi, Chromium and Firefox", "Never opens vault.dat or stores your master password", "Menus render in closed shadow roots on every page"]
   },
   {
     id: "shell", anchor: "shell", icon: "terminal", kicker: "pm",
@@ -337,8 +395,8 @@ export const MCP_CONFIG = [
 ];
 
 export const AGENT_FLOW = [
-  { id: "ask", n: "01", title: "The agent asks", body: "Cursor calls edit_entry to rotate a token. APM replies with a preview and a transaction ID, and writes nothing yet." },
-  { id: "approve", n: "02", title: "It commits on purpose", body: "The change lands only when the call comes back with that ID and approve set. Pending ones show up in the app, and expire after 15 minutes." },
+  { id: "ask", n: "01", title: "The agent asks", body: "Cursor calls edit_entry to rotate a token. APM holds the change and writes nothing yet." },
+  { id: "approve", n: "02", title: "You approve it", body: "APM shows who is asking and what would change. Approve with Touch ID, Space or a click." },
   { id: "receipt", n: "03", title: "It's on the record", body: "The save becomes an lgit commit, and the audit log names the token that made it." }
 ];
 
@@ -442,33 +500,34 @@ export const COPIES = [
 export const REPOS = [
   { name: "apms-org/cli", lang: "Go", body: "The vault engine and pm. Encryption, history, import and export, and the MCP server.", href: LINKS.repo },
   { name: "apms-org/gui", lang: "Electron", body: "The desktop app for macOS, Windows and Linux. It talks to the engine over JSON-RPC.", href: LINKS.gui },
-  { name: "apms-org/extension", lang: "JavaScript", body: "APM for Chrome. Fills logins, codes and passkeys through the app or pm.", href: LINKS.extension },
+  { name: "apms-org/extension", lang: "JavaScript", body: "The browser extension for Chromium browsers and Firefox. Fills logins, codes and passkeys.", href: LINKS.extension },
   { name: "apms-org/design-system", lang: "CSS and React", body: "The tokens, icons and components every surface is built from.", href: LINKS.designSystem }
 ];
 
 export const FAQ = [
-  { q: "Is APM really free?", a: "Yes. APM is free and open source under the GPL-3.0 license. There's no paid tier, no trial and no account to create." },
-  { q: "Where is my data stored?", a: "In one encrypted file, ~/.apm/vault.dat, on your computer. APM never uploads it. Copy it to back it up, or move it to another computer with pm export and pm import." },
-  { q: "What happens if I forget my master password?", a: "Nobody can reset it for you. Set up recovery ahead of time: a recovery key with an emailed code, one-time recovery codes, a passkey, or shares split between people you trust." },
-  { q: "Can the browser extension read my vault?", a: "No. APM for Chrome never opens vault.dat and never stores your master password. It asks the APM app, or pm when the app is closed, for what a page needs, after you pair it with a 6-character code." },
-  { q: "How do AI agents get access?", a: "Through APM's MCP server, set up with pm mcp add or Settings → AI access. You allow each assistant once and control its permissions, and every add, edit or delete opens an approval prompt that only you can confirm with Touch ID or Space." },
-  { q: "Can I bring my passwords from another manager?", a: "Yes. APM imports from Bitwarden, 1Password, KeePass and KeePassXC, FIDO Credential Exchange, browser CSV files and otpauth links, passkeys included. You review every item first, and the whole import can be undone." },
-  { q: "Which platforms does APM run on?", a: "The desktop app and pm run on macOS, Windows and Linux. APM for Chrome works in Chrome, Edge, Brave, Arc, Vivaldi and Chromium." }
+  { q: "Is APM really free?", a: "Yes. APM is free and open source under the GPL-3.0 license. There's no paid tier and no trial." },
+  { q: "Which download do I need?", a: "Start with the desktop app for macOS, Windows or Linux. Add the browser extension to fill logins on websites, and pm if you work in a terminal. They all open the same vault.", link: { label: "Choose a download", href: "#download" } },
+  { q: "Does APM work in Firefox?", a: "Yes, in Firefox 128 or later. Firefox can't start pm on its own the way Chrome can, so keep the APM app open or run pm extension serve while you use it.", link: { label: "Add to Firefox", href: LINKS.firefox } },
+  { q: "How do I install it in Chrome, Edge or Brave?", a: "Download the zip, unzip it and load the folder from your browser's extensions page. APM isn't in the Chrome Web Store. The same zip works in Arc, Vivaldi and Chromium.", link: { label: "Step by step", href: "/docs/extension/install" } },
+  { q: "Why does my computer warn me when I first open APM?", a: "The Mac app isn't notarized by Apple and the Windows installer isn't code-signed. On a Mac, open System Settings, Privacy & Security, and choose Open Anyway. On Windows, choose More info, then Run anyway.", link: { label: "Install guide", href: "/docs/desktop/install" } },
+  { q: "Where is my data stored?", a: "In one encrypted file on your computer, ~/.apm/vault.dat. It stays there unless you turn on APM Sync. Copy the file to back it up." },
+  { q: "Can I sync between computers?", a: "Yes, with APM Sync. It's optional, off by default and needs an account. Your vault is encrypted on your device before it's sent, so the server only ever holds encrypted data. It then lives in APM Cloud, with an encrypted offline copy on each computer. Without sync, copy vault.dat or use pm export and pm import." },
+  { q: "What happens if I forget my master password?", a: "Nobody can reset it for you. Set up recovery ahead of time: a recovery key with an emailed code, one-time recovery codes, a passkey, or shares split between people you trust.", link: { label: "How recovery works", href: "/docs/security/recovery" } },
+  { q: "Can the browser extension read my vault?", a: "It never opens the vault file and never stores your master password. You pair it once with a 6-character code, and then it asks the APM app or pm for what a page needs." },
+  { q: "Can an AI assistant read my passwords?", a: "Only if you let it. Each assistant gets its own token with the permissions you pick, and adding, editing or deleting an item waits until you approve it in the desktop app.", link: { label: "Permissions and approval", href: "/docs/agents/scopes-and-approval" } },
+  { q: "Can I bring my passwords from another manager?", a: "Yes. APM imports from Bitwarden, 1Password, KeePass, KeePassXC, FIDO Credential Exchange and browser CSV files. You review every item first, and you can undo the whole import." }
 ];
 
-export const POLICY = [
-  { k: "name", v: "engineering" },
-  { k: "password_policy", v: "" },
-  { i: 1, k: "min_length", v: "16", n: true },
-  { i: 1, k: "require_uppercase", v: "true" },
-  { i: 1, k: "require_numbers", v: "true" },
-  { i: 1, k: "require_symbols", v: "true" }
+export const AUTOLOCK = [
+  { id: "idle", label: "When idle for", options: [{ value: "5m", label: "5m" }, { value: "15m", label: "15m" }, { value: "1h", label: "1h" }] },
+  { id: "max", label: "After at most", options: [{ value: "1h", label: "1h" }, { value: "8h", label: "8h" }, { value: "never", label: "Never" }] },
+  { id: "sleep", label: "On sleep", options: [{ value: "on", label: "On" }, { value: "off", label: "Off" }] }
 ];
 
 export const FOOTER = [
   { title: "Product", links: [
     { label: "Desktop app", href: "#desktop" },
-    { label: "APM for Chrome", href: "#browser" },
+    { label: "Browser extension", href: "#browser" },
     { label: "pm for the terminal", href: "#cli" },
     { label: "AI agents", href: "#agents" },
     { label: "Download", href: "#download" }

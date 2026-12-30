@@ -1,0 +1,70 @@
+/* The download section: three choices joined to one panel. The checked radio buttons decide what the panel shows. */
+.get{min-width:0;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface);overflow:hidden;overflow:clip}
+.get fieldset{min-width:0;margin:0;padding:0;border:0}
+.get-what legend{padding:var(--space-5) var(--space-6) var(--space-4);color:var(--text);font-size:15px;line-height:20px;font-weight:550;letter-spacing:-0.01em}
+
+.get-choices{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));box-shadow:inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border)}
+.get-choice{position:relative;display:grid;grid-template-columns:18px minmax(0, 1fr);gap:2px 10px;align-items:center;padding:var(--space-4) var(--space-5);color:var(--text-secondary);cursor:pointer;scroll-margin-top:200px;transition:color var(--dur-fast) ease,background-color var(--dur-fast) ease}
+.get-choice:first-child{padding-left:var(--space-6)}
+.get-choice + .get-choice{box-shadow:inset 1px 0 0 var(--border)}
+.get-choice-title{font-size:14px;line-height:20px;font-weight:550}
+.get-choice-body{grid-column:2;color:var(--text-tertiary);font-size:13px;line-height:18px}
+.get-choice:hover{color:var(--text)}
+.get-choice:has(:checked){background:var(--fill);color:var(--text)}
+.get-choice:has(:checked)::after{content:"";position:absolute;inset:auto 0 0;border-bottom:2px solid var(--text)}
+.get label:has(:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+
+.get-body{padding:var(--space-6)}
+.get-switch .apm-seg{margin-bottom:var(--space-6)}
+.get-switch .apm-seg-opt{position:relative;height:32px;padding:0 14px}
+.get-switch .apm-seg-opt:has(:checked){background:light-dark(var(--surface), var(--fill-active));box-shadow:var(--shadow-xs), inset 0 0 0 1px var(--border-strong);color:var(--text)}
+
+.get-btn{text-decoration:none}
+.get-fits{margin:var(--space-3) 0 0;color:var(--text-tertiary);font-size:13px;line-height:20px}
+.get-steps{display:grid;gap:var(--space-2);margin:var(--space-6) 0 0;padding-left:16px;color:var(--text-secondary);font-size:14px;line-height:22px}
+.get-steps li::marker{color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+
+.get-other{display:grid;gap:var(--space-3);margin:var(--space-6) 0 0}
+.get-other > div{display:grid;grid-template-columns:104px minmax(0, 1fr);align-items:center;min-height:32px}
+.get-other dt{color:var(--text-secondary);font-size:13px;line-height:20px}
+.get-other dd{display:flex;flex-wrap:wrap;gap:4px 16px;min-width:0;margin:0;font-size:13px;line-height:20px}
+.get-help{margin:var(--space-6) 0 0;padding-top:var(--space-5);box-shadow:inset 0 1px 0 var(--border);color:var(--text-secondary);font-size:13px;line-height:20px;text-wrap:pretty}
+.get-version{margin:0;color:var(--text-tertiary);font-size:13px;line-height:20px}
+
+.get-cmd{display:flex;align-items:center;box-sizing:border-box;width:100%;height:32px;padding-left:12px;border-radius:var(--radius-md);background:var(--bg-subtle);box-shadow:inset 0 0 0 1px var(--border)}
+.get-cmd code{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;color:var(--text);font-family:var(--font-mono);font-size:12.5px;line-height:20px;white-space:nowrap}
+.get-copy{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--radius-md);background:none;color:var(--text-tertiary);cursor:pointer}
+.get-copy:hover{color:var(--text)}
+.get-cmd.is-main{height:48px;padding:0 6px 0 16px;border-radius:var(--radius-lg)}
+.get-cmd.is-main code{font-size:14px}
+.get-cmd.is-main .apm-btn{--h:36px;flex:none;min-width:92px}
+
+.get:not(:has([name="what"][value="desktop"]:checked)) [data-what="desktop"],
+.get:not(:has([name="what"][value="pm"]:checked)) [data-what="pm"],
+.get:not(:has([name="what"][value="extension"]:checked)) :is([data-what="extension"], [data-switch="browser"]),
+.get:has([name="what"][value="extension"]:checked) [data-switch="system"],
+.get:not(:has([name="system"][value="macos"]:checked)) [data-on="macos"],
+.get:not(:has([name="system"][value="windows"]:checked)) [data-on="windows"],
+.get:not(:has([name="system"][value="linux"]:checked)) [data-on="linux"],
+.get:not(:has([name="browser"][value="firefox"]:checked)) [data-on="firefox"],
+.get:not(:has([name="browser"][value="chromium"]:checked)) [data-on="chromium"]{display:none}
+
+@media (max-width:680px){
+  .get-choices{grid-template-columns:minmax(0, 1fr)}
+  .get-choice,.get-choice:first-child{padding:var(--space-3) var(--space-4)}
+  .get-choice + .get-choice{box-shadow:inset 0 1px 0 var(--border)}
+  .get-choice:has(:checked)::after{inset:0 auto 0 0;border-bottom:0;border-left:2px solid var(--text)}
+  .get-what legend{padding:var(--space-4)}
+  .get-body{padding:var(--space-4)}
+  .get-switch .apm-seg{display:flex}
+  .get-switch .apm-seg-opt{height:40px}
+  .get-btn{display:flex;width:100%}
+  .get-other > div{grid-template-columns:minmax(0, 1fr);gap:6px}
+  .get-other dd{gap:12px 16px}
+  .get-cmd{height:auto;min-height:40px}
+  .get-cmd code{padding-block:8px;white-space:normal}
+  .get-copy{align-self:stretch;width:40px;height:auto}
+  .get-cmd.is-main{flex-direction:column;align-items:stretch;height:auto;padding:8px}
+  .get-cmd.is-main code{padding:6px 8px 12px}
+  .get-cmd.is-main .apm-btn{--h:40px}
+}

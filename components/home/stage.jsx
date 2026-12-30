@@ -123,7 +123,7 @@ function Terminal({ lines }) {
 function FieldMenu({ menu, setMenu, active, setActive, fill, setFill }) {
   const choose = () => { setMenu(false); setFill(DEMO_USER); };
   return (
-    <div className="win fm" role="group" aria-label="APM for Chrome on github.com">
+    <div className="win fm" role="group" aria-label="Browser extension on github.com">
       <div className="fm-bar">
         <Lights />
         <div className="fm-url mono-small"><A.Icon name="lock" size={12} /><span>github.com/login</span></div>
@@ -171,10 +171,6 @@ function Ghost({ g }) {
       <svg key={"p" + g.down} className={cx("ghost-ptr", g.down > 0 && "is-click")} width="22" height="26" viewBox="0 0 22 26"><path d="M3 2v18.6l4.9-4.4 3.2 7.4 3.3-1.4-3.2-7.3 6.7-.3z" /></svg>
     </div>
   );
-}
-
-function Tag({ label, on }) {
-  return <span className={cx("wtag", on && "is-on")} aria-hidden="true"><i />{label}</span>;
 }
 
 export function Stage() {
@@ -344,7 +340,6 @@ export function Stage() {
   };
 
   const item = ITEMS.find((i) => i.id === sel);
-  const win = step >= 0 && step < CHAPTERS.length && demo === "run" ? CHAPTERS[step].win : null;
   return (
     <div ref={stageRef} className="stage" id="product" data-spy="product" onPointerMove={spotGrid}>
       <div className="frame stage-in">
@@ -352,7 +347,6 @@ export function Stage() {
         <div ref={gridRef} className="stage-grid" aria-hidden="true" />
         <div ref={canvasRef} className="stage-canvas" onPointerDownCapture={takeOver} onKeyDownCapture={takeOver}>
           <div className="stage-app">
-            <Tag label="Desktop app" on={win === "app"} />
             <div className={cx("win app", locked && "is-locked")} role="group" aria-label="APM desktop app, example vault">
               {locked ? (
                 <Locked pw={pw} setPw={setPw} busy={busy} fly={fly} error={error} shake={shake} onSubmit={unlock} />
@@ -370,11 +364,9 @@ export function Stage() {
             </div>
           </div>
           <div className="term-wrap">
-            <Tag label="pm" on={win === "term"} />
             <Terminal lines={lines} />
           </div>
           <div className="fm-wrap">
-            <Tag label="APM for Chrome" on={win === "browser"} />
             <FieldMenu menu={menu} setMenu={setMenu} active={active} setActive={setActive} fill={fill} setFill={setFill} />
           </div>
           <Ghost g={ghost} />

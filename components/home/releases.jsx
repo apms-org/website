@@ -95,6 +95,7 @@ function Release({ r, product, latest, i }) {
         </div>
         <footer className="rl-card-foot">
           <A.Button size="sm" iconRight="arrow-up-right" href={"https://github.com/" + repo + "/releases/tag/" + (r.tag || "v" + r.version)} target="_blank" rel="noreferrer">View on GitHub</A.Button>
+          {r.firefox && <A.Button size="sm" iconRight="arrow-up-right" href={r.firefox} target="_blank" rel="noreferrer">Add to Firefox</A.Button>}
           <A.IconButton icon={copied ? "check" : "link-2"} tone={copied ? "success" : undefined} label={copied ? "Link copied" : "Copy link to this release"} onClick={copy} />
         </footer>
       </article>
@@ -191,7 +192,7 @@ export default function ReleasesPage() {
             <HeroGrid />
             <div className="hero-in rl-hero-in">
               <h1 className="hero-title rl-hero-title hx" style={{ "--i": 0 }}>Releases</h1>
-              <p className="hero-lede hx" style={{ "--i": 1 }}>Every change to the desktop app, pm and the Chrome Extension, release by release.</p>
+              <p className="hero-lede hx" style={{ "--i": 1 }}>Every change to the desktop app, pm and the browser extension, release by release.</p>
               <div className="rl-pick hx" style={{ "--i": 2 }}>
                 <ProductPicker value={product} onChange={pick} />
               </div>

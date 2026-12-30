@@ -9,18 +9,18 @@ APM is one vault with four ways in. You can use any mix of them: they all open t
 
 ## At a glance
 
-| | Desktop app | `pm` | APM for Chrome | AI tools (MCP) |
+| | Desktop app | `pm` | Browser extension | AI tools (MCP) |
 |--|-------------|------|----------------|----------------|
 | Best for | Browsing and editing everything, Watchtower, settings | Scripts, servers, keyboard-driven work | Filling and saving logins, codes and passkeys on websites | Letting an assistant read or change chosen secrets |
 | Needs | Nothing else | Nothing else | The app or `pm` on the same computer | `pm`, an unlocked vault, and the desktop app to approve changes |
 | Unlock with | Master password, or Touch ID on a Mac | `pm unlock` with your master password, or Touch ID on a Mac | The popup, which unlocks the app or `pm` | Your `pm` session; the tool has its own token |
-| Runs on | macOS, Windows, Linux | macOS, Windows, Linux | Chrome, Edge, Brave, Arc, Vivaldi, Chromium | Claude Desktop, Cursor, VS Code, Cline and other MCP clients |
+| Runs on | macOS, Windows, Linux | macOS, Windows, Linux | Chrome, Edge, Brave, Arc, Vivaldi, Chromium, Firefox | Claude Desktop, Cursor, VS Code, Cline and other MCP clients |
 
 ## What each surface can do
 
 The app and `pm` can do almost everything. The extension is built for websites, and AI tools get only the MCP tools you allow.
 
-| Task | Desktop app | `pm` | APM for Chrome |
+| Task | Desktop app | `pm` | Browser extension |
 |------|-------------|------|----------------|
 | Create a vault | **Create a new vault** | `pm setup` | No. It asks you to create one in the app |
 | Unlock | Master password, or Touch ID on a Mac | `pm unlock`, or Touch ID on a Mac after `pm auth touchid setup` | Through the app or `pm`, with your master password or their Touch ID |
@@ -39,15 +39,15 @@ The app and `pm` can do almost everything. The extension is built for websites, 
 
 ### The app and the browser
 
-The setup most people want. Install the [desktop app](/docs/desktop/install), create a vault, then [install APM for Chrome](/docs/extension/install) and pair it with the app. The extension works whenever the app is open. On a Mac, let the app install `pm` too, so the terminal is one command away.
+The setup most people want. Install the [desktop app](/docs/desktop/install), create a vault, then [install the browser extension](/docs/extension/install) and pair it with the app. The extension works whenever the app is open. On a Mac, let the app install `pm` too, so the terminal is one command away.
 
 ### Everything, including the terminal and the browser without the app
 
-Add `pm` and run `pm extension link` once. When the app is closed, the browser starts `pm` on its own, so filling keeps working without the app or a terminal open. See [Use the extension without the app](/docs/extension/pairing#use-the-extension-without-the-app).
+Add `pm` and run `pm extension link` once. When the app is closed, a Chromium browser starts `pm` on its own, so filling keeps working without the app or a terminal open. See [Use the extension without the app](/docs/extension/pairing#use-the-extension-without-the-app).
 
 ### The terminal only
 
-Use [`pm`](/docs/cli/installation) by itself: `pm setup` creates the vault, `pm unlock` opens it for your shell, and `pm get`, `pm add` and `pm totp` cover daily use. For the browser, either run `pm extension serve` in a terminal or link `pm` with `pm extension link`.
+Use [`pm`](/docs/cli/installation) by itself: `pm setup` creates the vault, `pm unlock` opens it for your shell, and `pm get`, `pm add` and `pm totp` cover daily use. For the browser, either run `pm extension serve` in a terminal or, in a Chromium browser, link `pm` with `pm extension link`.
 
 ### Scripts, CI and servers
 
@@ -65,5 +65,5 @@ Create a token per tool with `pm mcp token` and pick the MCP tools it may call. 
 - **One version.** The app and `pm` ship together with the same version number. Keep them matched; on a Mac, installing `pm` from the app does that for you.
 
 <Callout type="tip">
-Not sure? Start with the desktop app and APM for Chrome. You can add `pm` and AI tools later without moving anything: they open the vault you already have.
+Not sure? Start with the desktop app and the browser extension. You can add `pm` and AI tools later without moving anything: they open the vault you already have.
 </Callout>

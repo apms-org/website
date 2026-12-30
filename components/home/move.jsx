@@ -80,7 +80,7 @@ export function Move() {
     <section className="sec move" id="move" data-spy="move" aria-labelledby="move-title">
       <div className="frame sec-in">
         <Ticks />
-        <Heading index="06" label="Import, export and backup" id="move-title" title="Move in from anywhere. Leave whenever you like.">
+        <Heading id="move-title" title="Move in from anywhere. Leave whenever you like.">
           Bring logins, codes and passkeys from another manager, check every item side by side, then import it all as one commit. Export to open formats at any time.
         </Heading>
         <div className="mv">

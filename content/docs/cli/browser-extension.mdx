@@ -12,9 +12,9 @@ The APM browser extension never opens your vault file. It asks APM for what it n
 |---|---|---|
 | The desktop app | While the app is open | Nothing; see [Pairing](/docs/extension/pairing) |
 | `pm extension serve` | While that command runs in a terminal | [Serve the bridge](#serve-the-bridge) |
-| `pm`, started by the browser | Whenever the app is closed | [Link pm to your browsers](#link-pm-to-your-browsers), once |
+| `pm`, started by the browser | Whenever the app is closed. Chromium browsers only | [Link pm to your browsers](#link-pm-to-your-browsers), once |
 
-If you use `pm` without the desktop app, linking is the easiest choice: you do it once and the browser starts `pm` on its own. `pm extension serve` suits a session where you want to watch requests in a terminal.
+If you use `pm` without the desktop app, linking is the easiest choice in a Chromium browser: you do it once and the browser starts `pm` on its own. Firefox can't be linked, so there you run `pm extension serve`. `pm extension serve` suits a session where you want to watch requests in a terminal.
 
 ## Link pm to your browsers
 

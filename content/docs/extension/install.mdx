@@ -1,21 +1,39 @@
 ---
 title: Install the extension
-description: Download APM for Chrome and load it into Chrome, Edge, Brave, Arc, Vivaldi or Chromium.
+description: Add APM to Firefox, or load it into Chrome, Edge, Brave, Arc, Vivaldi or Chromium.
 order: 1
 sidebarTitle: Install
 group: Set up
 ---
 
-APM for Chrome is not listed on the Chrome Web Store. You download it from GitHub and load it as an unpacked extension. It takes a minute and works the same in every Chromium browser.
+Firefox installs APM from Mozilla's add-ons site. The extension is not listed on the Chrome Web Store, so in Chrome and other Chromium browsers you download it from GitHub and load it yourself, which takes a minute.
 
 ## Before you start
 
 You need:
 
-- A Chromium browser, version 116 or later: Chrome, Edge, Brave, Arc, Vivaldi or Chromium.
+- Firefox 128 or later, or a Chromium browser, version 116 or later: Chrome, Edge, Brave, Arc, Vivaldi or Chromium.
 - APM 12 on the same computer: the [desktop app](/docs/desktop/install), or [`pm`](/docs/cli/installation). The extension does nothing on its own.
 
-## Download and load it
+## Firefox
+
+<Steps>
+
+### Add it to Firefox
+
+Open [APM Password Manager on Mozilla's add-ons site](https://addons.mozilla.org/en-US/firefox/addon/apm-password-manager/), choose **Add to Firefox** and confirm. Firefox keeps it up to date.
+
+### Keep APM running
+
+Open the desktop app, or run `pm extension serve` in a terminal. Firefox reaches APM only while one of them is running: `pm extension link`, which lets a browser start `pm` by itself, works with Chromium browsers only.
+
+### Pair it
+
+Click the APM icon in the toolbar and confirm the 6-character code in the app or the terminal. See [Pairing](/docs/extension/pairing).
+
+</Steps>
+
+## Chrome, Edge, Brave and other Chromium browsers
 
 <Steps>
 
@@ -43,9 +61,9 @@ On first install the extension opens its settings page with a **Welcome to APM f
 The extension pins its ID `ioooalainhfihaebgpbmngoaojmfdlac` through the manifest `key`, so every unpacked copy on every computer has the same ID. `pm extension link` registers that ID with the browser, so you do not have to look it up.
 </Callout>
 
-## What the folder contains
+## What the Chromium folder contains
 
-It holds everything the browser loads. The extension loads no code, styles or fonts from the network.
+The folder you unzipped holds everything the browser loads. The extension loads no code, styles or fonts from the network.
 
 | File | What it is |
 |------|------------|
@@ -61,7 +79,7 @@ See [Privacy and permissions](/docs/extension/privacy-and-permissions#permission
 
 ## Update it
 
-Download the new zip from the [latest release](https://github.com/apms-org/extension/releases/latest), replace the files in the folder you loaded, then reload the extension.
+Firefox updates the extension by itself. In a Chromium browser, download the new zip from the [latest release](https://github.com/apms-org/extension/releases/latest), replace the files in the folder you loaded, then reload the extension.
 
 On the extensions page, choose the reload button on the **APM** card. Then reload any tabs you want to fill in: the browser only adds the extension's scripts to pages that load after it.
 
@@ -116,7 +134,7 @@ node scripts/build.mjs --port=41533 --out=/tmp/apm-ext
 ## Remove it
 
 1. Remove **APM** from the browser's extensions page. The browser deletes the extension's storage with it, including its copy of the pairing token.
-2. If you linked `pm` for use without the app, run `pm extension unlink` to remove the native messaging registration.
+2. If you linked `pm` with a Chromium browser for use without the app, run `pm extension unlink` to remove the native messaging registration.
 3. Optional: run `pm extension rotate`, or choose **Rotate** under **Manual pairing** in the desktop app's **Settings**, **Browser extension**. Every paired browser shares one pairing token, so rotating it disconnects all of them until they pair again.
 
 Removing the extension does not touch your vault.

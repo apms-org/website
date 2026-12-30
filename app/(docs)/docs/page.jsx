@@ -3,13 +3,11 @@ import { ArrowRight } from "lucide-react";
 import { getCommands, getDocs, getPage } from "../../../lib/docs.js";
 import GridHero from "../../../components/docs/GridHero.jsx";
 
-export const metadata = { title: { absolute: "APM Docs" } };
-
 const BLURB = {
   "getting-started": "What APM is, how to install it, and your first vault in a few minutes.",
   desktop: "The app for macOS, Windows and Linux, screen by screen.",
   cli: "pm, the whole vault in your shell. Guides and every command with its flags.",
-  extension: "APM for Chrome. Pair it, then fill logins, codes and passkeys on any site.",
+  extension: "For Chrome, Firefox and more. Pair it, then fill logins, codes and passkeys on any site.",
   agents: "The MCP server. Give your AI tools scoped, revocable access to the vault.",
   security: "How the vault is encrypted, where keys live, and how recovery works.",
   reference: "Environment variables, file locations, policies, FAQ and glossary."

@@ -1,6 +1,6 @@
 import React from "react";
-import { A, useState, useEffect, useRef, cx, REDUCED, detectOS } from "./lib.jsx";
-import { LINKS, OS_LABEL } from "./seed.js";
+import { A, useState, useEffect, useRef, cx, REDUCED } from "./lib.jsx";
+import { LINKS } from "./seed.js";
 import { Stage } from "./stage.jsx";
 
 const LIT = [[1, 1], [10, 0], [3, 3], [8, 2], [11, 3], [5, 0], [0, 4], [6, 4]];
@@ -60,8 +60,6 @@ function Words({ text, from = 0 }) {
 }
 
 export function Hero() {
-  const [os, setOs] = useState("macos");
-  useEffect(() => setOs(detectOS()), []);
   const glow = (e) => {
     const el = e.currentTarget.querySelector(".hg");
     if (!el) return;
@@ -79,10 +77,10 @@ export function Hero() {
             <span className="hero-line"><Words text="password manager" from={3} /></span>
           </h1>
           <p className="hero-lede hx" style={{ "--i": 6 }}>
-            Every password, passkey, one-time code and API key in one encrypted file on your computer. Open it from the desktop app, the terminal, Chrome or your AI tools. There's no account to create.
+            Every password, passkey, one-time code and API key in one encrypted file on your computer. Open it from the desktop app, the terminal, your browser or your AI tools. There's no account to create.
           </p>
           <div className="hero-ctas hx" style={{ "--i": 7 }}>
-            <A.Button variant="primary" size="lg" icon="download" href="#download" className="cta-main">Download for {OS_LABEL[os]}</A.Button>
+            <A.Button variant="primary" size="lg" icon="download" href="#download" className="cta-main">Download APM</A.Button>
             <A.Button variant="secondary" size="lg" icon="star" href={LINKS.repo} target="_blank" rel="noreferrer" className="cta-alt">Star on GitHub</A.Button>
           </div>
           <p className="hero-meta hx" style={{ "--i": 8 }}>

@@ -1,11 +1,11 @@
 ---
 title: Browser extension
-description: How the desktop app serves the APM for Chrome extension, how to approve a browser, and how to keep the extension working while the app is closed.
+description: How the desktop app serves the browser extension, how to approve a browser, and how to keep the extension working while the app is closed.
 order: 15
 group: Connections
 ---
 
-APM for Chrome fills logins, one-time codes and passkeys from your vault. It never opens `vault.dat` and never holds your master password. Instead it asks the desktop app over a loopback bridge, and the app does the decrypting. When the app is closed, the extension can ask `pm` directly instead.
+The APM browser extension fills logins, one-time codes and passkeys from your vault. It never opens `vault.dat` and never holds your master password. Instead it asks the desktop app over a loopback bridge, and the app does the decrypting. When the app is closed, the extension can ask `pm` directly instead.
 
 Open **Settings → Browser extension** to see the bridge and manage connected browsers. The page sums it up as: "APM for Chrome fills logins, one-time codes and passkeys from this vault. It talks to this app over a loopback bridge, or to pm when the app is closed, and cannot decrypt anything on its own."
 
@@ -44,7 +44,7 @@ There is no token to copy. The extension asks, and you confirm a code.
 
 ### Install the extension
 
-Install **APM for Chrome** in Chrome, Edge, Arc or Brave. See [Install the extension](/docs/extension/install).
+Install the extension in Chrome, Edge, Brave, Arc, Vivaldi, Chromium or Firefox. See [Install the extension](/docs/extension/install).
 
 ### Choose Connect in the extension
 
@@ -72,7 +72,7 @@ Each answer is written to the audit log as `BRIDGE_PAIRED` or `BRIDGE_PAIR_DENIE
 
 ## Use it without the app
 
-Link the browser to `pm` once and the extension keeps working while APM is closed.
+Link the browser to `pm` once and the extension keeps working while APM is closed. This works with Chromium browsers. In Firefox, keep the app open or run `pm extension serve`.
 
 1. In a terminal, run `pm extension link`. It registers `pm` with the Chromium-based browsers it finds on this computer. The card says "Chrome, Edge, Arc and Brave on this Mac"; in fact `pm` can link Chrome, Chrome Beta, Chrome Canary, Chromium, Edge, Brave, Vivaldi and Arc on macOS, and fewer on Windows and Linux. See [Platform notes](/docs/extension/troubleshooting#platform-notes).
 2. If the extension is not connected yet, it shows a code and `pm` asks you to confirm it. You do this once.
@@ -118,14 +118,14 @@ Click the item name in a row to open that item in the vault. See [Passkeys](/doc
 
 ## Install from the app
 
-The **Install the extension** card ("Chrome, Edge, Arc and Brave. Build it from the APM repository, then load it unpacked.") lists the steps:
+The **Install the extension** card ("Chrome, Edge, Arc and Brave. Build it from the APM repository, then load it unpacked.") lists the steps for a Chromium browser. In Firefox, [add it from Mozilla's add-ons site](https://addons.mozilla.org/en-US/firefox/addon/apm-password-manager/) instead.
 
 1. Download `apm-extension-<version>.zip` from the [latest release](https://github.com/apms-org/extension/releases/latest) and unzip it into a folder you will keep. The browser loads the extension from that folder every time it starts.
 2. Open `chrome://extensions` (or your browser's own extensions page, such as `edge://extensions`) and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the folder you unzipped.
-4. Pin **APM for Chrome** to the toolbar, then connect it.
+4. Pin **APM** to the toolbar, then connect it.
 
-The extension lives in its own repository and works in other Chromium browsers too. See [Install the extension](/docs/extension/install) for where to get it and what it needs.
+The extension lives in its own repository and works in other Chromium browsers and Firefox too. See [Install the extension](/docs/extension/install) for where to get it and what it needs.
 
 ## In the terminal
 

@@ -16,7 +16,7 @@
   --web-term-ok:#3ecf8e;
   --web-term-warn:#f2b441;
   --web-term-bad:#ff6b78;
-  --web-term-accent:#7fa6ff;
+  --web-term-accent:var(--web-term-dim);
   --web-rail:var(--border);
   --web-grid-line:color-mix(in srgb, var(--border) 80%, transparent);
   --web-grid-hot:var(--border-hover);
@@ -56,10 +56,12 @@ a{color:inherit}
 ::selection{background:color-mix(in srgb, var(--accent) 24%, transparent)}
 *:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .web-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.link{color:var(--accent);text-decoration:none;background:linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;transition:background-size var(--dur-base) var(--ease-out)}
-.link:hover{background-size:100% 1px}
+.link{color:var(--text);text-decoration:underline;text-decoration-color:var(--text-tertiary);text-underline-offset:3px;transition:text-decoration-color var(--dur-fast) ease}
+.link:hover{text-decoration-color:currentColor}
 
 .page{position:relative;isolation:isolate;overflow-x:clip}
+/* The server-rendered stand-in for the homepage (app/(home)/Home.jsx) waits before it shows, even with reduced motion. */
+.early{animation:web-early 0s 2s both !important}
 /* The rails start under the full-width nav bar and fade in, so they never run through its links and buttons. */
 .page::before,.page::after{content:"";position:absolute;top:calc(var(--web-nav) + env(safe-area-inset-top, 0px));bottom:0;z-index:-1;width:1px;background:var(--web-rail);pointer-events:none;-webkit-mask-image:linear-gradient(transparent, #000 32px);mask-image:linear-gradient(transparent, #000 32px)}
 .page::before{left:calc(50% - min(var(--web-frame) / 2, 50% - var(--web-gutter)))}
@@ -77,14 +79,11 @@ a{color:inherit}
 .sec-in{padding-bottom:var(--web-sec-pad)}
 .sec-note{margin:var(--space-6) 0 0;padding-inline:var(--web-inset);color:var(--text-tertiary);text-align:center}
 
-.sh{display:flex;flex-direction:column;gap:var(--space-5);padding-block:var(--web-sec-pad) clamp(40px, 5vw, 64px);padding-inline:var(--web-inset)}
-.sh-label{display:flex;align-items:center;gap:var(--space-3);font-family:var(--font-mono);font-size:12px;line-height:16px;letter-spacing:0.02em;color:var(--text-tertiary)}
-.sh-index{color:var(--accent);font-variant-numeric:tabular-nums}
-.sh-rule{width:24px;height:1px;background:var(--border-strong)}
+.sh{padding-block:var(--web-sec-pad) clamp(40px, 5vw, 64px);padding-inline:var(--web-inset)}
 .sh-grid{display:grid;grid-template-columns:minmax(0, 7fr) minmax(0, 5fr);gap:var(--space-12);align-items:end}
 .sh-title{margin:0;max-width:17ch;font-size:var(--web-h2);line-height:1.04;font-weight:600;letter-spacing:-0.04em;text-wrap:balance;color:var(--text)}
 .sh-body{margin:0;max-width:46ch;color:var(--text-secondary);font-size:16px;line-height:26px;letter-spacing:-0.006em;text-wrap:pretty}
-.sh.is-center{align-items:center;text-align:center}
+.sh.is-center{text-align:center}
 .sh.is-center .sh-grid{grid-template-columns:minmax(0, 1fr);justify-items:center;gap:var(--space-5)}
 
 .copy{display:inline-flex;align-items:center;gap:6px;height:var(--control-sm);padding:0 10px;border:0;border-radius:var(--radius-sm);background:var(--surface);box-shadow:var(--shadow-xs), inset 0 0 0 1px var(--border);color:var(--text-secondary);font-family:var(--font-sans);font-size:12px;font-weight:500;cursor:pointer;transition:color var(--dur-fast) ease,transform var(--dur-fast) ease}
@@ -146,13 +145,14 @@ a{color:inherit}
 
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
-    .sh-label,.sh-title,.sh-body,.cell > :not(.cell-glow),.vx-scene,.vx-row,.kd-cell > *,.guard > :not(.cell-glow),.ag-card > :not(.cell-glow):not(.ag-wire),.ag-scope,.ag-code,.cx-group,.cx-side > *,.mv-cell > :not(.cell-glow),.repo > :not(.cell-glow),.stat > *,.faq-q,.types-head,.types-row,.sx-frame,.sx-inline{animation:web-rv linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+    .sh-title,.sh-body,.cell > :not(.cell-glow),.vx-scene,.vx-row,.kd-cell > *,.guard > :not(.cell-glow),.ag-card > :not(.cell-glow):not(.ag-wire),.ag-scope,.ag-code,.cx-group,.cx-side > *,.mv-cell > :not(.cell-glow),.repo > :not(.cell-glow),.stat > *,.faq-q,.types-head,.types-row,.sx-frame,.sx-inline{animation:web-rv linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
     .sh-title{animation-range:entry 0% entry 80%}
     .sh-body{animation-range:entry 10% entry 90%}
   }
 }
 
 @keyframes web-rv{from{opacity:0.2;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes web-early{from{visibility:hidden}to{visibility:visible}}
 @keyframes web-blink{0%,55%{opacity:1}56%,100%{opacity:0}}
 @keyframes web-pop{40%{transform:scale(1.3)}}
 @keyframes web-beam{to{--web-beam:360deg}}
@@ -167,7 +167,6 @@ a{color:inherit}
 }
 @media (max-width:680px){
   :root{--web-sec-pad:64px;--web-inset:14px}
-  .sh{gap:var(--space-4)}
   .sh-body{font-size:15px;line-height:24px}
 }
 @media (prefers-reduced-motion:reduce){

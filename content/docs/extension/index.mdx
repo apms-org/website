@@ -1,11 +1,11 @@
 ---
-title: APM for Chrome
-description: Fill logins, one-time codes and passkeys from your APM vault in any Chromium browser.
+title: Browser extension
+description: Fill logins, one-time codes and passkeys from your APM vault in Chrome, Firefox and other browsers.
 order: 0
 sidebarTitle: Overview
 ---
 
-APM for Chrome is the browser extension for APM. It fills logins and one-time codes, offers to save and update logins after you sign in, and creates and signs in with passkeys. It works in Chrome, Edge, Brave, Arc, Vivaldi and Chromium, version 116 or later.
+The APM browser extension fills logins and one-time codes, offers to save and update logins after you sign in, and creates and signs in with passkeys. It works in Chrome, Edge, Brave, Arc, Vivaldi and Chromium, version 116 or later, and in [Firefox](https://addons.mozilla.org/en-US/firefox/addon/apm-password-manager/) 128 or later.
 
 The extension never opens `vault.dat`. It never keeps your master password: when you unlock from the popup, it passes the password straight to APM. A passkey's private key never leaves APM. Everything it fills, it asks APM for, one request at a time.
 
@@ -16,9 +16,11 @@ The extension cannot decrypt anything by itself. It sends requests to a copy of 
 | Route | When it is used | Who answers |
 |-------|-----------------|-------------|
 | Loopback HTTP on `127.0.0.1:41417` | The APM desktop app is open, or `pm extension serve` is running in a terminal | The desktop app, or `pm extension serve` |
-| Chrome native messaging, host `com.aaravmaloo.apm.bridge` | The app is closed and you ran `pm extension link` once | `pm`, started by the browser on demand |
+| Chrome native messaging, host `com.aaravmaloo.apm.bridge` | The app is closed and you ran `pm extension link` once. Chromium browsers only | `pm`, started by the browser on demand |
 
 The extension always tries the loopback bridge first. If nothing answers there, and you have linked `pm`, it starts `pm` through native messaging and sends the same requests over that channel. While it talks to `pm`, it tries the app again at most every 5 seconds, and switches back to the app as soon as it answers.
+
+Firefox uses the loopback bridge only, because `pm extension link` registers `pm` with Chromium browsers. Keep the desktop app open, or `pm extension serve` running, while you use it there.
 
 Both routes require pairing. The first time the extension finds APM, it asks to connect and shows a 6-character code. You confirm the same code in the desktop app, or answer `y` in the terminal. After that the extension sends a pairing token with every request. See [Pairing](/docs/extension/pairing).
 
@@ -28,9 +30,8 @@ Lists of items carry names, usernames, websites, spaces and dates, never secret 
 
 ## What you need
 
-- A Chromium browser, version 116 or later: Chrome, Edge, Brave, Arc, Vivaldi or Chromium. There is no Firefox or Safari version.
+- Chrome, Edge, Brave, Arc, Vivaldi or Chromium, version 116 or later, or Firefox 128 or later. There is no Safari version.
 - APM 12 on the same computer: the [desktop app](/docs/desktop/install), or [`pm`](/docs/cli/installation). The extension does nothing on its own.
-- Node.js 20.19 or a later 20.x release, or Node.js 22.12 or newer, and `git`, to build it. See [Install](/docs/extension/install).
 
 ## What it does
 
@@ -58,7 +59,7 @@ The extension is a handful of small parts, each with one job:
 | Popup (`popup.html`) | The toolbar | Unlock, the vault, codes, the generator and passkeys |
 | Settings (`options.html`) | A browser tab | Every option. See [Settings](/docs/extension/options) |
 | Field menu (`inline.html`) and prompts (`prompt.html`) | Frames inside the page, in closed shadow roots | The menu under fields, the save and update prompts, the passkey sheets and notices |
-| Clipboard page (`offscreen.html`) | A hidden page | Copies to the clipboard, because a service worker cannot |
+| Clipboard page (`offscreen.html`) | A hidden page | Copies to the clipboard, because a service worker cannot. In Firefox the background does this itself |
 
 ### What happens when you fill a login
 
@@ -89,7 +90,7 @@ The extension has no lock of its own. When APM locks, the extension is locked. W
 ## In this section
 
 <Cards>
-  <Card title="Install" href="/docs/extension/install" icon="download">Build the extension and load it in your browser.</Card>
+  <Card title="Install" href="/docs/extension/install" icon="download">Add it to Firefox, Chrome or another browser.</Card>
   <Card title="Pairing" href="/docs/extension/pairing" icon="plug">Connect it to the desktop app or to pm.</Card>
   <Card title="Autofill" href="/docs/extension/autofill" icon="mouse-pointer-click">The field menu, matching rules and one-time codes.</Card>
   <Card title="Saving and updating" href="/docs/extension/saving-and-updating" icon="save">The prompts after you sign in.</Card>

@@ -1,5 +1,5 @@
 import { A, useState, useEffect, useRef, cx, REDUCED, sleep, Heading, Ticks, Lights, useLive, Colored, Copy } from "./lib.jsx";
-import { COMMANDS, LINKS } from "./seed.js";
+import { COMMANDS } from "./seed.js";
 
 const ALL = COMMANDS.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group })));
 
@@ -24,15 +24,8 @@ function Screen({ item, typed, lines }) {
 function GetPm() {
   return (
     <div className="cx-get">
-      <div className="cx-get-row">
-        <span className="cx-get-icon"><A.Icon name="laptop" size={16} /></span>
-        <span className="cx-get-text"><span className="small-medium">Package managers</span><span className="caption">Install pm with Homebrew, apt or the AUR, or link the copy inside the Mac app.</span></span>
-      </div>
-      <div className="cx-get-row">
-        <span className="cx-get-icon"><A.Icon name="package" size={16} /></span>
-        <span className="cx-get-text"><span className="small-medium">On its own</span><span className="caption">Builds for macOS, Windows and Linux, on Intel and ARM.</span></span>
-        <A.Button size="sm" iconRight="arrow-up-right" href={LINKS.releases} target="_blank" rel="noreferrer">GitHub Releases</A.Button>
-      </div>
+      <span className="cx-get-text"><span className="small-medium">Get pm</span><span className="caption">With Homebrew, apt or the AUR, or as a download for macOS, Windows and Linux.</span></span>
+      <A.Button size="sm" href="#download-pm">Install pm</A.Button>
     </div>
   );
 }
@@ -77,7 +70,7 @@ export function Cli() {
     <section className="sec cli" id="cli" data-spy="cli" aria-labelledby="cli-title">
       <div className="frame sec-in">
         <Ticks />
-        <Heading index="05" label="Command line" id="cli-title" title="pm is the engine. Your shell is the interface.">
+        <Heading id="cli-title" title="pm is the engine. Your shell is the interface.">
           Everything the app does, pm does too, because the app runs on it. Script it, pipe it, hand a build a scoped session or rewind the vault from a terminal.
         </Heading>
         <div ref={ref} className="cx">
