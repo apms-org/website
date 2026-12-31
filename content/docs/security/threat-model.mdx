@@ -24,13 +24,13 @@ A password manager is only as useful as your understanding of where it stops. Th
 |---|---|
 | Reading a copied vault | The body is encrypted with a random 256-bit data key, sealed under a key from Argon2id. Every guess costs a full Argon2id run with your [profile's](/docs/security/profiles) memory and time. |
 | Tampering with the vault | HMAC-SHA256 over the whole file is checked before decryption, and AEAD tags protect the key slot and body. A changed file is refused. See [Encryption](/docs/security/encryption#integrity). |
-| A breach at APM | There is no APM account, and no server holds your keys or your vault. |
-| A storage provider reading your vault | APM never uploads the vault. A copy you store with a provider yourself is the encrypted file. See [What leaves your computer](#what-leaves-your-computer). |
+| A breach at APM | Without an APM Sync account, no server holds your keys or your vault. With one, the server holds your items as encrypted records, and the key to them sealed under a key from your master password. It never receives your master password. See [If you turn on APM Sync](#if-you-turn-on-apm-sync). |
+| A storage provider reading your vault | APM never uploads `vault.dat`. A copy you store with a provider yourself is the encrypted file. APM Sync, if you turn it on, sends encrypted records instead. See [What leaves your computer](#what-leaves-your-computer). |
 | Other users on the computer | The vault, session files and APM's config folder are created readable by your user only. |
 | An unattended, unlocked computer | Auto-lock after 15 minutes idle, 1 hour at most, and on sleep, by default. See [Sessions and locking](/docs/security/sessions-and-locking). |
 | Guessing at your keyboard | Wrong passwords typed in `pm`, the app and the browser extension share one count. From the fourth in a row, each adds a longer wait before the next try, from 30 seconds up to an hour. You can also require recovery after a set number. The next unlock reports them, and Watchtower records them. See [Failed attempts](/docs/security/sessions-and-locking#failed-attempts). |
 | Web pages | The browser bridge answers only on `127.0.0.1`, only to browser-extension origins, and only with a token from a pairing you approved. See [Browser extension](/docs/extension). |
-| Agents overreaching | Each MCP client gets its own token limited to the tools you grant, and adds, edits and deletes wait as requests that only you can approve, in the desktop app's **Settings → AI access**. See [Scopes and approval](/docs/agents/scopes-and-approval). |
+| Agents overreaching | An AI assistant can't use the vault until you allow it. After that, each item it wants to add, edit or delete waits for you to approve it, unless you let that assistant skip approval. In **Settings → MCP** you can limit what it may use, make it ask before it reads secrets, or revoke it. See [MCP server](#mcp-server). |
 
 ## What APM does not protect against
 
@@ -48,6 +48,13 @@ Keep your computer free of software you don't trust. APM is not a defence agains
 ### A weak master password
 
 Anyone with a copy of the file can guess offline as fast as their hardware allows. The profile multiplies the cost of each guess. It does not make a short or reused password safe. `pm setup` and the desktop app require at least 8 characters with upper and lower case, a digit and one of the symbols `!@#$%^&*()-_=+`. `pm auth change`, `pm auth recover` and `pm auth quorum-recover` do not check these rules. That is a floor, not a recommendation. Use a long passphrase.
+
+### If you turn on APM Sync
+
+APM Sync is optional and off by default. Your items are encrypted on your device with XChaCha20-Poly1305 before they are sent, and the server never receives your master password or a key it can use to read them. Two things are still worth knowing:
+
+- **A weak master password is a risk there too.** Anyone who copied the server's data could guess your master password offline. Each guess costs one Argon2id run with 64 MiB of memory and 3 passes. That cost is fixed and doesn't follow your security profile.
+- **The server sees some details.** It knows your account email, your display name and photo if you set them, your devices' names and platforms, and the ID, size and times of each encrypted record. It doesn't see item names, item types or contents.
 
 ### Someone with your recovery key and your file
 
@@ -90,7 +97,6 @@ These are weaknesses in the current version. Each one is described where it matt
 | Touch ID | The keychain item is not tied to biometrics. Setting it up, or updating it after a password change, passes your master password to the `security` command on its command line, where other processes of yours can briefly see it. | Leave Touch ID off on machines where you run untrusted software. |
 | Wrong-password counter | Kept in `.apm_lock`, a plain file next to the vault, which the app and `pm` share. The waits and the opt-in recovery requirement both come from it. Anyone who can write to that folder can delete it, so it slows guessing at the keyboard only. Watchtower records a deleted or rolled-back file at the next unlock. | Rely on a strong master password and profile. |
 | Closed app window on macOS | Closing the window leaves APM running with the vault unlocked, and the browser extension keeps working. The idle limit, the maximum session and lock on sleep still apply, but each extension request counts as activity. | Keep an idle limit and maximum session set, lock before you close the window, or quit APM. See [Sessions and locking](/docs/security/sessions-and-locking#what-unlocked-means). |
-| Security alerts | Alerts you turn on with `pm auth alerts` and `pm auth level` are only written to an `email.log` file in the current folder. No email is sent. | Don't rely on alerts for notification. |
 | Clipboard | APM never clears the clipboard. A copied secret stays there until something replaces it. On Windows, `pm` passes it to PowerShell on its command line. | Copy something else after pasting a secret. |
 | Legacy profile | Runs Argon2id with almost no memory | Use Standard or higher. See [Security profiles](/docs/security/profiles). |
 | Old copies | lgit snapshots, backups and exports keep older encrypted copies under older passwords. `pm compromise` overwrites and deletes `vault.dat` only. | Run `pm lgit squash --keep 1` and delete old backups when you retire a password. |
@@ -99,29 +105,30 @@ These are weaknesses in the current version. Each one is described where it matt
 
 | Limitation | Effect |
 |---|---|
-| Secrets reach the model | Anything an agent reads goes into its context, and to the model provider if the model is hosted. `search_vault` returns full item contents, so a read-only token is not names-only. |
-| Some admin tools apply at once | `manage_profiles` and `manage_spaces` don't wait for your approval. `manage_profiles` can switch the vault to the legacy profile. |
-| Tokens are plain text | Tokens are stored unhashed in `mcp_auth.json` in your config folder and in your client's config file, and appear on the server's command line. |
-| Revocation waits for a restart | A token is checked when the server starts. Revoking or expiring it takes effect the next time the client starts the server. |
-| A bad token dumps all tokens | When the server is started with a token it doesn't recognize, it prints every saved token to its output, which your MCP client may log. |
-| No token means any token | `pm mcp serve` started without `--token` picks one of the saved tokens on its own and runs with that token's tools. |
-| Reads are not audited | `list_vault`, `search_vault`, `get_totp` and `decrypt_entry` leave no audit entry. |
-| Agents keep the session alive | Each MCP call counts as activity, so a busy agent holds the vault unlocked until the maximum session or sleep. |
-| The app's switch doesn't stop the server | Turning **MCP server** off in the app's **AI access** settings only disables **New token** and **Set up**. Its description says "the app stops showing approval requests", but `pm mcp serve` keeps answering with existing tokens, and requests still show. |
+| Secrets reach the model | Anything an assistant reads goes into its context, and to the model provider if the model is hosted. `search_vault` returns full item contents, so an assistant that can only search can still read secrets. |
+| Reads don't ask by default | Once you allow an assistant, it can search, read secrets and get 2FA codes without asking again while the vault is unlocked. Turn on **Ask before reading secrets** in **Settings → MCP**, or run `pm mcp settings --ask-before-secrets on`. |
+| Approval can be skipped | You can let an assistant make changes without asking, for an hour or always. While that is on, its changes apply with no prompt. |
+| Some admin tools apply at once | `manage_profiles` and `manage_spaces` don't wait for your approval. `manage_profiles` can switch the vault to the legacy profile. Newly allowed assistants don't get either tool by default. |
+| Old tokens are plain text | Assistants no longer need a token, but tokens still work. They are stored unhashed in `mcp_auth.json` in your config folder and in your client's config file, and appear on the server's command line. Set the assistant up again with `pm mcp add`, then revoke its token. |
+| Revoking a token waits for a restart | A token is checked when the server starts, so revoking or expiring it takes effect the next time the client starts the server. Revoking an assistant that connects without a token applies to its next request. |
+| Most reads are not audited | `list_vault`, `search_vault`, `get_totp` and `decrypt_entry` leave no audit entry of their own. With **Ask before reading secrets** on, each request you are asked about is logged. |
+| Agents keep the session alive | Each MCP call that opens the vault counts as activity, so a busy agent holds it unlocked until the maximum session or sleep. |
 
-Grant only the tools a client needs, set an expiry, and run `pm lock` to cut every agent off at once. See [Scopes and approval](/docs/agents/scopes-and-approval) and [Troubleshooting](/docs/agents/troubleshooting).
+Give each assistant only the tools it needs. Run `pm mcp pause` to refuse every assistant at once, and `pm mcp resume` to let them back in. See [Scopes and approval](/docs/agents/scopes-and-approval) and [Troubleshooting](/docs/agents/troubleshooting).
 
 ## What leaves your computer
 
 | Feature | What is sent | Where |
 |---|---|---|
-| Recovery email | Your email address and a 6-digit code, and a setup alert | APM's mail service, over SMTP |
+| Recovery and security emails | Your email address and which email to send, with details such as a 6-digit code, a count, the kind of change, where it was made, or the name of an assistant or browser. Never anything from your vault. | APM's server, over HTTPS |
+| APM Sync, off by default | Your items and Vault files, encrypted on your device, and the account details listed in [If you turn on APM Sync](#if-you-turn-on-apm-sync) | APM's server and its file storage |
+| Breach check, off by default | The first 5 characters of each password's SHA-1 hash | Have I Been Pwned |
 | Website icons (desktop app) | An HTTPS request to each login's website for its icon | Those websites. Turn it off in **Settings → Appearance → Show website icons**, or set `APM_ICONS_OFFLINE=1`. |
 | `pm update` | A request for the latest release | GitHub |
 
 These stay on your computer:
 
-- The vault itself. `vault.dat` is a single encrypted file stored locally, and APM never uploads it. To use it on another computer, copy the file or move it with `pm export` and `pm import`. See [Import and export](/docs/cli/import-export).
+- The vault itself. `vault.dat` is a single encrypted file stored locally, and APM never uploads it. To use your vault on another computer, turn on APM Sync, copy the file, or move it with `pm export` and `pm import`. See [Import and export](/docs/cli/import-export).
 - The browser extension talks to the app or `pm` over `127.0.0.1` only. See [Browser extension](/docs/extension).
 - The MCP server talks to its client over standard input and output. It opens no network port. See [AI agents](/docs/agents).
 - Recovery passkey checks run on a page served from `localhost`.
@@ -135,7 +142,7 @@ Neither `pm` nor the desktop app sends analytics or telemetry.
 - Keep the idle limit short, and lock with `pm lock` or the app when you step away.
 - Set up recovery, keep the recovery key offline and away from the vault file, and clean up after creating it.
 - Keep backups of `vault.dat` somewhere only you can reach, and use an encrypted `pm export` when you move the vault.
-- Give each MCP client its own token with the fewest tools and an expiry. Prefer approving writes in the desktop app.
+- Allow only the AI assistants you use, give each the fewest tools, and turn on **Ask before reading secrets**.
 - Keep `pm`, the desktop app and the extension up to date.
 
 Found something that isn't listed here? See [Report a vulnerability](/docs/security/reporting).

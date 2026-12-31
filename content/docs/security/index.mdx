@@ -5,7 +5,7 @@ order: 0
 sidebarTitle: Overview
 ---
 
-APM keeps every secret in one encrypted file, `vault.dat`. There is no APM account and no server that holds your keys. The desktop app, `pm`, the browser extension and the MCP server all go through the same Go engine, so they share one encryption scheme, one file format and one auto-lock policy.
+APM keeps every secret in one encrypted file, `vault.dat`. You don't need an account, and no server ever holds a key that can open it. The desktop app, `pm`, the browser extension and the MCP server all go through the same Go engine, so they share one encryption scheme, one file format and one auto-lock policy.
 
 This section describes what that engine does today, checked against its source. It also lists the places where the protection is weaker than you might assume. Read [Threat model](/docs/security/threat-model) before you rely on APM for anything high-stakes.
 
@@ -18,7 +18,7 @@ This section describes what that engine does today, checked against its source. 
 - **The cost is yours to tune.** A security profile sets how much memory and time each password guess costs. See [Security profiles](/docs/security/profiles).
 - **Unlocks expire.** By default the vault locks after 15 minutes idle, after 1 hour at most, and when the computer sleeps. See [Sessions and locking](/docs/security/sessions-and-locking).
 - **Recovery is opt-in.** Without a recovery method, a forgotten master password means a lost vault. See [Recovery](/docs/security/recovery).
-- **The vault stays on your device.** `vault.dat` is stored locally and APM never uploads it. To use it on another computer, you copy the file or move it with `pm export` and `pm import`. See [What leaves your computer](/docs/security/threat-model#what-leaves-your-computer).
+- **The vault stays on your device.** `vault.dat` is stored locally and APM never uploads it. To use your vault on another computer, copy the file, move it with `pm export` and `pm import`, or turn on APM Sync, which is optional and sends your items end-to-end encrypted. See [What leaves your computer](/docs/security/threat-model#what-leaves-your-computer).
 
 ## The layers of vault.dat
 

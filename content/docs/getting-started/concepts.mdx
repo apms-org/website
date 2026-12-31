@@ -12,7 +12,7 @@ A few ideas explain how every part of APM behaves. Each section here is short an
 
 Everything you keep in APM lives in one encrypted file, `vault.dat`. By default it is `~/.apm/vault.dat`. `pm` uses a `vault.dat` next to itself instead when there is one, and `APM_VAULT_PATH` points it anywhere else. The desktop app can open a vault anywhere and remembers the path.
 
-The file holds every item, field and passkey, earlier versions of items, and vault-wide settings such as the auto-lock policy. The whole-vault history (lgit) and the audit log are kept in APM's data folder on each computer, not in the file. There is no APM account: the file is the vault. Copy it, back it up or carry it to another computer.
+The file holds every item, field and passkey, earlier versions of items, and vault-wide settings such as the auto-lock policy. The whole-vault history (lgit) and the audit log are kept in APM's data folder on each computer, not in the file. You don't need an APM account: the file is the vault. Copy it, back it up or carry it to another computer.
 
 The desktop app, `pm`, the browser extension and AI tools all work on this same file. The app and `pm` share one engine and one version, so they always read and write the vault, history and audit log the same way.
 
