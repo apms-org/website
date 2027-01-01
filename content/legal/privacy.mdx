@@ -1,0 +1,162 @@
+---
+title: Privacy Policy
+description: What data APM stores on your device, what optional features send over the network, and how you control and delete your information.
+effective: January 1, 2027
+updated: January 1, 2027
+---
+
+<Callout type="note" title="The short version">
+APM is local-first. Your vault lives in one encrypted file on your computer, and APM sends no analytics, telemetry or advertising data. Network requests happen only for features you turn on or trigger yourself, such as optional end-to-end encrypted APM Sync, recovery emails, password breach checks, website icons or update checks.
+</Callout>
+
+## Scope
+
+This Privacy Policy explains how APM handles information across all APM software and services maintained by Aarav Maloo (`apms-org`):
+
+- **APM desktop app** (`aaravmaloo.apm`) for macOS, Windows and Linux
+- **`pm` command-line tool** (`aaravmaloo.pm`) and vault engine
+- **APM browser extension** for Chromium-based browsers and Firefox
+- **APM MCP server** for local AI assistants
+- **APM Sync** (optional end-to-end encrypted cloud sync)
+- **APM website and documentation** at `apmwebsite.vercel.app`
+
+APM is free and open-source software under GPL-3.0. You can inspect every line of code across the [apms-org repositories](https://github.com/apms-org).
+
+## Data stored on your device
+
+APM is a password and secrets manager. Storing personal and sensitive information on your device is the core purpose of the software, and APM only stores what you choose to enter, generate, import or configure.
+
+### Encrypted vault contents
+
+Your vault is stored locally on your computer (by default at `~/.apm/vault.dat`, with owner-only file permissions). Depending on which item types you choose to save, your vault may hold:
+
+- Account credentials (usernames, email addresses, passwords, websites and passkeys)
+- Two-factor authentication secrets (TOTP keys) and recovery codes
+- Developer and infrastructure secrets (API keys, tokens, SSH keys and hosts, cloud credentials, Kubernetes, Docker registry and CI/CD secrets, certificates)
+- Sensitive personal records you choose to keep in your vault (payment cards and financial accounts, government IDs, medical records, travel details, contacts, Wi-Fi networks, software licenses, legal contracts, secure notes, documents, photos, audio and video files)
+- Vault settings, spaces and recovery configuration
+
+All vault contents are encrypted locally on your device using a random 256-bit data key sealed with keys derived from your master password via Argon2id and authenticated encryption (AES-256-GCM with HMAC-SHA256 integrity verification). See [Encryption](/docs/security/encryption) and [Vault format](/docs/security/vault-format) for technical details.
+
+### Supporting local files
+
+To operate sessions, history, browser autofill and local integrations, APM stores supporting files in your user config, state and temporary directories (see [File locations](/docs/reference/file-locations)):
+
+- **Session state:** An encrypted session file and local `session.key` while unlocked, plus temporary `ephemeral_sessions.json` entries if you issue scoped CLI sessions.
+- **History and audit logs:** Signed local history commits (`lgit.jsonl`), encrypted vault snapshots (`lgit_snapshots/`) and a signed local audit log (`audit.json`) recording actions, timestamps, your local OS username and host name, and item names accessed by MCP clients. Audit logs never record secret values.
+- **Wrong-password counter:** `.apm_lock`, recording consecutive failed unlock attempts and their source (`cli`, `desktop` or `extension`).
+- **Integration credentials:** Browser bridge pairing token (`bridge_token`), native messaging manifests, MCP access tokens (`mcp_auth.json`) and short-lived pending MCP change previews (`mcp_transactions.json`).
+- **Preferences and caches:** Desktop app display settings (`config.json`) and cached website logos (`icons/`).
+- **macOS Keychain (opt-in):** If you enable Touch ID on macOS, your master password is stored in your local macOS login Keychain under the service `APM Vault`.
+
+### Browser extension storage
+
+The browser extension never reads `vault.dat`, never stores your master password and talks only to APM on your own computer (`http://127.0.0.1:41417` or local native messaging).
+
+- **Local extension storage** holds your pairing token, extension preferences, excluded sites, generator settings, last-selected space, a list of sites where APM created a passkey (so passkeys can be offered while locked) and a local website logo cache (up to ~1.5 MB).
+- **Session storage (in memory)** temporarily holds pending pairing requests, pending save/update login prompts and clipboard-clear timers, and is cleared when the browser closes.
+- **Page inspection:** Content scripts inspect login form fields on web pages locally to offer autofill, saving and passkey support. Nothing read from a web page is sent anywhere other than your local APM instance.
+
+For every permission and storage key, see [Browser extension privacy and permissions](/docs/extension/privacy-and-permissions).
+
+## Data transmitted off your device
+
+By default, APM works offline and does not require an account. Data leaves your computer only when you use one of the optional or user-initiated features below.
+
+| Feature | Default | What is sent | Destination |
+|---|---|---|---|
+| **APM Sync** | Off (opt-in) | End-to-end encrypted vault records and media chunks, plus account and device metadata | APM Sync server, Neon Auth and object storage |
+| **Recovery and security emails** | Off until configured | Your email address and structured alert details (such as a 6-digit code or event type); never vault secrets | APM server (`POST /v1/mail/send`) via SMTP |
+| **Watchtower breach check** | Off (opt-in) | First 5 characters of each password's SHA-1 hash only (k-anonymity) | Have I Been Pwned |
+| **Website icons** | On in desktop app (can be disabled) | Standard HTTPS request for a site's icon while unlocked | Each login's own website |
+| **Update check (`pm update`)** | Manual command | Request for latest release metadata and binary | GitHub Releases |
+
+### Optional APM Sync
+
+APM Sync is disabled by default and requires explicit opt-in and an account.
+
+- **End-to-end encryption:** Every vault item and media file is encrypted on your device with XChaCha20-Poly1305 before leaving your computer. Your master password is never sent to APM's server, and APM cannot decrypt your vault records or files.
+- **Account and device metadata:** To provide authentication, sync and device approval, APM Sync and its authentication provider (**Neon Auth**) store your account email address, optional display name and profile photo, registered device names and platforms, and for each encrypted record its ID, size, sequence number and timestamps. Item names, types and contents remain encrypted.
+- **Media storage:** Encrypted vault media chunks are stored in **Cloudflare R2** (or persistent server disk storage), subject to per-account storage quotas.
+- **Operational logs:** The sync server writes structured JSON request logs containing the route pattern, HTTP status, response size, latency and client IP address for rate limiting and reliability. Server logs never record request bodies, encrypted blobs, auth tokens, verification codes or full email addresses.
+
+### Recovery and security emails
+
+If you configure a recovery email or security alert email, `pm` sends your email address and typed template parameters (such as a verification code, alert kind, attempt count or client/browser name) to APM's server over HTTPS so the email can be delivered via SMTP. Vault secrets are never included. Server logs record only the template name, a keyed hash of the recipient address and the delivery result.
+
+### Password breach checks
+
+When you explicitly run a Watchtower breach check, APM computes the SHA-1 hash of each password locally and sends only the first 5 hex characters to the **Have I Been Pwned** range API. Neither your password nor its full hash is ever transmitted.
+
+### Website icons
+
+While your vault is unlocked, the desktop app (or `pm extension serve`) fetches website icons directly from the domains saved in your login items. No third-party favicon proxy is used. You can disable this at any time in **Settings → Appearance → Show website icons** or by setting `APM_ICONS_OFFLINE=1` in your environment.
+
+### AI assistants and the MCP server
+
+The APM MCP server runs strictly on your computer over standard input and output and opens no network port. It connects only to AI clients you explicitly authorize.
+
+<Callout type="warning" title="Data shared with external AI providers">
+When you grant an AI assistant permission to read or search your vault, any item it retrieves enters that assistant's context. If the assistant uses a cloud-hosted model, that data is transmitted by your AI client under your chosen model provider's privacy policy. Limit each assistant to the minimum scopes it needs, or turn on **Ask before reading secrets**.
+</Callout>
+
+### Website (`apmwebsite.vercel.app`)
+
+The APM website is hosted on **Vercel** and serves static product pages and documentation.
+
+- We do not run third-party analytics scripts, advertising trackers or cross-site tracking cookies.
+- The website stores one preference in your browser's `localStorage` (`apm-site-theme`) if you switch between light and dark themes.
+- Vercel may process standard HTTP request metadata (such as IP address and user agent) as part of hosting and DDoS protection.
+
+## What we do not collect
+
+- **No telemetry or usage analytics:** Neither `pm`, the desktop app, nor the browser extension collects analytics, crash telemetry, behavioral tracking or advertising identifiers.
+- **No data sales or advertising:** We never sell, rent, trade or share your personal information with advertisers or data brokers.
+- **No access to vault secrets:** We never receive your master password or unencrypted vault data.
+
+## Third-party service providers
+
+Depending on which optional features you enable, the following third-party infrastructure providers process limited data on APM's behalf or at your request:
+
+| Provider | Role | When involved |
+|---|---|---|
+| **Neon** (Neon Auth & Postgres) | User authentication (JWTs) and encrypted sync record database | Only if you opt into APM Sync |
+| **Cloudflare** (R2 & Tunnel) | Encrypted vault media storage and HTTPS routing to the sync API | Only if you opt into APM Sync or server-delivered emails |
+| **SMTP mail provider** | Delivering account verification, device approval, recovery and security emails | Only when you use APM Sync or configure recovery/alert emails |
+| **Have I Been Pwned** | k-anonymity 5-character SHA-1 prefix lookup | Only when you run a Watchtower breach check |
+| **GitHub** | Open-source hosting, issue tracking and release downloads | When you download releases, run `pm update` or file an issue |
+| **Vercel** | Hosting `apmwebsite.vercel.app` | When you visit the website |
+
+## Data retention, control and deletion
+
+### Local data
+
+You have full control over all data stored on your computer. At any time, you can:
+
+- **Export your data** with `pm export` or from the desktop app (APM, Bitwarden, FIDO Credential Exchange, CSV or text formats).
+- **Clear history or caches** using `pm lgit prune`, `pm lgit squash`, **Clear icon cache** in the desktop app, or by deleting the files listed in [File locations](/docs/reference/file-locations).
+- **Delete everything locally** by removing `vault.dat`, your APM config folder, the desktop app data folder, the browser extension, and (on macOS) running `pm auth touchid remove` and `pm extension unlink`.
+
+### APM Sync data
+
+If you created an APM Sync account, you can revoke individual devices or delete your account directly from APM. Account deletion removes your sync records, registered devices and encrypted media from APM's server and sends a confirmation email. You can also request account deletion by emailing [aaravmaloo06@gmail.com](mailto:aaravmaloo06@gmail.com) from your account email address.
+
+## Security
+
+APM uses client-side authenticated encryption, strict localhost-only isolation for the browser bridge, scoped approval controls for AI agents, and rate-limited, zero-knowledge sync APIs. For an honest description of what APM protects against and its known limitations, read our [Threat model](/docs/security/threat-model). To report a security issue privately, see [Report a vulnerability](/docs/security/reporting).
+
+## Children's privacy
+
+APM is not directed to children under 13 (or the minimum age required in your jurisdiction), and we do not knowingly collect personal information from children. If you believe a child has created an APM Sync account, contact us and we will delete the account and its stored data.
+
+## Changes to this policy
+
+If APM's data practices change, we will update this page and its **Last updated** date. Material changes affecting optional cloud features will be noted in APM's release notes at [/releases](/releases).
+
+## Contact
+
+Questions or privacy requests (including access or deletion requests for APM Sync accounts) can be sent to:
+
+- **Maintainer:** Aarav Maloo
+- **Email:** [aaravmaloo06@gmail.com](mailto:aaravmaloo06@gmail.com)
+- **GitHub:** [github.com/apms-org/cli/issues](https://github.com/apms-org/cli/issues) (do not include secrets or private personal data in public issues)

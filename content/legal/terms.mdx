@@ -1,0 +1,102 @@
+---
+title: Terms of Service
+description: The terms that govern your use of APM software, the optional APM Sync service and the APM website.
+effective: January 1, 2027
+updated: January 1, 2027
+---
+
+<Callout type="note" title="In plain language">
+APM's desktop app, `pm` CLI, browser extension and design system are free and open source under GPL-3.0. You own your vault and are responsible for keeping your master password and backups safe. Optional hosted services such as APM Sync are provided free on a best-effort basis without warranty.
+</Callout>
+
+## Agreement to these terms
+
+These Terms of Service ("Terms") govern your use of:
+
+- The **APM software** (desktop app, `pm` CLI, browser extension and MCP server)
+- Optional hosted services operated by APM, including **APM Sync** and server-delivered recovery or security emails
+- The **APM website** at `apmwebsite.vercel.app`
+
+By downloading, installing or using APM or its hosted services, you agree to these Terms and to our [Privacy Policy](/privacy). If you do not agree, do not use the software or services.
+
+## Open-source license
+
+The APM source code is licensed under the **GNU General Public License v3.0 (GPL-3.0)**. You can view the full license in the [apms-org/cli repository](https://github.com/apms-org/cli/blob/master/LICENSE).
+
+- Nothing in these Terms restricts any right granted to you by the GPL-3.0 license to use, inspect, modify or redistribute the source code.
+- If these Terms conflict with GPL-3.0 regarding your rights to the open-source software itself, GPL-3.0 controls for the software. These Terms govern your use of the hosted APM Sync service, mail relay endpoints and website.
+
+## Your vault and responsibilities
+
+### Ownership of your data
+
+You retain all rights to the credentials, files and other information you store in your vault. APM claims no ownership over your data.
+
+### Master password and backups
+
+APM is designed so that only you can decrypt your vault. Because we never receive your master password:
+
+- **We cannot reset or recover your master password** if you forget it.
+- You are responsible for choosing a strong master password, setting up recovery options in advance if you want them, and keeping your own backups of `vault.dat` or encrypted exports.
+- You are responsible for the security of the devices, user accounts and operating systems on which you run APM. Review our [Threat model](/docs/security/threat-model) to understand what APM protects against and where local security stops.
+
+### Browser extension and AI agent integrations
+
+- When you pair the browser extension or authorize an AI assistant over MCP, you are responsible for reviewing the permissions, scopes and approval settings you grant.
+- Any secret you allow an AI assistant to read may be sent by that client to an external model provider. Only connect assistants and models you trust.
+
+## Optional hosted services
+
+### APM Sync
+
+APM Sync is optional and disabled by default. If you choose to create an APM Sync account:
+
+- You must provide a valid email address that you control and keep your account access secure.
+- Storage and usage are subject to technical limits designed to keep the service reliable, including per-account media storage quotas (currently 500 MiB by default) and per-request size and rate limits.
+- You may stop using APM Sync and delete your account at any time.
+
+### Recovery and security emails
+
+APM provides an email relay endpoint so `pm` can send recovery codes and security alerts to addresses you configure. Rate limits apply per IP address, per account and per recipient to prevent abuse.
+
+### Service availability and changes
+
+APM's hosted services (including APM Sync, email delivery and the website) are provided free of charge on a best-effort basis. We may modify, rate-limit, suspend or discontinue hosted features at any time. If we plan to shut down APM Sync, we will provide reasonable advance notice so you can export or back up your local vault copy.
+
+## Acceptable use
+
+When using APM's hosted services or website, you agree not to:
+
+- Abuse, flood or attempt to bypass rate limits, authentication checks or storage quotas
+- Use APM's email delivery endpoints to send spam, phishing or unsolicited messages to people who did not request them
+- Store or distribute illegal content or malware through APM Sync or media storage
+- Attempt to probe, disrupt or gain unauthorized access to APM's servers, other users' accounts or underlying infrastructure (for good-faith vulnerability reports, follow [Report a vulnerability](/docs/security/reporting))
+
+We may suspend or terminate access to hosted services for accounts or clients that violate these rules or threaten the reliability of the service.
+
+## Third-party services
+
+Optional APM features interact with third-party services such as Neon (authentication and database), Cloudflare (storage and routing), Have I Been Pwned (breach checks), GitHub (releases and issue tracking) and Vercel (website hosting). Your use of third-party services or external AI clients connected via MCP is subject to their respective terms and policies. APM is not responsible for the availability or practices of third-party services.
+
+## Disclaimers
+
+Consistent with Sections 15 and 16 of the GNU General Public License v3.0:
+
+- **No warranty:** APM software, APM Sync, email delivery and the website are provided **"AS IS"** and **"AS AVAILABLE"**, without warranty of any kind, express or implied, including warranties of merchantability, fitness for a particular purpose, non-infringement, uninterrupted availability or error-free operation.
+- **No guarantee against data loss:** Password management and cryptography carry inherent risks. You are responsible for maintaining independent backups of critical secrets and recovery keys.
+
+## Limitation of liability
+
+To the maximum extent permitted by applicable law, Aarav Maloo and APM contributors shall not be liable for any indirect, incidental, special, consequential or exemplary damages, or any loss of data, credentials, accounts, profits or business interruption arising out of or related to your use of or inability to use APM, APM Sync or the website, even if advised of the possibility of such damages.
+
+## Changes to these terms
+
+We may update these Terms from time to time to reflect changes in APM, its hosted services or applicable law. When we do, we will update the **Last updated** date at the top of this page. Continued use of APM's hosted services after an update constitutes acceptance of the revised Terms.
+
+## Contact
+
+Questions about these Terms can be directed to:
+
+- **Maintainer:** Aarav Maloo
+- **Email:** [aaravmaloo06@gmail.com](mailto:aaravmaloo06@gmail.com)
+- **GitHub:** [github.com/apms-org/cli/issues](https://github.com/apms-org/cli/issues)

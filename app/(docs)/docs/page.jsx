@@ -103,6 +103,8 @@ export default function DocsHome() {
           <a href="https://github.com/apms-org/cli" target="_blank" rel="noreferrer">GitHub</a>
           <a href="https://github.com/apms-org/cli/issues" target="_blank" rel="noreferrer">Report an issue</a>
           <Link href="/releases">Releases</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
         </span>
       </footer>
     </main>

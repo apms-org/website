@@ -9,6 +9,8 @@ export const LINKS = {
   designSystem: "https://github.com/apms-org/design-system",
   docs: "/docs",
   install: "/docs/getting-started/installation",
+  privacy: "/privacy",
+  terms: "/terms",
   license: "https://github.com/apms-org/cli/blob/master/LICENSE",
   issues: "https://github.com/apms-org/cli/issues"
 };
@@ -536,6 +538,8 @@ export const FOOTER = [
     { label: "Encryption", href: "/docs/security/encryption" },
     { label: "Vault format", href: "/docs/security/vault-format" },
     { label: "Recovery", href: "/docs/security/recovery" },
+    { label: "Privacy policy", href: LINKS.privacy },
+    { label: "Terms of service", href: LINKS.terms },
     { label: "Report an issue", href: LINKS.issues, external: true }
   ] },
   { title: "Developers", links: [
